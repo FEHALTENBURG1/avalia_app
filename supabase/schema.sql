@@ -1,0 +1,407 @@
+-- =====================================================================
+-- SETia Avaliação Física: esquema do banco (Supabase / Postgres 15+)
+-- Rodar uma vez no SQL Editor do projeto Supabase.
+-- Isolamento por organização (academia, estúdio ou professor autônomo)
+-- com Row Level Security em todas as tabelas.
+-- =====================================================================
+
+create extension if not exists citext;
+
+-- ---------- Tabelas ----------
+create table public.organizacoes (
+  id          uuid primary key default gen_random_uuid(),
+  nome        text not null check (length(trim(nome)) between 2 and 120),
+  plano       text not null default 'teste' check (plano in ('teste','individual','estudio','academia')),
+  limite_alunos int not null default 30,
+  logo        text check (logo is null or (length(logo) <= 420000 and logo ~ '^data:image/(png|jpeg|svg\+xml);base64,')),
+  criado_em   timestamptz not null default now(),
+  criado_por  uuid references auth.users(id)
+);
+
+create table public.membros (
+  id        uuid primary key default gen_random_uuid(),
+  org_id    uuid not null references public.organizacoes(id) on delete cascade,
+  email     citext not null,
+  nome      text not null,
+  papel     text not null default 'professor' check (papel in ('dono','professor')),
+  registro_cref text,
+  user_id   uuid references auth.users(id) on delete set null,
+  ativo     boolean not null default true,
+  criado_em timestamptz not null default now(),
+  unique (org_id, email)
+);
+
+create table public.alunos (
+  id            uuid primary key default gen_random_uuid(),
+  org_id        uuid not null references public.organizacoes(id) on delete cascade,
+  professor_id  uuid references public.membros(id) on delete set null,
+  nome          text not null check (length(trim(nome)) between 2 and 120),
+  sexo          char(1) not null check (sexo in ('M','F')),
+  nascimento    date not null check (nascimento > '1900-01-01' and nascimento <= current_date),
+  matricula     text,
+  email         citext,
+  user_id       uuid references auth.users(id) on delete set null,
+  telefone      text check (telefone is null or telefone ~ '^[0-9 ()+.-]{8,20}$'),
+  metas         jsonb not null default '{}' check (pg_column_size(metas) < 2000),
+  reaval_dias   int not null default 90 check (reaval_dias between 15 and 365),
+  criado_em     timestamptz not null default now(),
+  unique (org_id, email)
+);
+
+create table public.consentimentos (
+  id            uuid primary key default gen_random_uuid(),
+  aluno_id      uuid not null references public.alunos(id) on delete cascade,
+  versao_termo  text not null,
+  meio          text not null check (meio in ('eletronico','papel')),
+  aceito_em     timestamptz not null default now(),
+  registrado_por uuid not null default auth.uid() references auth.users(id),
+  revogado_em   timestamptz
+);
+
+create table public.avaliacoes (
+  id            uuid primary key default gen_random_uuid(),
+  org_id        uuid not null references public.organizacoes(id) on delete cascade,
+  aluno_id      uuid not null references public.alunos(id) on delete cascade,
+  data          date not null check (data <= current_date + 1),
+  avaliador_id  uuid references public.membros(id) on delete set null,
+  avaliador_nome text not null,
+  peso          numeric(5,2) not null check (peso between 25 and 300),
+  altura        numeric(5,1) not null check (altura between 100 and 230),
+  anamnese      jsonb not null default '{}',
+  parq          jsonb not null default '{}',
+  dobras        jsonb not null default '{}',
+  diametros     jsonb not null default '{}',
+  perimetros    jsonb not null default '{}',
+  importado     jsonb,
+  protocolo     text not null default 'jp7' check (protocolo in ('jp7','jp3')),
+  dobras_medidas jsonb not null default '{}',
+  constraint jsonb_tamanho check (pg_column_size(anamnese)+pg_column_size(parq)+pg_column_size(dobras)+pg_column_size(diametros)+pg_column_size(perimetros)+pg_column_size(dobras_medidas)+coalesce(pg_column_size(importado),0) < 60000),
+  criado_em     timestamptz not null default now(),
+  atualizado_em timestamptz not null default now(),
+  atualizado_por uuid default auth.uid()
+);
+create index on public.avaliacoes (aluno_id, data);
+
+-- Notas do professor: tabela separada para o aluno nunca conseguir lê-las
+create table public.notas_avaliacao (
+  avaliacao_id  uuid primary key references public.avaliacoes(id) on delete cascade,
+  org_id        uuid not null references public.organizacoes(id) on delete cascade,
+  texto         text not null default '' check (length(texto) <= 4000),
+  atualizado_em timestamptz not null default now(),
+  atualizado_por uuid default auth.uid()
+);
+
+-- Anamnese e PAR-Q preenchidos pelo próprio aluno antes da avaliação
+create table public.pre_avaliacoes (
+  id        uuid primary key default gen_random_uuid(),
+  aluno_id  uuid not null references public.alunos(id) on delete cascade,
+  org_id    uuid not null references public.organizacoes(id) on delete cascade,
+  anamnese  jsonb not null default '{}',
+  parq      jsonb not null default '{}',
+  criado_em timestamptz not null default now(),
+  usada_em  timestamptz,
+  check (pg_column_size(anamnese) + pg_column_size(parq) < 20000)
+);
+create unique index pre_uma_pendente on public.pre_avaliacoes (aluno_id) where usada_em is null;
+
+create table public.log_acesso (
+  id        bigserial primary key,
+  org_id    uuid,
+  user_id   uuid,
+  acao      text not null,
+  tabela    text,
+  registro  uuid,
+  em        timestamptz not null default now()
+);
+create index on public.log_acesso (org_id, em desc);
+
+-- ---------- Funções auxiliares (security definer evita recursão nas políticas) ----------
+create or replace function public.minhas_orgs() returns setof uuid
+language sql stable security definer set search_path = public, pg_temp as $$
+  select org_id from membros where user_id = auth.uid() and ativo
+$$;
+
+create or replace function public.sou_dono(o uuid) returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select exists(select 1 from membros where org_id = o and user_id = auth.uid() and ativo and papel = 'dono')
+$$;
+
+create or replace function public.gerencio_aluno(a uuid) returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select exists(
+    select 1 from alunos al join membros m on m.org_id = al.org_id
+    where al.id = a and m.user_id = auth.uid() and m.ativo
+      and (m.papel = 'dono' or al.professor_id = m.id))
+$$;
+
+create or replace function public.gerencio_linha(o uuid, prof uuid) returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select exists(select 1 from membros m where m.org_id = o and m.user_id = auth.uid() and m.ativo
+                and (m.papel = 'dono' or m.id = prof))
+$$;
+
+create or replace function public.maior_de_idade(a uuid) returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select coalesce((select nascimento <= current_date - interval '18 years' from alunos where id = a), false)
+$$;
+
+create or replace function public.sou_o_aluno(a uuid) returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select exists(select 1 from alunos where id = a and user_id = auth.uid())
+$$;
+
+create or replace function public.tem_consentimento(a uuid) returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select exists(select 1 from consentimentos where aluno_id = a and revogado_em is null)
+$$;
+
+-- ---------- Vincular conta ao confirmar e-mail ----------
+-- Só vincula depois que o e-mail é confirmado: sem isso, alguém poderia
+-- criar conta com o e-mail de um aluno e ver os dados dele.
+create or replace function public.vincular_conta() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if new.email_confirmed_at is not null and (tg_op = 'INSERT' or old.email_confirmed_at is null) then
+    update membros set user_id = new.id where email = new.email::citext and user_id is null;
+    update alunos  set user_id = new.id where email = new.email::citext and user_id is null;
+  end if;
+  return new;
+end $$;
+
+create trigger trg_vincular_conta
+after insert or update of email_confirmed_at on auth.users
+for each row execute function public.vincular_conta();
+
+-- ---------- RPCs ----------
+create or replace function public.criar_organizacao(p_nome text, p_nome_professor text)
+returns uuid language plpgsql security definer set search_path = public, pg_temp as $$
+declare o uuid; e citext;
+begin
+  if auth.uid() is null then raise exception 'não autenticado'; end if;
+  select email into e from auth.users where id = auth.uid();
+  if exists(select 1 from membros where user_id = auth.uid()) then
+    raise exception 'esta conta já pertence a um estúdio';
+  end if;
+  insert into organizacoes(nome, criado_por) values (p_nome, auth.uid()) returning id into o;
+  insert into membros(org_id, email, nome, papel, user_id) values (o, e, p_nome_professor, 'dono', auth.uid());
+  return o;
+end $$;
+
+create or replace function public.registrar_acesso(p_acao text, p_tabela text, p_registro uuid)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare o uuid; a uuid;
+begin
+  if p_acao not in ('ver_relatorio','ver_aluno','exportar_dados') or p_tabela not in ('avaliacoes','alunos') then return; end if;
+  if p_tabela = 'avaliacoes' then select org_id, aluno_id into o, a from avaliacoes where id = p_registro;
+  else select org_id, id into o, a from alunos where id = p_registro; end if;
+  if a is null or not (gerencio_aluno(a) or sou_o_aluno(a)) then return; end if;
+  insert into log_acesso(org_id, user_id, acao, tabela, registro) values (o, auth.uid(), p_acao, p_tabela, p_registro);
+end $$;
+
+-- Revogação do consentimento (aluno ou quem gerencia); não há UPDATE direto na tabela
+create or replace function public.revogar_consentimento(a uuid)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare o uuid;
+begin
+  if not (sou_o_aluno(a) or gerencio_aluno(a)) then raise exception 'sem permissão'; end if;
+  update consentimentos set revogado_em = now() where aluno_id = a and revogado_em is null;
+  delete from pre_avaliacoes where aluno_id = a and usada_em is null;
+  select org_id into o from alunos where id = a;
+  insert into log_acesso(org_id, user_id, acao, tabela, registro) values (o, auth.uid(), 'revogar_consentimento', 'alunos', a);
+end $$;
+
+-- Professor marca a pré-avaliação como usada ao salvar a avaliação
+create or replace function public.marcar_pre_usada(p uuid)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare a uuid;
+begin
+  select aluno_id into a from pre_avaliacoes where id = p;
+  if a is null or not gerencio_aluno(a) then raise exception 'sem permissão'; end if;
+  update pre_avaliacoes set usada_em = now() where id = p and usada_em is null;
+end $$;
+
+-- Exclusão a pedido do titular (LGPD art. 18): apaga aluno, avaliações e consentimentos.
+create or replace function public.excluir_aluno_definitivo(a uuid)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare o uuid;
+begin
+  if not gerencio_aluno(a) then raise exception 'sem permissão'; end if;
+  select org_id into o from alunos where id = a;
+  delete from alunos where id = a;
+  insert into log_acesso(org_id, user_id, acao, tabela, registro) values (o, auth.uid(), 'excluir_titular', 'alunos', a);
+end $$;
+
+-- ---------- Auditoria de escrita ----------
+create or replace function public.auditar() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  insert into log_acesso(org_id, user_id, acao, tabela, registro)
+  values (coalesce(new.org_id, old.org_id), auth.uid(), lower(tg_op), tg_table_name, coalesce(new.id, old.id));
+  if tg_op = 'UPDATE' then new.atualizado_em = now(); new.atualizado_por = auth.uid(); end if;
+  return coalesce(new, old);
+end $$;
+create trigger trg_aud_aval before update on public.avaliacoes for each row execute function public.auditar();
+create trigger trg_aud_aval_id after insert or delete on public.avaliacoes for each row execute function public.auditar();
+
+-- Colunas que o cliente não controla (security invoker: current_user é o papel de quem chamou)
+create or replace function public.proteger_aluno() returns trigger
+language plpgsql security invoker set search_path = public, pg_temp as $$
+begin
+  if current_user in ('authenticated','anon') then
+    if tg_op = 'INSERT' then
+      new.user_id := null; new.criado_em := now();
+    else
+      new.user_id := old.user_id; new.org_id := old.org_id; new.criado_em := old.criado_em;
+      if new.email is distinct from old.email then new.user_id := null; end if;
+    end if;
+    if new.professor_id is not null and not exists(select 1 from membros where id = new.professor_id and org_id = new.org_id) then
+      raise exception 'professor de outro estúdio';
+    end if;
+  end if;
+  return new;
+end $$;
+create trigger trg_proteger_aluno before insert or update on public.alunos for each row execute function public.proteger_aluno();
+
+create or replace function public.proteger_membro() returns trigger
+language plpgsql security invoker set search_path = public, pg_temp as $$
+begin
+  if current_user in ('authenticated','anon') then
+    if tg_op = 'INSERT' then new.user_id := null; new.criado_em := now();
+    else new.user_id := old.user_id; new.org_id := old.org_id; new.criado_em := old.criado_em;
+      if old.papel = 'dono' then new.papel := 'dono'; new.ativo := true; end if;
+    end if;
+  end if;
+  return new;
+end $$;
+create trigger trg_proteger_membro before insert or update on public.membros for each row execute function public.proteger_membro();
+
+create or replace function public.carimbar_consentimento() returns trigger
+language plpgsql security invoker set search_path = public, pg_temp as $$
+begin
+  if current_user in ('authenticated','anon') then
+    new.registrado_por := auth.uid(); new.aceito_em := now(); new.revogado_em := null;
+  end if;
+  return new;
+end $$;
+create trigger trg_carimbar_cons before insert on public.consentimentos for each row execute function public.carimbar_consentimento();
+
+create or replace function public.carimbar_avaliacao() returns trigger
+language plpgsql security invoker set search_path = public, pg_temp as $$
+begin
+  if current_user in ('authenticated','anon') then
+    if tg_op = 'INSERT' then
+      new.avaliador_id := (select id from membros where user_id = auth.uid() and org_id = new.org_id and ativo limit 1);
+      new.criado_em := now();
+    else
+      new.avaliador_id := old.avaliador_id; new.criado_em := old.criado_em; new.org_id := old.org_id; new.aluno_id := old.aluno_id;
+    end if;
+    new.atualizado_em := now(); new.atualizado_por := auth.uid();
+  end if;
+  return new;
+end $$;
+create trigger trg_carimbar_aval before insert or update on public.avaliacoes for each row execute function public.carimbar_avaliacao();
+
+create or replace function public.proteger_org() returns trigger
+language plpgsql security invoker set search_path = public, pg_temp as $$
+begin
+  if current_user in ('authenticated','anon') then
+    new.plano := old.plano; new.limite_alunos := old.limite_alunos; new.criado_por := old.criado_por; new.criado_em := old.criado_em;
+  end if;
+  return new;
+end $$;
+create trigger trg_proteger_org before update on public.organizacoes for each row execute function public.proteger_org();
+
+create or replace function public.carimbar_pre() returns trigger
+language plpgsql security invoker set search_path = public, pg_temp as $$
+begin
+  if current_user in ('authenticated','anon') then new.criado_em := now(); new.usada_em := null; end if;
+  return new;
+end $$;
+create trigger trg_carimbar_pre before insert on public.pre_avaliacoes for each row execute function public.carimbar_pre();
+
+-- Limite de alunos do plano
+create or replace function public.checar_limite() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  perform 1 from organizacoes where id = new.org_id for update;
+  if (select count(*) from alunos where org_id = new.org_id) >= (select limite_alunos from organizacoes where id = new.org_id) then
+    raise exception 'limite de alunos do plano atingido';
+  end if;
+  return new;
+end $$;
+create trigger trg_limite before insert on public.alunos for each row execute function public.checar_limite();
+
+-- ---------- Row Level Security ----------
+alter table public.organizacoes   enable row level security;
+alter table public.membros        enable row level security;
+alter table public.alunos         enable row level security;
+alter table public.consentimentos enable row level security;
+alter table public.avaliacoes     enable row level security;
+alter table public.log_acesso     enable row level security;
+alter table public.notas_avaliacao enable row level security;
+alter table public.pre_avaliacoes enable row level security;
+
+-- organizações: membros leem; dono renomeia (plano e limite só pela SETia, via service role)
+create policy org_ler on public.organizacoes for select using (id in (select minhas_orgs()));
+create policy org_alterar on public.organizacoes for update using (sou_dono(id)) with check (sou_dono(id));
+create policy org_alunos_ler on public.organizacoes for select
+  using (id in (select org_id from public.alunos where user_id = auth.uid()));
+
+-- membros: equipe se vê; só o dono inclui, altera e remove
+create policy mem_ler on public.membros for select using (org_id in (select minhas_orgs()));
+create policy mem_incluir on public.membros for insert with check (sou_dono(org_id) and papel = 'professor');
+create policy mem_alterar on public.membros for update using (sou_dono(org_id)) with check (sou_dono(org_id));
+create policy mem_remover on public.membros for delete using (sou_dono(org_id) and papel = 'professor');
+
+-- alunos: dono vê todos da org; professor vê os seus; aluno vê o próprio cadastro
+create policy alu_ler on public.alunos for select using (gerencio_linha(org_id, professor_id) or user_id = auth.uid());
+create policy alu_incluir on public.alunos for insert with check (
+  org_id in (select minhas_orgs())
+  and (sou_dono(org_id) or professor_id in (select id from public.membros where user_id = auth.uid() and org_id = alunos.org_id)));
+create policy alu_alterar on public.alunos for update using (gerencio_linha(org_id, professor_id)) with check (gerencio_linha(org_id, professor_id));
+-- exclusão só pela função excluir_aluno_definitivo (registra no log)
+
+-- consentimentos: quem gerencia o aluno ou o próprio aluno
+create policy con_ler on public.consentimentos for select using (gerencio_aluno(aluno_id) or sou_o_aluno(aluno_id));
+create policy con_incluir on public.consentimentos for insert with check (
+  registrado_por = auth.uid() and (
+    (meio = 'eletronico' and sou_o_aluno(aluno_id) and maior_de_idade(aluno_id)) or (meio = 'papel' and gerencio_aluno(aluno_id))));
+-- revogação só pela função revogar_consentimento
+
+-- avaliações: professor responsável e dono escrevem; aluno só lê as próprias
+create policy ava_ler on public.avaliacoes for select using (gerencio_aluno(aluno_id) or sou_o_aluno(aluno_id));
+create policy ava_incluir on public.avaliacoes for insert with check (
+  gerencio_aluno(aluno_id) and tem_consentimento(aluno_id)
+  and org_id = (select org_id from public.alunos where id = aluno_id));
+create policy ava_alterar on public.avaliacoes for update using (gerencio_aluno(aluno_id))
+  with check (gerencio_aluno(aluno_id) and tem_consentimento(aluno_id) and org_id = (select org_id from public.alunos where id = aluno_id));
+create policy ava_remover on public.avaliacoes for delete using (gerencio_aluno(aluno_id));
+
+-- notas privadas: só quem gerencia o aluno (o aluno não tem política de leitura)
+create policy not_ler on public.notas_avaliacao for select using (gerencio_aluno((select aluno_id from public.avaliacoes where id = avaliacao_id)));
+create policy not_incluir on public.notas_avaliacao for insert with check (gerencio_aluno((select aluno_id from public.avaliacoes where id = avaliacao_id)) and org_id = (select org_id from public.avaliacoes where id = avaliacao_id));
+create policy not_alterar on public.notas_avaliacao for update using (gerencio_aluno((select aluno_id from public.avaliacoes where id = avaliacao_id))) with check (org_id = (select org_id from public.avaliacoes where id = avaliacao_id));
+
+-- pré-avaliação: o aluno envia a própria (com termo ativo); quem gerencia lê; ninguém altera direto
+create policy pre_ler on public.pre_avaliacoes for select using ((gerencio_aluno(aluno_id) and tem_consentimento(aluno_id)) or sou_o_aluno(aluno_id));
+create policy pre_incluir on public.pre_avaliacoes for insert with check (
+  sou_o_aluno(aluno_id) and tem_consentimento(aluno_id) and org_id = (select org_id from public.alunos where id = aluno_id));
+
+-- log: só o dono lê o da própria organização; ninguém escreve direto
+create policy log_ler on public.log_acesso for select using (sou_dono(org_id));
+
+-- Permissões das funções
+do $$ declare f text; begin
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('minhas_orgs','sou_dono','gerencio_aluno','gerencio_linha','sou_o_aluno','tem_consentimento','maior_de_idade','criar_organizacao','registrar_acesso','excluir_aluno_definitivo','revogar_consentimento','marcar_pre_usada')
+  loop execute format('revoke all on function %s from public, anon', f); execute format('grant execute on function %s to authenticated', f); end loop;
+  for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.proname in ('vincular_conta','auditar','checar_limite','proteger_aluno','proteger_membro','carimbar_consentimento','carimbar_avaliacao','proteger_org','carimbar_pre')
+  loop execute format('revoke all on function %s from public, anon, authenticated', f); end loop;
+end $$;
+revoke update on public.consentimentos from authenticated, anon;
+revoke update, delete on public.pre_avaliacoes from authenticated, anon;
+-- o aluno lê só nome e logo do estúdio; plano e limite ficam fora do alcance do cliente
+revoke select, update on public.organizacoes from authenticated, anon;
+grant select (id, nome, logo, criado_em) on public.organizacoes to authenticated;
+grant update (nome, logo) on public.organizacoes to authenticated;

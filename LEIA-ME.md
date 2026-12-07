@@ -6,6 +6,7 @@ O app é um único arquivo `index.html`. Sem configuração, ele abre em modo de
 
 1. Crie uma conta em supabase.com e um projeto novo. Em **Region**, escolha **South America (São Paulo)**.
 2. No menu **SQL Editor**, cole todo o conteúdo de `supabase/schema.sql` e clique em **Run**. Isso cria as tabelas, as regras de acesso e o registro de auditoria.
+   Se já rodou uma versão anterior, rode antes `supabase/zerar.sql` (apaga as tabelas do app, mantém as contas de login).
 3. Em **Authentication > Sign In / Providers > Email**, deixe **Confirm email** ligado. Sem a confirmação, alguém poderia criar conta com o e-mail de um aluno e ver os dados dele.
 4. Em **Authentication > URL Configuration**, coloque em **Site URL** o endereço onde o app vai ficar (passo 3), por exemplo `https://seuusuario.github.io/avaliacao/`.
 5. Em **Project Settings > API**, copie a **Project URL** e a chave **anon public**.
@@ -79,6 +80,7 @@ update organizacoes set plano = 'estudio', limite_alunos = 100 where nome = 'Nom
 - `index.html`: o aplicativo, no padrão visual IBM Carbon.
 - `LICENSE-carbon-icons.txt`: licença Apache 2.0 dos ícones IBM Carbon embutidos no app. Mantenha no repositório.
 - `supabase/schema.sql`: tabelas, regras de acesso (RLS), auditoria e funções.
+- `supabase/zerar.sql`: apaga a versão anterior do banco do app, para rodar o `schema.sql` de novo.
 - `supabase/teste_rls.sql`: roteiros usados para testar as regras de acesso e 13 tentativas de ataque num Postgres local.
 
 ## O que ainda não foi testado
