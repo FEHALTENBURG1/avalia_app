@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SETia Avaliação Física</title>
+<meta name="claude:search" content="Aplicativo de avaliação física no estilo IBM Carbon, com login de professor e de aluno. O professor cadastra alunos e preenche anamnese, PAR-Q, dobras, diâmetros e perímetros guiado por um mapa corporal que mostra cada ponto anatômico; o app calcula composição corporal e somatotipo e gera um relatório com capa, números grandes e gráficos de evolução. Visual sóbrio em cinza, azul-marinho e dourado, com ícones Carbon.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;600&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE: precisão clínica com acabamento de produto IBM: sóbrio, exato, sem enfeite
+   IDEA: prontuário de avaliação no IBM Carbon Design System, com a paleta SETia
+   PICTURE: mapa corporal com os pontos de medida que acendem conforme o professor preenche
+   COLOUR/TYPE: camadas cinza do Carbon, azul de dados SETia como cor interativa, dourado só no destaque; IBM Plex Sans e Plex Mono
+   LAYOUT: shell Carbon de 48 px, navegação lateral, tiles sem borda, grade de 16 px */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f4f4,#071330);--layer:light-dark(#ffffff,#0e1d42);--layer2:light-dark(#f4f4f4,#13244f);--field:light-dark(#f4f4f4,#13244f);
+--line:light-dark(#e0e0e0,#2a3550);--strong:light-dark(#8d8d8d,#6f7fa0);--ink:light-dark(#161616,#f4f4f4);--mut:light-dark(#525252,#c6cede);--mut2:light-dark(#6f6f6f,#9fb0d0);
+--int:light-dark(#1c4fd8,#5b8def);--inth:light-dark(#163fae,#7aa3f2);--lean:light-dark(#1c4fd8,#8db8ff);--fat:light-dark(#9f1853,#ff7eb6);--goldk:light-dark(#8a6408,#f2c94c);
+--err:light-dark(#da1e28,#ff8389);--warnbg:light-dark(#fcf4d6,#2f2a12);--warnb:#f1c21b;--okc:light-dark(#24a148,#42be65);--sil:light-dark(#e8ebf1,#1b2c58);
+--navy:#071330;--gold:#f2c94c;--ease:cubic-bezier(.2,0,.38,.9);--line2:var(--line);--card:var(--layer)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.43 "IBM Plex Sans",system-ui,sans-serif;letter-spacing:.16px;overflow-x:clip}
+h1,h2,h3{font-weight:400;margin:0 0 .5em;text-wrap:balance;letter-spacing:0}
+h1{font-size:clamp(28px,3.4vw,42px);font-weight:300;line-height:1.2}h2{font-size:20px;line-height:1.4}h3{font-size:16px;font-weight:600;line-height:1.375}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+a{color:var(--int)}
+.ic{flex:none;display:block}
+.btn{display:inline-flex;align-items:center;justify-content:space-between;gap:32px;min-height:48px;padding:0 16px;border:1px solid transparent;border-radius:0;background:var(--layer2);color:var(--ink);font-size:14px;cursor:pointer;text-decoration:none;text-align:left;transition:background .11s var(--ease),color .11s var(--ease)}
+.btn:hover{background:var(--line)}
+.btn.pri{background:var(--int);color:#fff}.btn.pri:hover{background:var(--inth)}
+.btn.gold{background:var(--navy);color:#fff}.btn.gold:hover{background:#13244f}
+.btn.ter{background:transparent;border-color:var(--int);color:var(--int)}.btn.ter:hover{background:var(--int);color:#fff}
+.btn.ghost{background:transparent;color:var(--int);gap:8px;padding:0 12px}.btn.ghost:hover{background:var(--layer2)}
+.btn.dan{background:transparent;color:var(--err);gap:8px}.btn.dan:hover{background:var(--err);color:#fff}
+.btn.sm{min-height:32px;font-size:14px;gap:8px;padding:0 12px}
+.btn:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--int);outline-offset:-2px}
+.card{background:var(--layer);padding:16px}
+.mut{color:var(--mut)}.small{font-size:12px;letter-spacing:.32px}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{background:var(--layer2);font-weight:600;text-align:left;padding:12px 16px;font-size:14px}
+td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border-radius:12px;font-size:12px;background:var(--layer2);color:var(--mut)}
+.tag.warn{background:var(--warnbg);color:light-dark(#684e00,#f1c21b)}.tag.ok{background:light-dark(#defbe6,#0e3020);color:var(--okc)}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+@keyframes draw{from{stroke-dashoffset:1}}
+@keyframes pulse{0%{stroke-opacity:.9;stroke-width:2}100%{stroke-opacity:0;stroke-width:14}}
+#app>*{animation:rise .24s var(--ease) backwards}
+.drawn polyline{stroke-dasharray:1;animation:draw .9s var(--ease) both}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:8;height:48px;background:var(--navy);color:#fff;display:flex;align-items:center;border-bottom:1px solid #2a3550}
+.top .marca{display:flex;align-items:center;gap:14px;padding:0 16px;height:100%;text-decoration:none;color:#fff}
+.logo{display:flex;align-items:center}.logo img,.logo svg{height:30px;width:auto;display:block}
+.top .prod{font-size:14px;font-weight:600;letter-spacing:.1px;padding-left:14px;border-left:1px solid #2a3550;white-space:nowrap}
+.top .prod span{font-weight:400;color:#c6cede}
+.top .who{margin-left:auto;display:flex;align-items:center;height:100%}
+.top .who .nome{font-size:14px;color:#c6cede;padding:0 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+.top .acao{width:48px;height:48px;display:grid;place-items:center;background:transparent;border:0;color:#fff;cursor:pointer}
+.top .acao:hover{background:#13244f}
+.demo{display:flex;gap:8px;align-items:center;background:var(--warnbg);color:light-dark(#4d3800,#f1c21b);border-left:3px solid var(--warnb);font-size:12px;letter-spacing:.32px;padding:8px 16px}
+@media(max-width:560px){.top .prod span,.top .who .nome{display:none}}
+</style>
+<header class="top" id="top">
+  <a class="marca" href="#"><div class="logo" aria-label="SETia"><svg id="lfb" hidden viewBox="0 0 300 100" role="img" aria-label="SETia"><polygon points="20,50 110,8 110,92" fill="#2A3550"/><g fill="#8DB8FF"><circle cx="45" cy="60" r="2"/><circle cx="60" cy="52" r="2"/><circle cx="72" cy="62" r="2"/><circle cx="80" cy="42" r="2"/><circle cx="92" cy="36" r="2"/><circle cx="98" cy="55" r="2"/><circle cx="104" cy="25" r="2"/></g><circle cx="20" cy="50" r="6" fill="none" stroke="#F2C94C" stroke-width="5"/><text x="125" y="66" font-family="IBM Plex Sans,sans-serif" font-weight="600" font-size="44" letter-spacing="2" fill="#fff">SET<tspan fill="#F2C94C" font-weight="300">ia</tspan></text></svg><img src="setia-logo.svg" alt="SETia, saúde que aponta para o futuro" width="91" height="30" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='/_blob/baf04fe3f79a7893590b0503899ba846'}else{this.remove();document.getElementById('lfb').removeAttribute('hidden')}"></div><div class="prod">Avaliação física <span>· prontuário do aluno</span></div></a>
+  <div class="who" id="who"></div>
+</header>
+<div class="demo">Protótipo: os dados ficam só neste navegador. Login e senhas são de demonstração, sem segurança real.</div>
+
+<style>
+main{max-width:1312px;margin:0 auto;padding:32px 16px 64px}
+.login{max-width:440px;margin:6vh auto;background:var(--layer);padding:32px}
+.login h1{margin-bottom:8px}
+.login label,.fgrid label,.full label,.lbl{display:block;font-size:12px;letter-spacing:.32px;color:var(--mut);margin:16px 0 8px}
+.login input,.fgrid input,.fgrid select,.full textarea,.campo{display:block;width:100%;min-height:40px;border:0;border-bottom:1px solid var(--strong);background:var(--field);padding:0 16px;font-size:14px;color:var(--ink);border-radius:0;transition:outline .07s}
+.full textarea{min-height:80px;padding:11px 16px;resize:vertical}
+.login input:focus,.fgrid input:focus,.fgrid select:focus,.full textarea:focus{outline:2px solid var(--int);outline-offset:-2px}
+.login .btn.pri{width:100%;margin-top:24px}
+.creds{margin-top:24px;font-size:12px;letter-spacing:.32px}.creds .row{margin-top:8px}
+.err{color:var(--err);font-size:12px;letter-spacing:.32px;min-height:1.2em;margin-top:8px}
+.layout{display:grid;grid-template-columns:256px minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:minmax(0,1fr)}}
+aside.card{padding:0;position:sticky;top:80px}
+aside .cab{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px}
+aside .cab h3{margin:0;font-size:14px}
+.slist{display:flex;flex-direction:column}
+.slist a{display:block;padding:12px 16px 12px 13px;border-left:3px solid transparent;color:var(--ink);text-decoration:none;transition:background .11s var(--ease)}
+.slist a:hover{background:var(--layer2)}
+.slist a.on{background:var(--layer2);border-left-color:var(--int);font-weight:600}
+.slist a small{display:block;color:var(--mut);font-weight:400;font-size:12px;letter-spacing:.32px;margin-top:2px}
+aside .rod{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+aside .rod .btn{width:100%;min-height:40px}
+.cabaluno{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:24px}
+.cabaluno .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin:0 0 24px}
+.kpi{background:var(--layer);padding:16px}
+.kpi>span{display:block;font-size:12px;letter-spacing:.32px;color:var(--mut)}
+.kpi b{display:block;font-weight:300;font-size:clamp(28px,3vw,36px);line-height:1.25;margin:8px 0 4px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi i{font-style:normal;font-size:12px;letter-spacing:.32px;white-space:nowrap}.up{color:var(--fat)}.down{color:var(--lean)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr));gap:16px}
+.grid2 .card h3{margin-bottom:4px}
+.alerts{margin:0 0 24px;padding:0;list-style:none;display:grid;gap:8px}
+.alerts li{display:flex;gap:12px;align-items:flex-start;background:var(--warnbg);border-left:3px solid var(--warnb);padding:12px 16px;font-size:14px}
+.alerts li .ic{color:light-dark(#8e6a00,#f1c21b);margin-top:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.leg{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;letter-spacing:.32px;color:var(--mut);margin:8px 0}.leg i{display:inline-block;width:10px;height:10px;margin-right:6px}
+select.campo{width:auto;min-width:220px;margin:8px 0}
+</style>
+<main id="app" aria-live="polite"></main>
+
+<style>
+.formwrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start}
+.formwrap>aside{position:sticky;top:64px;order:2}
+@media(max-width:1000px){.formwrap{grid-template-columns:minmax(0,1fr)}.formwrap>aside{position:static;order:0}}
+form fieldset{border:0;background:var(--layer);padding:16px 16px 24px;margin:0 0 16px}
+legend{float:left;width:100%;font-size:20px;font-weight:400;padding:0;margin:0 0 4px}
+legend+*{clear:both}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:0 16px}
+.full{grid-column:1/-1}
+.parq label{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px}
+.parq select{min-height:40px;border:0;border-bottom:1px solid var(--strong);background:var(--field);padding:0 12px}
+.mapa{background:var(--layer);padding:16px}
+.mapa h3{display:flex;align-items:center;gap:8px;margin:0}
+.mapa>svg{width:100%;height:auto;display:block;margin:8px 0 4px}
+.mapa .rot{font-size:11px;fill:var(--mut);letter-spacing:.32px}
+.mapa .corpo{fill:var(--sil)}
+.pt{cursor:pointer;transition:fill .2s var(--ease),stroke .2s var(--ease)}
+.pt.dob,.pt.dia{fill:var(--layer);stroke:var(--mut2);stroke-width:1.5}
+.pt.per{fill:none;stroke:var(--mut2);stroke-width:1.2;stroke-dasharray:3 2}
+.pt.done.dob,.pt.done.dia{fill:var(--int);stroke:var(--int)}
+.pt.done.per{stroke:var(--int);stroke-dasharray:none;stroke-width:1.6}
+.pt.cur{stroke:var(--goldk)!important;fill:var(--gold)!important;stroke-width:2!important}
+.pt.cur.per{fill:none!important}
+.halo{fill:none;stroke:var(--goldk);animation:pulse 1.4s var(--ease) infinite}
+.info{border-top:1px solid var(--line);padding-top:12px;min-height:84px}
+.info b{display:block;font-weight:600;margin-bottom:2px}
+.info p{margin:0;color:var(--mut);font-size:13px}
+@media(max-width:1000px){#info.flut{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--layer);border-top:3px solid var(--gold);padding:12px 16px 16px;box-shadow:0 -2px 8px rgba(0,0,0,.2);animation:rise .18s var(--ease)}}
+.legmapa{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mut);margin-bottom:8px}
+.legmapa svg{display:inline-block;width:12px;height:12px;margin:0 4px -1px 0}
+.vivo{background:var(--layer);margin-top:1px}
+.vivo dl{display:grid;grid-template-columns:1fr auto;margin:0}
+.vivo dt,.vivo dd{padding:10px 16px;border-top:1px solid var(--line);margin:0;font-size:14px}
+.vivo dt{color:var(--mut)}.vivo dd{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.vivo h3{padding:16px 16px 4px;margin:0;font-size:14px}
+.acoesform{display:flex;gap:1px;margin-top:8px}
+.acoesform .btn{flex:1}
+#toast{position:fixed;right:16px;bottom:16px;display:flex;gap:12px;align-items:flex-start;background:light-dark(#393939,#f4f4f4);color:light-dark(#fff,#161616);border-left:3px solid var(--gold);padding:14px 16px;max-width:min(92vw,400px);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .24s var(--ease),transform .24s var(--ease);z-index:20;font-size:14px}#toast.on{opacity:1;transform:none}
+.dlg{position:fixed;inset:0;background:light-dark(rgba(22,22,22,.5),rgba(0,0,0,.6));display:grid;place-items:center;z-index:9;padding:16px;animation:rise .18s var(--ease)}
+.dlg .card{max-width:480px;width:100%;padding:24px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.dlg .card>.row:last-child{margin:24px -24px -24px;gap:1px}.dlg .card>.row:last-child .btn{flex:1;min-height:64px;align-items:flex-start;padding-top:14px}
+</style>
+
+<style>
+.mag{background:#fff;color:#161616;max-width:960px;margin:0 auto;box-shadow:0 1px 3px rgba(0,0,0,.12);--int:#1c4fd8;--mut:#525252;--line:#e0e0e0;--layer2:#f4f4f4;--lean:#1c4fd8;--fat:#9f1853;--goldk:#8a6408;--ink:#161616}
+.capa{background:#071330;color:#fff;padding:32px clamp(20px,5vw,56px) 40px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+.capa .logo img,.capa .logo svg{height:36px}
+.capa .kick{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.32px;color:#9fb0d0;margin:40px 0 8px}
+.capa h1{font-size:clamp(34px,5vw,54px);font-weight:300;line-height:1.1;margin:0 0 16px;color:#fff}
+.capa .meta{display:flex;flex-wrap:wrap;gap:4px 20px;color:#c6cede;font-size:14px}
+.capa .heroi{text-align:right;border-left:1px solid #2a3550;padding-left:24px}
+.capa .heroi b{display:block;font-weight:300;font-size:clamp(64px,10vw,104px);line-height:1;color:#f2c94c;font-variant-numeric:tabular-nums}
+.capa .heroi>span{display:block;font-size:14px;color:#c6cede;margin-top:8px}
+.capa .heroi i{font-style:normal;font-size:12px;color:#9fb0d0}
+.mag section{padding:32px clamp(20px,5vw,56px);border-top:1px solid #e0e0e0}
+.mag .sec{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
+.mag .sec em{font:normal 12px "IBM Plex Mono",monospace;color:#8a6408;letter-spacing:.32px}
+.mag .sec h2{margin:0;font-size:24px;font-weight:300}
+.compo{display:flex;height:56px;margin:4px 0 8px}
+.compo div{display:flex;align-items:center;padding:0 14px;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;transform-origin:left;animation:grow .8s var(--ease) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.compo .l{background:#1c4fd8}.compo .g{background:#9f1853}
+.compoleg{display:flex;justify-content:space-between;font-size:12px;color:#525252;letter-spacing:.32px}
+.mag .kpis{margin:24px 0 0;border-color:#e0e0e0;background:#e0e0e0}.mag .kpi{background:#fff}.mag .kpi>span{color:#525252}
+.mag .alerts li{background:#fcf4d6;color:#161616}
+.mag .alerts li .ic{color:#8e6a00}
+.mag .duas{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:32px}
+.tres{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:#e0e0e0;margin-bottom:8px}
+.tres div{background:#fff;padding:8px 0}
+.tres b{display:block;font-weight:300;font-size:32px;line-height:1.2;font-variant-numeric:tabular-nums}
+.tres div>span{font-size:12px;color:#525252;letter-spacing:.32px}
+.mag table th{background:#f4f4f4}.mag td{border-color:#e0e0e0}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:28px 40px}
+.ref .refcab{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.ref .refcab b{font-weight:600}
+.escala{position:relative;height:28px;background:#f4f4f4;margin:28px 0 6px}
+.escala i{position:absolute;top:0;bottom:0;font-style:normal}
+.escala i em{position:absolute;left:6px;right:2px;bottom:-20px;font:normal 11px "IBM Plex Sans";color:#6f6f6f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.32px}
+.escala i.lo{background:#d0e2ff}.escala i.ok{background:#a7f0ba}.escala i.hi{background:#fddc69}.escala i.vh{background:#ffb3b8}
+.escala s{position:absolute;top:-8px;bottom:-4px;width:2px;margin-left:-1px;background:#161616;text-decoration:none;animation:rise .5s var(--ease) both}
+.escala s span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#161616;color:#fff;font-size:12px;padding:2px 6px;white-space:nowrap;margin-bottom:2px}
+.refsem{font-size:12px;color:#525252;margin:24px 0 0;letter-spacing:.32px}
+.explica{display:grid;gap:12px;max-width:68ch}
+.explica p{margin:0;font-size:16px;line-height:1.6}
+.explica p:first-child{font-size:20px;font-weight:300;line-height:1.45}
+.versao{display:inline-flex;border:1px solid var(--line)}
+.versao button{min-height:40px;padding:0 16px;border:0;background:var(--layer);cursor:pointer;font-size:14px}
+.versao button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.privado{background:light-dark(#edf5ff,#13244f);border-left:3px solid var(--int);padding:12px 16px;margin:0 0 16px}
+.privado b{display:flex;gap:8px;align-items:center;font-size:12px;letter-spacing:.32px;color:var(--int);margin-bottom:4px}
+.mag[data-v=resumo] .so-completo{display:none}
+.tag.err{background:light-dark(#fff1f1,#3a0f14);color:var(--err)}
+.painel .kpis{margin-bottom:24px}
+.painel td .row{gap:4px;flex-wrap:nowrap}
+.aviso{display:flex;gap:12px;align-items:flex-start;background:light-dark(#edf5ff,#13244f);border-left:3px solid var(--int);padding:12px 16px;margin:0 0 16px}
+.aviso .ic{color:var(--int);margin-top:1px}.aviso div{flex:1}.aviso .btn{margin-top:8px}
+.metas{display:grid;gap:18px}
+.meta .t{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
+.meta .trilho{position:relative;height:8px;background:var(--layer2)}
+.meta .trilho i{position:absolute;left:0;top:0;bottom:0;background:var(--int);transform-origin:left;animation:grow .8s var(--ease) both}
+.meta .t span{color:var(--mut);font-size:12px}
+.segp{display:inline-flex;border:1px solid var(--strong);margin-top:4px}
+.segp label{margin:0!important;display:flex;align-items:center;gap:6px;padding:0 14px;min-height:40px;cursor:pointer;color:var(--ink)!important;font-size:14px!important;letter-spacing:.16px!important}
+.segp label+label{border-left:1px solid var(--strong)}
+.segp input{accent-color:var(--int);min-height:0!important;width:auto!important}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.tri input{padding:0 8px!important;text-align:center}
+.dob.req label{color:var(--ink)!important;font-weight:600}
+.dob small{display:block;font-size:11px;color:var(--mut);margin-top:4px;min-height:1.2em}
+.cmp td.d{font-weight:600}.cmp td.d.up{color:var(--fat)}.cmp td.d.down{color:var(--lean)}
+.envio{display:flex;flex-wrap:wrap;gap:1px}
+.logoprev{display:flex;align-items:center;justify-content:center;height:96px;background:#071330;margin:8px 0}
+.logoprev img{max-height:64px;max-width:80%}
+.capa .logo img.cliente{height:44px;width:auto;max-width:220px;object-fit:contain}
+
+.mag dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);margin:0}
+.mag dt,.mag dd{margin:0;padding:12px 0;border-bottom:1px solid #e0e0e0}.mag dt{color:#525252;padding-right:16px}
+.citacao{font-size:20px;font-weight:300;line-height:1.5;border-left:3px solid #f2c94c;padding-left:20px;margin:0}
+.mag .pe{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:#525252;letter-spacing:.32px;background:#f4f4f4}
+.mag .pe p{margin:0;max-width:62ch}
+@media(max-width:700px){.capa{grid-template-columns:minmax(0,1fr)}.capa .heroi{text-align:left;border-left:0;border-top:1px solid #2a3550;padding:16px 0 0}.mag .duas{grid-template-columns:minmax(0,1fr)}.mag dl{grid-template-columns:minmax(0,1fr)}.mag dt{border-bottom:0;padding-bottom:0}}
+@page{size:A4;margin:12mm}
+.mag.pdf{box-shadow:none}.mag.pdf .so-tela{display:none}
+@media print{.so-tela{display:none!important}}.mag.pdf *{animation:none!important}
+@media print{.top,.demo,.noprint{display:none!important}body{background:#fff}main{padding:0;max-width:none}.mag{box-shadow:none;max-width:none}.capa,.compo div,.tres,.mag .alerts li,.mag th{-webkit-print-color-adjust:exact;print-color-adjust:exact}.mag section{break-inside:avoid}#app>*,.compo div{animation:none}}
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
+<script>
+{
+/* ======== CONFIGURAÇÃO ========
+   Para usar com banco de dados real, preencha com a Project URL e a anon key
+   do seu projeto Supabase (Project Settings > API). Vazio = modo demonstração. */
+const CFG={url:'',key:''};
+const MODE=!(CFG.url&&CFG.key)?'demo':window.supabase?'supa':'erro';
+
+/* ======== CÁLCULOS (validados contra o relatório de referência) ======== */
+const num=v=>{if(v===''||v==null)return null;const x=parseFloat(String(v).replace(',','.'));return isFinite(x)?x:null};
+const ageAt=(dob,date)=>{const [y,m,d]=dob.split('-').map(Number),[Y,M,D]=date.split('-').map(Number);let a=Y-y;if(M<m||(M===m&&D<d))a--;return a};
+const FOLDS7=['pe','ax','tr','se','ab','si','cx'];
+function calc(e,s){
+  const r={},w=num(e.weight),h=num(e.height),f=e.folds||{},p=e.perim||{},dm=e.diam||{};
+  r.age=ageAt(s.dob,e.date);r.prot=e.protocol||'jp7';
+  if(w&&h)r.bmi=w/((h/100)**2);
+  const soma=ks=>{const v=ks.map(k=>num(f[k]));return v.every(x=>x!=null)?v.reduce((a,b)=>a+b,0):null};
+  r.sum7=soma(FOLDS7);r.sum3=soma(s.sex==='M'?['pe','ab','cx']:['tr','si','cx']);
+  const A=r.age,M=s.sex==='M';
+  if(r.prot==='jp3'&&r.sum3!=null){const S=r.sum3;r.db=M?1.10938-0.0008267*S+0.0000016*S*S-0.0002574*A:1.0994921-0.0009929*S+0.0000023*S*S-0.0001392*A}
+  else if(r.prot==='jp7'&&r.sum7!=null){const S=r.sum7;r.db=M?1.112-0.00043499*S+0.00000055*S*S-0.00028826*A:1.097-0.00046971*S+0.00000056*S*S-0.00012828*A}
+  if(r.db){r.fatPct=(4.95/r.db-4.50)*100;r.fatSrc='calc'}
+  else if(e.imported&&e.imported.fatPct!=null){r.fatPct=e.imported.fatPct;r.fatSrc='imp'}
+  if(r.fatPct!=null&&w){r.fatMass=w*r.fatPct/100;r.leanMass=w-r.fatMass}
+  const ci=num(p.cintura),qu=num(p.quadril);if(ci&&qu)r.rcq=ci/qu;if(ci&&h)r.rce=ci/h;
+  const tr=num(f.tr),se=num(f.se),sp=num(f.sp),pm=num(f.pm),cx=num(f.cx),um=num(dm.um),fe=num(dm.fe),ar=num(p.bracoDC),arR=num(p.bracoDR),ca=num(p.pantD),th=num(p.coxaM);
+  if([tr,cx,pm,arR,th,ca,h].every(v=>v!=null)){const cag=arR-Math.PI*tr/10,ctg=th-Math.PI*cx/10,ccg=ca-Math.PI*pm/10;
+    r.mme=(h/100)*(0.00744*cag*cag+0.00088*ctg*ctg+0.00441*ccg*ccg)+2.4*(M?1:0)-0.048*A+7.8}
+  if([tr,se,sp,pm,um,fe,ar,ca,w,h].every(v=>v!=null)){
+    const X=(tr+se+sp)*(170.18/h);
+    const endo=Math.max(0.1,-0.7182+0.1451*X-0.00068*X*X+0.0000014*X**3);
+    const meso=Math.max(0.1,0.858*um+0.601*fe+0.188*(ar-tr/10)+0.161*(ca-pm/10)-0.131*h+4.5);
+    const hwr=h/Math.cbrt(w);
+    const ecto=hwr>=40.75?0.732*hwr-28.58:hwr>38.25?0.463*hwr-17.63:0.1;
+    r.som={endo,meso,ecto,x:ecto-endo,y:2*meso-(endo+ecto),src:'calc'};
+  }else if(e.imported&&e.imported.somXY){r.som={x:e.imported.somXY[0],y:e.imported.somXY[1],src:'imp'}}
+  const raw=e.foldsRaw||{};r.varPt={};Object.entries(raw).forEach(([k,v])=>{if(v&&v.length>1){const m=v.reduce((a,b)=>a+b,0)/v.length;if(m)r.varPt[k]=(Math.max(...v)-Math.min(...v))/m*100}});
+  const vs=Object.values(r.varPt);if(vs.length)r.etm=Math.max(...vs);
+  return r;
+}
+const PROT={jp7:'Jackson e Pollock, 7 dobras',jp3:'Jackson e Pollock, 3 dobras'};
+const proxima=s=>{const ev=evalsOf(s.id),u=ev.at(-1);if(!u)return null;const d=new Date(u.date+'T12:00');d.setDate(d.getDate()+(+s.reval||90));const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');return {iso,dias:Math.round((new Date(iso+'T12:00')-new Date(today()+'T12:00'))/864e5)}};
+const situacao=s=>{const p=proxima(s);if(!p)return {c:'warn',t:'Sem avaliação',o:-1e9};if(p.dias<0)return {c:'err',t:`Atrasada há ${-p.dias} dia${p.dias===-1?'':'s'}`,o:p.dias};if(p.dias<=15)return {c:'warn',t:p.dias===0?'Vence hoje':`Vence em ${p.dias} dia${p.dias===1?'':'s'}`,o:p.dias};return {c:'ok',t:'Em dia',o:p.dias}};
+const fone=t=>{const d=String(t||'').replace(/\D/g,'');return d?(d.length<=11?'55'+d:d):''};
+const linkApp=()=>location.href.split('#')[0];
+window.__calc=calc;/*CALC_END*/
+
+/* ======== DADOS ======== */
+const PER=[['ombro','Ombro'],['torax','Tórax'],['cintura','Cintura'],['abdomen','Abdômen'],['quadril','Quadril'],['bracoDR','Braço D relaxado'],['bracoDC','Braço D contraído'],['antebD','Antebraço D'],['bracoER','Braço E relaxado'],['bracoEC','Braço E contraído'],['antebE','Antebraço E'],['coxaD','Coxa proximal D'],['coxaM','Coxa média D'],['pantD','Panturrilha D'],['coxaE','Coxa proximal E'],['pantE','Panturrilha E']];
+const FOLDS=[['pe','Peitoral'],['ax','Axilar média'],['tr','Tricipital'],['se','Subescapular'],['ab','Abdominal'],['si','Suprailíaca (JP7)'],['cx','Coxa'],['sp','Supraespinal (somatotipo)'],['pm','Panturrilha medial (somatotipo)']];
+const PARQ=['Algum médico já disse que você tem problema cardíaco ou pressão alta?','Sente dor no peito em repouso, nas atividades do dia a dia ou ao se exercitar?','Perdeu o equilíbrio por tontura ou perdeu a consciência nos últimos 12 meses?','Tem diagnóstico de outra doença crônica além de cardíaca ou pressão alta?','Usa atualmente medicamento prescrito para doença crônica?','Tem problema ósseo, articular ou muscular que pode piorar com atividade física?','Algum médico disse que você só deve fazer atividade física com supervisão médica?'];
+const ANAM=[['nivel','Nível de atividade','sel',['','Sedentário','Irregularmente ativo','Ativo','Muito ativo']],['tabSit','Tabagismo','sel',['','Não classificado','Nunca fumou','Fumante','Ex-fumante']],['tabCig','Cigarros por dia','num'],['tabTempo','Tempo que fuma ou fumou (anos)','num'],['tabParou','Tempo que parou (anos)','num'],['afAtual','Atividade física atual','txt'],['refeicoes','Refeições por dia','num'],['alimObs','Observação sobre alimentação','txt'],['riscoPes','Fatores de risco pessoais','txt'],['riscoFam','Fatores de risco familiares','txt'],['sono','Qualidade do sono','sel',['','Boa','Regular','Ruim']],['estresse','Nível de estresse','sel',['','Baixo','Moderado','Alto']],['objetivo','Objetivo','txt'],['afPret','Atividade física pretendida','txt'],['tempo','Tempo de prática pretendido','txt'],['sessoes','Sessões por semana','num'],['intens','Intensidade','sel',['','Leve','Moderada','Vigorosa']]];
+
+const P4={ombro:[120.4,118.5,117.8,118],torax:[107,105.8,104.8,106],cintura:[99,97.8,98.4,99.3],abdomen:[102.6,101.5,97.3,101],quadril:[105.5,104.7,103.4,106.5],bracoDR:[35.8,35.4,33.8,35],bracoDC:[36,35.8,35.3,36],antebD:[29,29,28.8,26],bracoER:[35,34.9,32.5,35],bracoEC:[35.4,35.3,34.8,35],antebE:[28.8,28.4,28.4,28.8],coxaD:[64.5,63.4,62.4,65],pantD:[40.8,40,39.8,40.8],coxaE:[63.5,63.9,61.5,63.5],pantE:[40.3,40,39.9,40]};
+function seed(){
+  const dates=['2026-01-27','2026-02-26','2026-03-24','2026-04-28'],wt=[89.5,88,86.6,91],fat=[33.52,30.93,28.05,29.0],xy=[[-7.96,5.55],[-7.68,5.36],[-6.8,5.78],null];
+  const anam={nivel:'Ativo',tabSit:'Não classificado',objetivo:'Redução de peso, gordura e ganho de massa',afPret:'Treino funcional'};
+  const evals=dates.map((d,i)=>({id:'e'+(i+1),studentId:'s1',date:d,evaluator:'Robson',weight:wt[i],height:173,anam:{...anam},parq:{},folds:i===3?{tr:13,se:38.9,sp:42.5,pm:11.8}:{},diam:i===3?{um:7.0,fe:10.5}:{},perim:Object.fromEntries(Object.entries(P4).map(([k,v])=>[k,v[i]])),imported:{fatPct:fat[i],somXY:xy[i]},notes:i===3?'Dobras do protocolo de 7 não vieram no relatório de origem; % de gordura importado. Perguntar ao aluno sobre o sono.':''}));
+  return {org:{name:'Estúdio demonstração',logo:''},pres:[],students:[{id:'s1',name:'Aluno exemplo F. S.',sex:'M',dob:'1969-01-01',mat:'001',email:'aluno@demo.setia',profId:'m1',phone:'',goals:{fat:22,waist:94},reval:90}],
+    members:[{id:'m1',name:'Robson',email:'professor@demo.setia',papel:'dono',linked:true}],consents:['s1'],
+    users:[{email:'professor@demo.setia',pass:'1234',role:'admin',papel:'dono',memberId:'m1',name:'Robson'},{email:'aluno@demo.setia',pass:'1234',role:'aluno',name:'Aluno exemplo F. S.',studentId:'s1'}],evals};
+}
+const TERMO_VERSAO='v1-2026-12';
+const TERMO=org=>`<p><b>Controlador dos dados:</b> ${esc(org||'o estúdio em que você treina')}, por meio do responsável técnico. <b>Operadora:</b> SETia, que hospeda o aplicativo em servidor no Brasil (São Paulo).</p>
+<p>Para acompanhar sua evolução, seu professor registra neste aplicativo dados pessoais e de saúde: nome, data de nascimento, sexo, respostas da anamnese e do PAR-Q, peso, altura, dobras cutâneas, diâmetros ósseos e perímetros.</p>
+<p><b>Finalidade.</b> Os dados servem só para avaliar sua composição corporal, planejar seu treino e mostrar sua evolução. Não são vendidos nem usados para publicidade.</p>
+<p><b>Quem acessa.</b> Você e os professores responsáveis pelo seu acompanhamento. Cada acesso e cada alteração ficam registrados.</p>
+<p><b>Guarda.</b> Os dados ficam enquanto você for aluno e por até 12 meses depois, salvo se você pedir a exclusão antes.</p>
+<p><b>Seus direitos (LGPD, art. 18).</b> Você pode ver, corrigir e pedir a exclusão dos seus dados, e retirar este consentimento a qualquer momento, pelo botão Retirar consentimento no app ou falando com seu professor. Você também pode baixar seus dados pelo app. Sem o consentimento, novas avaliações não podem ser registradas.</p>`;
+let DB={students:[],evals:[],members:[],consents:{},org:{},pres:[]},ME=null,RECOVERY=/type=recovery/.test(location.hash);
+const mapS=r=>({id:r.id,name:r.nome,sex:r.sexo,dob:r.nascimento,mat:r.matricula||'',email:r.email||'',profId:r.professor_id,orgId:r.org_id,phone:r.telefone||'',goals:r.metas||{},reval:r.reaval_dias||90});
+const mapE=r=>({id:r.id,studentId:r.aluno_id,date:r.data,evaluator:r.avaliador_nome,weight:+r.peso,height:+r.altura,anam:r.anamnese||{},parq:r.parq||{},folds:r.dobras||{},diam:r.diametros||{},perim:r.perimetros||{},imported:r.importado,protocol:r.protocolo||'jp7',foldsRaw:r.dobras_medidas||{},notes:''});
+const ERROS=[[/Invalid login/i,'E-mail ou senha incorretos.'],[/Email not confirmed/i,'Confirme seu e-mail pelo link que enviamos antes de entrar.'],[/row-level security|sem permiss/i,'Sem permissão para esta ação. Se for uma avaliação, confira se o aluno deu o consentimento.'],[/duplicate key|already registered/i,'Já existe um cadastro com este e-mail.'],[/limite de alunos/i,'O limite de alunos do seu plano foi atingido.'],[/Password should be/i,'A senha precisa ter pelo menos 6 caracteres.'],[/Failed to fetch|NetworkError/i,'Sem conexão com o servidor. Verifique a internet e tente de novo.']];
+const traduz=m=>{for(const [r,t] of ERROS)if(r.test(m))return t;return m};
+
+function demoAPI(){
+  const KEY='setia_aval_v2';let D;
+  try{D=JSON.parse(localStorage.getItem(KEY))}catch(_){}
+  if(!D||!D.members)D=seed();if(!D.org)D.org={name:'Estúdio demonstração',logo:''};if(!D.pres)D.pres=[];
+  const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(_){toast('Este navegador não permitiu gravar. As alterações se perdem ao fechar a página.')}};
+  const who=u=>u?{role:u.role,name:u.name,studentId:u.studentId,memberId:u.memberId,papel:u.papel,orgName:'Estúdio demonstração',email:u.email}:null;
+  return {
+    async session(){let e=null;try{e=sessionStorage.getItem('setia_me')}catch(_){}return who(D.users.find(x=>x.email===e))},
+    async login(email,pass){const u=D.users.find(x=>x.email===email.trim().toLowerCase()&&x.pass===pass);if(!u)throw new Error('E-mail ou senha incorretos.');try{sessionStorage.setItem('setia_me',u.email)}catch(_){}return who(u)},
+    async logout(){try{sessionStorage.removeItem('setia_me')}catch(_){}},
+    async load(){const priv=ME.role!=='admin';DB.students=D.students.filter(s=>ME.role==='aluno'?s.id===ME.studentId:(ME.papel==='dono'||s.profId===ME.memberId)).sort((a,b)=>a.name.localeCompare(b.name));DB.evals=D.evals.filter(e=>DB.students.some(s=>s.id===e.studentId)).map(e=>priv?{...e,notes:''}:e);DB.members=ME.role==='admin'?D.members:[];DB.consents=Object.fromEntries(D.consents.map(c=>[c,true]));DB.org={...D.org};DB.pres=D.pres.filter(p=>!p.usedAt&&DB.students.some(s=>s.id===p.studentId))},
+    async saveStudent(t,paper){let id=t.id;if(id)Object.assign(D.students.find(x=>x.id===id),t);else{id=uid('s');D.students.push({...t,id,profId:ME.memberId})}
+      if(t.email&&!D.users.some(u=>u.email===t.email))D.users.push({email:t.email,pass:'1234',role:'aluno',name:t.name,studentId:id});
+      if(paper&&!D.consents.includes(id))D.consents.push(id);save();return id},
+    async deleteStudent(id){D.students=D.students.filter(x=>x.id!==id);D.evals=D.evals.filter(x=>x.studentId!==id);D.consents=D.consents.filter(x=>x!==id);D.users=D.users.filter(x=>x.studentId!==id);save()},
+    async saveEval(e){if(!e.id){e.id=uid('e');D.evals.push(e)}else{const i=D.evals.findIndex(x=>x.id===e.id);D.evals[i]=e}save();return e.id},
+    async deleteEval(id){D.evals=D.evals.filter(x=>x.id!==id);save()},
+    async consent(sid){if(!D.consents.includes(sid))D.consents.push(sid);save()},
+    async addMember(email,name){if(D.members.some(m=>m.email===email))throw new Error('Já existe um cadastro com este e-mail.');const id=uid('m');D.members.push({id,email,name,papel:'professor',linked:true});D.users.push({email,pass:'1234',role:'admin',papel:'professor',memberId:id,name});save()},
+    async log(){},
+    async saveOrg(o){Object.assign(D.org,o);save()},
+    async savePre(p){D.pres=D.pres.filter(x=>!(x.studentId===p.studentId&&!x.usedAt));D.pres.push({...p,id:uid('p'),createdAt:today()});save()},
+    async usePre(id){const p=D.pres.find(x=>x.id===id);if(p){p.usedAt=today();save()}},
+    async revoke(sid){D.consents=D.consents.filter(x=>x!==sid);save()},
+    async reset(){D=seed();save()}
+  };
+}
+
+function supaAPI(){
+  const sb=window.supabase.createClient(CFG.url,CFG.key),base=location.href.split('#')[0];
+  const ck=({data,error})=>{if(error)throw new Error(traduz(error.message));return data};
+  const one=r=>{const d=ck(r);if(!d||!d.length)throw new Error(traduz('sem permissão'));return d[0]};
+  async function who(){
+    const {data:{user}}=await sb.auth.getUser();if(!user)return null;
+    const m=ck(await sb.from('membros').select('id,nome,papel,org_id,organizacoes(nome)').eq('user_id',user.id).eq('ativo',true).order('criado_em').limit(1));
+    if(m.length)return {role:'admin',name:m[0].nome,memberId:m[0].id,papel:m[0].papel,orgId:m[0].org_id,orgName:m[0].organizacoes?.nome||'',email:user.email};
+    const a=ck(await sb.from('alunos').select('id,nome,organizacoes(nome)').eq('user_id',user.id).order('criado_em').limit(1));
+    if(a.length)return {role:'aluno',name:a[0].nome,studentId:a[0].id,orgName:a[0].organizacoes?.nome||'',email:user.email};
+    return {role:'novo',name:user.email,email:user.email};
+  }
+  sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;setTimeout(()=>go(),0)}});
+  return {
+    async session(){const {data}=await sb.auth.getSession();return data.session?who():null},
+    async login(email,pass){ck(await sb.auth.signInWithPassword({email:email.trim(),password:pass}));return who()},
+    async signup(email,pass){ck(await sb.auth.signUp({email:email.trim(),password:pass,options:{emailRedirectTo:base}}))},
+    async resetPw(email){ck(await sb.auth.resetPasswordForEmail(email.trim(),{redirectTo:base}))},
+    async newPw(p){ck(await sb.auth.updateUser({password:p}))},
+    async logout(){await sb.auth.signOut()},
+    async createOrg(nome,prof){ck(await sb.rpc('criar_organizacao',{p_nome:nome,p_nome_professor:prof}));return who()},
+    async load(){
+      const qa=sb.from('alunos').select('*').order('nome'),qe=sb.from('avaliacoes').select('*').order('data');
+      const [s,e,c]=await Promise.all([ME.role==='admin'?qa.eq('org_id',ME.orgId):qa.eq('id',ME.studentId),ME.role==='admin'?qe.eq('org_id',ME.orgId):qe.eq('aluno_id',ME.studentId),sb.from('consentimentos').select('aluno_id').is('revogado_em',null)]);
+      DB.students=ck(s).map(mapS);DB.evals=ck(e).map(mapE);
+      if(ME.role==='admin'){const nt=ck(await sb.from('notas_avaliacao').select('avaliacao_id,texto'));const m=Object.fromEntries(nt.map(x=>[x.avaliacao_id,x.texto]));DB.evals.forEach(x=>x.notes=m[x.id]||'')}DB.consents=Object.fromEntries(ck(c).map(x=>[x.aluno_id,true]));
+      const oid=ME.orgId||DB.students[0]?.orgId;if(oid){const o=ck(await sb.from('organizacoes').select('nome,logo').eq('id',oid));DB.org=o[0]?{name:o[0].nome,logo:o[0].logo||''}:{}}
+      DB.pres=ck(await sb.from('pre_avaliacoes').select('*').is('usada_em',null).order('criado_em')).map(p=>({id:p.id,studentId:p.aluno_id,anam:p.anamnese||{},parq:p.parq||{},createdAt:p.criado_em.slice(0,10)}));
+      DB.members=ME.role==='admin'?ck(await sb.from('membros').select('id,nome,email,papel,user_id').eq('org_id',ME.orgId).order('nome')).map(m=>({id:m.id,name:m.nome,email:m.email,papel:m.papel,linked:!!m.user_id})):[];
+    },
+    async saveStudent(t,paper){
+      const row={nome:t.name,sexo:t.sex,nascimento:t.dob,matricula:t.mat||null,email:t.email||null,telefone:t.phone||null,metas:t.goals||{},reaval_dias:+t.reval||90};let id=t.id;
+      if(id)one(await sb.from('alunos').update(row).eq('id',id).select('id'));
+      else id=one(await sb.from('alunos').insert({...row,org_id:ME.orgId,professor_id:ME.memberId}).select('id')).id;
+      if(paper&&!DB.consents[id])ck(await sb.from('consentimentos').insert({aluno_id:id,versao_termo:TERMO_VERSAO,meio:'papel'}));
+      return id},
+    async deleteStudent(id){ck(await sb.rpc('excluir_aluno_definitivo',{a:id}))},
+    async saveEval(e){
+      const s=stu(e.studentId),row={aluno_id:e.studentId,org_id:s.orgId,data:e.date,avaliador_nome:e.evaluator||ME.name,peso:e.weight,altura:e.height,anamnese:e.anam,parq:e.parq,dobras:e.folds,diametros:e.diam,perimetros:e.perim,importado:e.imported||null,protocolo:e.protocol||'jp7',dobras_medidas:e.foldsRaw||{}};
+      let id=e.id;
+      if(id)one(await sb.from('avaliacoes').update(row).eq('id',id).select('id'));
+      else id=one(await sb.from('avaliacoes').insert(row).select('id')).id;
+      ck(await sb.from('notas_avaliacao').upsert({avaliacao_id:id,org_id:s.orgId,texto:e.notes||''}));
+      return id},
+    async deleteEval(id){one(await sb.from('avaliacoes').delete().eq('id',id).select('id'))},
+    async consent(sid){ck(await sb.from('consentimentos').insert({aluno_id:sid,versao_termo:TERMO_VERSAO,meio:'eletronico'}))},
+    async addMember(email,name){ck(await sb.from('membros').insert({org_id:ME.orgId,email:email.trim().toLowerCase(),nome:name,papel:'professor'}))},
+    async revoke(sid){ck(await sb.rpc('revogar_consentimento',{a:sid}))},
+    async saveOrg(o){one(await sb.from('organizacoes').update({logo:o.logo||null}).eq('id',ME.orgId).select('id'))},
+    async savePre(p){const s=stu(p.studentId);ck(await sb.from('pre_avaliacoes').insert({aluno_id:p.studentId,org_id:s.orgId,anamnese:p.anam,parq:p.parq}))},
+    async usePre(id){ck(await sb.rpc('marcar_pre_usada',{p:id}))},
+    async log(acao,tabela,id){try{await sb.rpc('registrar_acesso',{p_acao:acao,p_tabela:tabela,p_registro:id})}catch(_){}}
+  };
+}
+const API=MODE==='supa'?supaAPI():demoAPI();
+
+/* ======== ÍCONES IBM CARBON (Apache 2.0) ======== */
+const ICONS={"checkmark":"<path d=\"M13 24 4 15 5.414 13.586 13 21.171 26.586 7.586 28 9 13 24z\"/>","email":"<path d=\"M28,6H4A2,2,0,0,0,2,8V24a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V8A2,2,0,0,0,28,6ZM25.8,8,16,14.78,6.2,8ZM4,24V8.91l11.43,7.91a1,1,0,0,0,1.14,0L28,8.91V24Z\"/>","phone":"<path d=\"M26,29h-.17C6.18,27.87,3.39,11.29,3,6.23A3,3,0,0,1,5.76,3h5.51a2,2,0,0,1,1.86,1.26L14.65,8a2,2,0,0,1-.44,2.16l-2.13,2.15a9.37,9.37,0,0,0,7.58,7.6l2.17-2.15A2,2,0,0,1,24,17.35l3.77,1.51A2,2,0,0,1,29,20.72V26A3,3,0,0,1,26,29ZM6,5A1,1,0,0,0,5,6v.08C5.46,12,8.41,26,25.94,27A1,1,0,0,0,27,26.06V20.72l-3.77-1.51-2.87,2.85L19.88,22C11.18,20.91,10,12.21,10,12.12l-.06-.48,2.84-2.87L11.28,5Z\"/>","identification":"<path d=\"M28,6V26H4V6H28m0-2H4A2,2,0,0,0,2,6V26a2,2,0,0,0,2,2H28a2,2,0,0,0,2-2V6a2,2,0,0,0-2-2Z\"/><path d=\"M6 10H13V12H6z\"/><path d=\"M6 14H10V16H6z\"/><path d=\"M23,18H17a3,3,0,0,0-3,3v2h2V21a1,1,0,0,1,1-1h6a1,1,0,0,1,1,1v2h2V21A3,3,0,0,0,23,18Z\"/><path d=\"M20,17a4,4,0,1,0-4-4A4,4,0,0,0,20,17Zm0-6a2,2,0,1,1-2,2A2,2,0,0,1,20,11Z\"/>","user": "<path d=\"M16,4a5,5,0,1,1-5,5,5,5,0,0,1,5-5m0-2a7,7,0,1,0,7,7A7,7,0,0,0,16,2Z\"/><path d=\"M26,30H24V25a5,5,0,0,0-5-5H13a5,5,0,0,0-5,5v5H6V25a7,7,0,0,1,7-7h6a7,7,0,0,1,7,7Z\"/>", "user--multiple": "<path d=\"M30,30H28V25a5.0057,5.0057,0,0,0-5-5V18a7.0078,7.0078,0,0,1,7,7Z\"/><path d=\"M22,30H20V25a5.0059,5.0059,0,0,0-5-5H9a5.0059,5.0059,0,0,0-5,5v5H2V25a7.0082,7.0082,0,0,1,7-7h6a7.0082,7.0082,0,0,1,7,7Z\"/><path d=\"M20,2V4a5,5,0,0,1,0,10v2A7,7,0,0,0,20,2Z\"/><path d=\"M12,4A5,5,0,1,1,7,9a5,5,0,0,1,5-5m0-2a7,7,0,1,0,7,7A7,7,0,0,0,12,2Z\"/>", "add": "<path d=\"M17 15 17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z\"/>", "edit": "<path d=\"M2 26H30V28H2z\"/><path d=\"M25.4,9c0.8-0.8,0.8-2,0-2.8c0,0,0,0,0,0l-3.6-3.6c-0.8-0.8-2-0.8-2.8,0c0,0,0,0,0,0l-15,15V24h6.4L25.4,9z M20.4,4L24,7.6 l-3,3L17.4,7L20.4,4z M6,22v-3.6l10-10l3.6,3.6l-10,10H6z\"/>", "trash-can": "<path d=\"M12 12H14V24H12z\"/><path d=\"M18 12H20V24H18z\"/><path d=\"M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z\"/><path d=\"M12 2H20V4H12z\"/>", "logout": "<path d=\"M6,30H18a2.0023,2.0023,0,0,0,2-2V25H18v3H6V4H18V7h2V4a2.0023,2.0023,0,0,0-2-2H6A2.0023,2.0023,0,0,0,4,4V28A2.0023,2.0023,0,0,0,6,30Z\"/><path d=\"M20.586 20.586 24.172 17 10 17 10 15 24.172 15 20.586 11.414 22 10 28 16 22 22 20.586 20.586z\"/>", "printer": "<path d=\"M28,9H25V3H7V9H4a2,2,0,0,0-2,2V21a2,2,0,0,0,2,2H7v6H25V23h3a2,2,0,0,0,2-2V11A2,2,0,0,0,28,9ZM9,5H23V9H9ZM23,27H9V17H23Zm5-6H25V15H7v6H4V11H28Z\"/>", "download": "<path d=\"M26,24v4H6V24H4v4H4a2,2,0,0,0,2,2H26a2,2,0,0,0,2-2h0V24Z\"/><path d=\"M26 14 24.59 12.59 17 20.17 17 2 15 2 15 20.17 7.41 12.59 6 14 16 24 26 14z\"/>", "warning--alt": "<path d=\"M16,23a1.5,1.5,0,1,0,1.5,1.5A1.5,1.5,0,0,0,16,23Z\"/><path d=\"M15 12H17V21H15z\"/><path d=\"M29,30H3a1,1,0,0,1-.8872-1.4614l13-25a1,1,0,0,1,1.7744,0l13,25A1,1,0,0,1,29,30ZM4.6507,28H27.3493l.002-.0033L16.002,6.1714h-.004L4.6487,27.9967Z\"/>", "checkmark--filled": "<path d=\"M16,2A14,14,0,1,0,30,16,14,14,0,0,0,16,2ZM14,21.5908l-5-5L10.5906,15,14,18.4092,21.41,11l1.5957,1.5859Z\"/><path fill=\"none\" d=\"M14 21.591 9 16.591 10.591 15 14 18.409 21.41 11 23.005 12.585 14 21.591z\" data-icon-path=\"inner-path\"/>", "document": "<path d=\"M25.7,9.3l-7-7C18.5,2.1,18.3,2,18,2H8C6.9,2,6,2.9,6,4v24c0,1.1,0.9,2,2,2h16c1.1,0,2-0.9,2-2V10C26,9.7,25.9,9.5,25.7,9.3 z M18,4.4l5.6,5.6H18V4.4z M24,28H8V4h8v6c0,1.1,0.9,2,2,2h6V28z\"/><path d=\"M10 22H22V24H10z\"/><path d=\"M10 16H22V18H10z\"/>", "ruler": "<path d=\"M29,10H3a1,1,0,0,0-1,1V21a1,1,0,0,0,1,1H29a1,1,0,0,0,1-1V11A1,1,0,0,0,29,10ZM28,20H4V12H8v4h2V12h5v4h2V12h5v4h2V12h4Z\"/>", "chart--line": "<path d=\"M4.67,28l6.39-12,7.3,6.49a2,2,0,0,0,1.7.47,2,2,0,0,0,1.42-1.07L27,10.9,25.18,10,19.69,21l-7.3-6.49A2,2,0,0,0,10.71,14a2,2,0,0,0-1.42,1L4,25V2H2V28a2,2,0,0,0,2,2H30V28Z\"/>", "report": "<path d=\"M10 18H18V20H10z\"/><path d=\"M10 13H22V15H10z\"/><path d=\"M10 23H15V25H10z\"/><path d=\"M25,5H22V4a2,2,0,0,0-2-2H12a2,2,0,0,0-2,2V5H7A2,2,0,0,0,5,7V28a2,2,0,0,0,2,2H25a2,2,0,0,0,2-2V7A2,2,0,0,0,25,5ZM12,4h8V8H12ZM25,28H7V7h3v3H22V7h3Z\"/>", "information": "<path d=\"M17 22 17 14 13 14 13 16 15 16 15 22 12 22 12 24 20 24 20 22 17 22z\"/><path d=\"M16,8a1.5,1.5,0,1,0,1.5,1.5A1.5,1.5,0,0,0,16,8Z\"/><path d=\"M16,30A14,14,0,1,1,30,16,14,14,0,0,1,16,30ZM16,4A12,12,0,1,0,28,16,12,12,0,0,0,16,4Z\"/>", "arrow--left": "<path d=\"M14 26 15.41 24.59 7.83 17 28 17 28 15 7.83 15 15.41 7.41 14 6 4 16 14 26z\"/>", "arrow--right": "<path d=\"M18 6 16.57 7.393 24.15 15 4 15 4 17 24.15 17 16.57 24.573 18 26 28 16 18 6z\"/>", "close": "<path d=\"M17.4141 16 24 9.4141 22.5859 8 16 14.5859 9.4143 8 8 9.4141 14.5859 16 8 22.5859 9.4143 24 16 17.4141 22.5859 24 24 22.5859 17.4141 16z\"/>", "user--avatar": "<path d=\"M16,8a5,5,0,1,0,5,5A5,5,0,0,0,16,8Zm0,8a3,3,0,1,1,3-3A3.0034,3.0034,0,0,1,16,16Z\"/><path d=\"M16,2A14,14,0,1,0,30,16,14.0158,14.0158,0,0,0,16,2ZM10,26.3765V25a3.0033,3.0033,0,0,1,3-3h6a3.0033,3.0033,0,0,1,3,3v1.3765a11.8989,11.8989,0,0,1-12,0Zm13.9925-1.4507A5.0016,5.0016,0,0,0,19,20H13a5.0016,5.0016,0,0,0-4.9925,4.9258,12,12,0,1,1,15.985,0Z\"/>", "scales": "<path d=\"M20,16a5,5,0,0,0,10,0,1,1,0,0,0-.1055-.4473L25.896,7.5562a.8913.8913,0,0,0-.0454-.0816A1,1,0,0,0,25,7H18.8218A3.0155,3.0155,0,0,0,17,5.1841V2H15V5.1841A3.0155,3.0155,0,0,0,13.1782,7H7a1,1,0,0,0-.8945.5527l-4,8A1,1,0,0,0,2,16a5,5,0,0,0,10,0,1,1,0,0,0-.1055-.4473L8.6182,9h4.56A3.0147,3.0147,0,0,0,15,10.8154V28H6v2H26V28H17V10.8159A3.0155,3.0155,0,0,0,18.8218,9h4.56l-3.2763,6.5527A1,1,0,0,0,20,16ZM7,19a2.9958,2.9958,0,0,1-2.8152-2h5.63A2.9956,2.9956,0,0,1,7,19Zm2.3821-4H4.6179L7,10.2363ZM16,9a1,1,0,1,1,1-1A1.0009,1.0009,0,0,1,16,9Zm9,10a2.9958,2.9958,0,0,1-2.8152-2h5.63A2.9956,2.9956,0,0,1,25,19Zm0-8.7637L27.3821,15H22.6179Z\"/>", "locked": "<path d=\"M24,14H22V8A6,6,0,0,0,10,8v6H8a2,2,0,0,0-2,2V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V16A2,2,0,0,0,24,14ZM12,8a4,4,0,0,1,8,0v6H12ZM24,28H8V16H24Z\"/>", "growth": "<path d=\"M20,8v2h6.5859L18,18.5859,13.707,14.293a.9994.9994,0,0,0-1.414,0L2,24.5859,3.4141,26,13,16.4141l4.293,4.2929a.9994.9994,0,0,0,1.414,0L28,11.4141V18h2V8Z\"/>", "health-cross": "<path d=\"M19,28H13a2.0023,2.0023,0,0,1-2-2V21H6a2.0023,2.0023,0,0,1-2-2V13a2.002,2.002,0,0,1,2-2h5V6a2.002,2.002,0,0,1,2-2h6a2.0023,2.0023,0,0,1,2,2v5h5a2.0023,2.0023,0,0,1,2,2v6a2.0027,2.0027,0,0,1-2,2H21v5A2.0027,2.0027,0,0,1,19,28ZM6,13v6h7v7h6V19h7V13H19V6H13v7Z\"/>", "undo": "<path d=\"M20,10H7.8149l3.5874-3.5859L10,5,4,11,10,17l1.4023-1.4146L7.8179,12H20a6,6,0,0,1,0,12H12v2h8a8,8,0,0,0,0-16Z\"/>"};
+const ic=(n,px=16,lab)=>`<svg class="ic" viewBox="0 0 32 32" width="${px}" height="${px}" fill="currentColor" ${lab?`role="img" aria-label="${lab}"`:'aria-hidden="true" focusable="false"'}>${ICONS[n]||''}</svg>`;
+
+/* ======== UTILIDADES ======== */
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(v,d=1)=>v==null||!isFinite(v)?'–':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fd=s=>{const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
+const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const evalsOf=sid=>DB.evals.filter(e=>e.studentId===sid).sort((a,b)=>a.date<b.date?-1:1);
+const stu=id=>DB.students.find(s=>s.id===id);
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.append(t)}t.innerHTML=ic('information',20)+'<span>'+esc(m)+'</span>';t.className='on';clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',6000)}
+async function act(fn,errEl){try{await fn()}catch(err){const m=traduz(err.message||String(err));if(errEl)errEl.textContent=m;else toast(m)}}
+async function reload(){await API.load()}
+const calmo=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function contar(root=document){root.querySelectorAll('[data-n]').forEach(el=>{const v=+el.dataset.n,d=+(el.dataset.d||1),suf=el.dataset.s||'';if(!isFinite(v))return;
+  if(calmo){el.textContent=fmt(v,d)+suf;return}const t0=performance.now(),dur=700;const f=t=>{const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=fmt(v*e,d)+suf;if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)})}
+const N=(v,d=1,suf='')=>v==null||!isFinite(v)?'–':`<span data-n="${v}" data-d="${d}" data-s="${suf}">${fmt(v,d)}${suf}</span>`;
+const delta=(a,b,d=1,inv)=>{if(a==null||b==null)return '';const x=a-b;if(Math.abs(x)<1e-9)return '<i class="mut">igual à anterior</i>';return `<i class="${(x>0)!==!!inv?'up':'down'}">${x>0?'▲ +':'▼ '}${fmt(x,d)} desde a anterior</i>`};
+
+function alertsFor(e,s,prev){
+  const r=calc(e,s),out=[];
+  if(r.bmi>=30)out.push('IMC ≥ 30: a precisão das dobras cai em pessoas com mais gordura (dobras grandes, compressão variável do adipômetro). Interpretar o % de gordura com cautela e acompanhar também cintura e perimetria.');
+  const mx=s.sex==='F'?55:61;if(r.fatSrc==='calc'&&(r.age<18||r.age>mx))out.push(`Idade ${r.age} anos fora da faixa em que a equação de Jackson e Pollock foi validada (18 a ${mx} anos).`);
+  if(r.fatSrc==='calc'&&(r.fatPct<3||r.fatPct>60))out.push('% de gordura fora da faixa plausível (3 a 60%): confira as dobras digitadas.');
+  if(r.fatSrc==='imp')out.push('% de gordura importado do sistema anterior: as 7 dobras desta avaliação não estão registradas, então o valor não pode ser conferido.');
+  if(r.som&&r.som.src==='imp')out.push('Somatotipo importado (só coordenadas); faltam as medidas para recalcular.');
+  const ruins=Object.entries(r.varPt||{}).filter(([,v])=>v>5);if(ruins.length)out.push(`Diferença acima de 5% entre a maior e a menor das 3 medidas em: ${ruins.map(([k,v])=>`${(FOLDS.find(f=>f[0]===k)||[,k])[1].toLowerCase()} (${fmt(v)}%)`).join(', ')}. Vale repetir esses pontos.`);
+  if(r.mme!=null&&r.bmi>=30)out.push('A massa muscular estimada pela equação de Lee foi validada em adultos sem obesidade; com IMC ≥ 30 o valor é menos confiável.');
+  if(prev){
+    const pr=calc(prev,s),days=(new Date(e.date)-new Date(prev.date))/864e5;
+    if(prev.evaluator&&e.evaluator&&prev.evaluator!==e.evaluator)out.push(`Avaliador diferente da avaliação anterior (${prev.evaluator} → ${e.evaluator}): parte da diferença pode ser erro entre avaliadores.`);
+    if(r.fatSrc&&pr.fatSrc&&r.fatSrc!==pr.fatSrc)out.push('A avaliação anterior e esta usam fontes diferentes de % de gordura (importado × calculado). A comparação entre elas não é válida.');
+    if(r.leanMass!=null&&pr.leanMass!=null&&days>0&&r.fatSrc===pr.fatSrc){const g=(r.leanMass-pr.leanMass)/days*30;if(g>1.5)out.push(`Ganho de massa livre de gordura de ${fmt(r.leanMass-pr.leanMass)} kg em ${Math.round(days)} dias: acima do que costuma ser fisiologicamente plausível. Pode haver erro de medida, variação de hidratação ou troca de avaliador.`)}
+    for(const [k,l] of PER){const a=num(e.perim?.[k]),b=num(prev.perim?.[k]);if(a!=null&&b!=null){const d=a-b;if(Math.abs(d)>=2&&Math.abs(d)/b>=0.05)out.push(`${l}: variação de ${d>0?'+':''}${fmt(d)} cm desde a avaliação anterior. Conferir a medida (ponto anatômico, fita, lado).`)}}
+  }
+  return out;
+}
+
+
+/* ======== REFERÊNCIAS (faixas por sexo e idade) ========
+   % de gordura: Gallagher et al. 2000, Am J Clin Nutr 72:694 (faixas derivadas de DXA e modelo de 4 compartimentos)
+   IMC adultos: OMS. IMC 60+: SISVAN. Cintura e RCQ: OMS 2008. Relação cintura-estatura: Ashwell e Hsieh 2005 */
+const GAL={M:[[20,39,8,20,25],[40,59,11,22,28],[60,79,13,25,30]],F:[[20,39,21,33,39],[40,59,23,34,40],[60,79,24,36,42]]};
+function refs(r,s,e){
+  const out=[],sx=s.sex,age=r.age,h=num(e.height)/100,w=num(e.weight),p=e.perim||{};
+  const z=(a,b,c)=>[{to:a,l:'Abaixo',c:'lo'},{to:b,l:'Adequado',c:'ok'},{to:c,l:'Acima',c:'hi'},{to:Infinity,l:'Muito acima',c:'vh'}];
+  if(r.fatPct!=null){const g=(GAL[sx]||[]).find(([a,b])=>age>=a&&age<=b);
+    out.push(g?{k:'gord',n:'Gordura corporal',v:r.fatPct,u:'%',d:1,min:Math.max(0,g[2]-8),max:g[4]+10,z:z(g[2],g[3],g[4]),fx:`${fmt(g[2],0)}% a ${fmt(g[3]-0.1)}%`,fonte:`Gallagher e colaboradores (2000), ${sx==='M'?'homens':'mulheres'} de ${g[0]} a ${g[1]} anos`,imp:r.fatSrc==='imp'}
+      :{k:'gord',n:'Gordura corporal',v:r.fatPct,u:'%',d:1,sem:'Não há faixa de referência publicada para esta idade.'})}
+  if(r.bmi!=null){if(age>=60)out.push({k:'imc',n:'IMC',v:r.bmi,u:'',d:1,min:16,max:34,z:[{to:22.0001,l:'Baixo peso',c:'lo'},{to:27,l:'Adequado',c:'ok'},{to:Infinity,l:'Sobrepeso',c:'hi'}],fx:'acima de 22 e abaixo de 27',fonte:'SISVAN, pessoas com 60 anos ou mais'});
+    else out.push({k:'imc',n:'IMC',v:r.bmi,u:'',d:1,min:15,max:42,z:[{to:18.5,l:'Baixo peso',c:'lo'},{to:25,l:'Adequado',c:'ok'},{to:30,l:'Sobrepeso',c:'hi'},{to:Infinity,l:'Obesidade',c:'vh'}],fx:'18,5 a 24,9',fonte:'Organização Mundial da Saúde, adultos'})}
+  const ci=num(p.cintura);if(ci!=null){const [a,b]=sx==='M'?[94,102]:[80,88];
+    out.push({k:'cint',n:'Cintura',v:ci,u:' cm',d:1,min:a-25,max:b+20,z:[{to:a,l:'Adequada',c:'ok'},{to:b,l:'Risco aumentado',c:'hi'},{to:Infinity,l:'Risco muito aumentado',c:'vh'}],fx:`abaixo de ${a} cm`,fonte:`Organização Mundial da Saúde, ${sx==='M'?'homens':'mulheres'}`})}
+  if(r.rcq!=null){const a=sx==='M'?0.9:0.85;out.push({k:'rcq',n:'Relação cintura-quadril',v:r.rcq,u:'',d:2,min:a-0.2,max:a+0.2,z:[{to:a,l:'Adequada',c:'ok'},{to:Infinity,l:'Risco aumentado',c:'hi'}],fx:`abaixo de ${fmt(a,2)}`,fonte:`Organização Mundial da Saúde, ${sx==='M'?'homens':'mulheres'}`})}
+  if(ci!=null&&h){const v=ci/(h*100);out.push({k:'rce',n:'Relação cintura-estatura',v,u:'',d:2,min:0.35,max:0.75,z:[{to:0.5,l:'Adequada',c:'ok'},{to:Infinity,l:'Risco aumentado',c:'hi'}],fx:'abaixo de 0,50',fonte:'Ashwell e Hsieh (2005)'})}
+  return out.map(x=>{if(x.z){x.cat=x.z.find(q=>x.v<q.to)}return x});
+}
+function pesoAlvo(r,s,e){
+  const h=num(e.height)/100,o={};if(!h)return o;
+  const lo=r.age>=60?22:18.5,hi=r.age>=60?27:24.9;o.imc=[lo*h*h,hi*h*h];
+  const g=(GAL[s.sex]||[]).find(([a,b])=>r.age>=a&&r.age<=b);
+  if(g&&r.leanMass!=null&&r.fatSrc)o.gord=[r.leanMass/(1-g[2]/100),r.leanMass/(1-(g[3]-0.1)/100)];
+  return o;
+}
+function medidor(x){
+  if(x.sem)return `<div class="ref"><div class="refcab"><b>${x.n}</b><span>${fmt(x.v,x.d)}${x.u}</span></div><p class="refsem">${esc(x.sem)}</p></div>`;
+  const span=x.max-x.min,pos=v=>Math.min(100,Math.max(0,(v-x.min)/span*100));let a=x.min,zs='';
+  x.z.forEach(q=>{const b=Math.min(q.to,x.max);if(b>a)zs+=`<i class="${q.c}" style="left:${pos(a)}%;width:${pos(b)-pos(a)}%"><em>${q.l}</em></i>`;a=b});
+  return `<div class="ref"><div class="refcab"><b>${x.n}</b><span class="tag ${x.cat.c==='ok'?'ok':'warn'}">${x.cat.l}</span></div>
+   <div class="escala" role="img" aria-label="${x.n}: ${fmt(x.v,x.d)}${x.u}, ${x.cat.l}. Faixa de referência ${x.fx}">${zs}<s style="left:${pos(x.v)}%"><span>${fmt(x.v,x.d)}${x.u}${x.imp?' *':''}</span></s></div>
+   <p class="refsem">Faixa adequada: ${x.fx}. Fonte: ${x.fonte}.${x.imp?' * valor importado de outro sistema.':''}</p></div>`;
+}
+function textoSimples(r,s,e,rp,prevDate){
+  const R=refs(r,s,e),P=[],f=R.find(x=>x.k==='gord'),i=R.find(x=>x.k==='imc'),c=R.find(x=>x.k==='cint'),pa=pesoAlvo(r,s,e);
+  if(f&&f.cat){const dir={lo:'abaixo da',ok:'dentro da',hi:'acima da',vh:'bem acima da'}[f.cat.c];
+    P.push(`Seu percentual de gordura estimado é de ${fmt(f.v,1)}%. Para ${s.sex==='M'?'homens':'mulheres'} da sua idade, a faixa considerada saudável vai de ${f.fx}, e você está ${dir} faixa.`)}
+  if(rp&&r.fatPct!=null&&rp.fatPct!=null&&r.fatSrc===rp.fatSrc){const d=r.fatPct-rp.fatPct;P.push(Math.abs(d)<0.5?'Desde a avaliação anterior, o percentual de gordura ficou praticamente igual.':`Desde a avaliação anterior, o percentual de gordura ${d<0?'caiu':'subiu'} ${fmt(Math.abs(d))} ponto${Math.abs(d)>=2?'s':''}.`)}
+  if(r.leanMass!=null&&rp?.leanMass!=null&&r.fatSrc===rp.fatSrc){const d=r.leanMass-rp.leanMass,dias=(new Date(e.date)-new Date(prevDate||e.date))/864e5;if(Math.abs(d)>=0.5&&!(dias>0&&Math.abs(d)/dias*30>1.5))P.push(`A massa livre de gordura, que inclui músculos, ossos e água, ${d>0?'aumentou':'diminuiu'} ${fmt(Math.abs(d))} kg.`)}
+  if(pa.gord&&f?.cat&&f.cat.c!=='ok')P.push(`Mantendo a massa livre de gordura de hoje, o peso que coloca a gordura dentro da faixa saudável fica entre ${fmt(pa.gord[0],0)} e ${fmt(pa.gord[1],0)} kg. É uma referência, não uma meta obrigatória: combine a meta com seu professor.`);
+  if(c&&c.cat)P.push(c.cat.c==='ok'?`Sua cintura, de ${fmt(c.v)} cm, está abaixo do ponto em que a Organização Mundial da Saúde considera o risco para o coração e o metabolismo aumentado.`:`Sua cintura mede ${fmt(c.v)} cm. A partir de ${c.fx.replace('abaixo de ','')}, a Organização Mundial da Saúde considera o risco para o coração e o metabolismo ${c.cat.c==='vh'?'muito aumentado':'aumentado'}. Reduzir a cintura costuma ser um bom sinal de progresso.`);
+  if(i&&i.cat)P.push(`O IMC, que relaciona peso e altura, é ${fmt(i.v)} (${i.cat.l.toLowerCase()}). Ele não separa gordura de músculo; por isso a avaliação usa também as dobras e as medidas.`);
+  const mx=s.sex==='F'?55:61;if(r.fatSrc==='calc'&&(r.age<18||r.age>mx))P.push('Na sua idade, a fórmula que estima a gordura pelas dobras é menos precisa. Vale acompanhar sobretudo a soma das dobras e as medidas, comparando uma avaliação com a outra.');
+  const gl=s.goals||{};if(gl.fat!=null&&r.fatPct!=null){const f2=r.fatPct-gl.fat;P.push(f2<=0?`Você atingiu a meta de gordura combinada com seu professor (${fmt(+gl.fat)}%).`:`Sua meta de gordura é ${fmt(+gl.fat)}%; faltam ${fmt(f2)} pontos.`)}
+  if(r.mme!=null)P.push(`Sua massa muscular estimada é de ${fmt(r.mme)} kg.${rp?.mme!=null?` Na avaliação anterior era de ${fmt(rp.mme)} kg.`:''} Manter ou aumentar a massa muscular é especialmente importante a partir dos 40 anos.`);
+  P.push('Todos esses valores são estimativas. O mais importante é a direção da mudança entre uma avaliação e outra, medida pelo mesmo professor e nas mesmas condições.');
+  return P;
+}
+
+/* ======== GRÁFICOS (desenho em pixels reais) ======== */
+const charts=[];const ro=new ResizeObserver(()=>charts.forEach(c=>c()));
+function mountChart(id,fn){const el=document.getElementById(id);if(!el)return ()=>{};const s=el.querySelector('svg');const draw=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W)return;s.innerHTML=fn(W,H);if(!s.dataset.ok){s.dataset.ok=1;s.classList.add('drawn')}else s.classList.remove('drawn')};charts.push(draw);ro.observe(s);draw();return draw}
+function lineSVG(W,H,labels,series,unit){
+  const m={l:44,r:16,t:16,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b,all=series.flatMap(s=>s.v).filter(v=>v!=null);
+  if(!all.length)return `<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" font-size="13">Sem dados</text>`;
+  let lo=Math.min(...all),hi=Math.max(...all);const pad=(hi-lo)*.15||1;lo-=pad;hi+=pad;
+  const X=i=>m.l+(labels.length<2?iw/2:i*iw/(labels.length-1)),Y=v=>m.t+ih-(v-lo)/(hi-lo)*ih;
+  let g='';for(let i=0;i<=4;i++){const v=lo+(hi-lo)*i/4;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${fmt(v,hi-lo<10?1:0)}</text>`}
+  const step=W<520?Math.ceil(labels.length/3):1;
+  labels.forEach((l,i)=>{if(i%step===0||i===labels.length-1)g+=`<text x="${X(i)}" y="${H-8}" text-anchor="${i===0?'start':i===labels.length-1?'end':'middle'}" font-size="11" fill="var(--mut)">${esc(W<520?l.slice(0,5):l)}</text>`});
+  for(const s of series){const pts=s.v.map((v,i)=>v==null?null:[X(i),Y(v)]).filter(Boolean);
+    g+=`<polyline pathLength="1" fill="none" stroke="${s.c}" stroke-width="2" points="${pts.map(p=>p.join(',')).join(' ')}"/>`;
+    s.v.forEach((v,i)=>{if(v!=null)g+=`<circle cx="${X(i)}" cy="${Y(v)}" r="3.5" fill="${s.imp&&s.imp[i]?'var(--layer)':s.c}" stroke="${s.c}" stroke-width="1.5"><title>${esc(s.n)} ${esc(labels[i])}: ${fmt(v)} ${unit}</title></circle>`});
+    const li=s.v.length-1;if(s.v[li]!=null&&W>=420)g+=`<text x="${X(li)-6}" y="${Y(s.v[li])-9}" text-anchor="end" font-size="12" font-weight="600" fill="${s.c}" font-family="IBM Plex Sans">${fmt(s.v[li])}</text>`}
+  return g;
+}
+function somatoSVG(W,H,pts){
+  const m=24,xr=[-9,9],yr=[-10,16],X=x=>m+(x-xr[0])/(xr[1]-xr[0])*(W-2*m),Y=y=>H-m-(y-yr[0])/(yr[1]-yr[0])*(H-2*m);
+  let g=`<line x1="${X(0)}" x2="${X(0)}" y1="${m}" y2="${H-m}" stroke="var(--line)"/><line x1="${m}" x2="${W-m}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/>`;
+  g+=`<path d="M${X(0)},${Y(12)} L${X(-6)},${Y(-6)} M${X(0)},${Y(12)} L${X(6)},${Y(-6)} M${X(-6)},${Y(-6)} Q${X(0)},${Y(-11)} ${X(6)},${Y(-6)}" fill="none" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
+  g+=`<text x="${X(0)}" y="${Y(12)-6}" text-anchor="middle" font-size="12" fill="var(--mut)">MESO</text><text x="${X(-6)}" y="${Y(-6)+16}" text-anchor="middle" font-size="12" fill="var(--mut)">ENDO</text><text x="${X(6)}" y="${Y(-6)+16}" text-anchor="middle" font-size="12" fill="var(--mut)">ECTO</text>`;
+  pts.forEach((p,i)=>{const last=i===pts.length-1;g+=`<circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${last?7:5}" fill="${last?'#f2c94c':'var(--lean)'}" stroke="${last?'var(--goldk)':'none'}" opacity="${last?1:.35+.5*i/pts.length}"><title>${esc(p.l)}: (${fmt(p.x,2)}; ${fmt(p.y,2)})</title></circle>`});
+  if(pts.length){const p=pts[pts.length-1];g+=`<text x="${X(p.x)}" y="${Y(p.y)-14}" text-anchor="${p.x<0?'start':'end'}" font-size="12" font-weight="600" fill="currentColor">${esc(p.l)}</text>`}
+  return g;
+}
+
+/* ======== TELAS ======== */
+function renderWho(){const w=$('#who');w.innerHTML=ME?`<span class="nome">${esc(ME.name)} · ${ME.role==='admin'?(ME.papel==='dono'?'Responsável':'Professor'):ME.role==='aluno'?'Aluno':'Nova conta'}</span><button class="acao" id="out" title="Sair" aria-label="Sair">${ic('logout',20)}</button>`:'';if(ME)$('#out').onclick=()=>act(async()=>{await API.logout();ME=null;DB={students:[],evals:[],members:[],consents:{}};location.hash='';go()})}
+function viewLogin(mode='in'){
+  const supa=MODE==='supa',t={in:'Entrar',up:'Criar conta',pw:'Recuperar senha'}[mode];
+  app.innerHTML=`<div class="login card"><h1>${t}</h1><p class="mut">Avaliação física e acompanhamento</p>
+  <form id="lf"><label for="lu">E-mail</label><input id="lu" type="email" autocomplete="username" required>
+  ${mode!=='pw'?`<label for="lp">Senha</label><input id="lp" type="password" autocomplete="${mode==='up'?'new-password':'current-password'}" ${mode==='up'?'minlength="6"':''} required>`:''}
+  <div class="err" id="le"></div><button class="btn pri">${mode==='in'?'Entrar':mode==='up'?'Criar conta':'Enviar link de recuperação'}${ic('arrow--right')}</button></form>
+  ${supa?`<div class="row small" style="margin-top:14px;justify-content:space-between">${mode!=='in'?'<a href="#" data-m="in">Já tenho conta</a>':'<a href="#" data-m="up">Criar conta</a>'}${mode!=='pw'?'<a href="#" data-m="pw">Esqueci a senha</a>':''}</div>
+  <p class="small mut">Aluno: use o mesmo e-mail que seu professor cadastrou.</p>`
+  :`<div class="creds mut">Acessos de demonstração, senha 1234<div class="row"><button class="btn sm ghost" data-u="professor@demo.setia">${ic('user')}Professor</button><button class="btn sm ghost" data-u="aluno@demo.setia">${ic('user--avatar')}Aluno</button></div></div>`}</div>`;
+  app.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{$('#lu').value=b.dataset.u;$('#lp').value='1234'});
+  app.querySelectorAll('[data-m]').forEach(a=>a.onclick=ev=>{ev.preventDefault();viewLogin(a.dataset.m)});
+  $('#lf').onsubmit=ev=>{ev.preventDefault();const em=$('#lu').value,pw=$('#lp')?.value,er=$('#le');er.textContent='';
+    act(async()=>{
+      if(mode==='up'){await API.signup(em,pw);app.querySelector('.login').innerHTML='<h1>Confira seu e-mail</h1><p>Enviamos um link de confirmação. Depois de confirmar, volte aqui e entre.</p>';return}
+      if(mode==='pw'){await API.resetPw(em);app.querySelector('.login').innerHTML='<h1>Confira seu e-mail</h1><p>Se houver conta com este e-mail, o link para criar uma nova senha chega em alguns minutos.</p>';return}
+      ME=await API.login(em,pw);if(ME&&ME.role!=='novo')await reload();location.hash='';go()},er)};
+}
+function viewNewPw(){
+  app.innerHTML=`<form class="login card" id="np"><h1>Nova senha</h1><label for="p1">Nova senha</label><input id="p1" type="password" minlength="6" autocomplete="new-password" required><div class="err" id="ne2"></div><button class="btn pri">Salvar senha${ic('checkmark')}</button></form>`;
+  $('#np').onsubmit=ev=>{ev.preventDefault();act(async()=>{await API.newPw($('#p1').value);RECOVERY=false;history.replaceState(null,'',location.pathname);toast('Senha alterada.');ME=await API.session();if(ME&&ME.role!=='novo')await reload();location.hash='';go()},$('#ne2'))};
+}
+function viewOnboard(){
+  app.innerHTML=`<div class="login card" style="max-width:560px"><h1>Bem-vindo</h1><p>Sua conta <b>${esc(ME.email)}</b> ainda não está ligada a nenhum estúdio.</p>
+  <h3>Sou aluno ou professor convidado</h3><p class="mut small">Peça ao responsável para cadastrar este e-mail. Depois toque em Verificar.</p><button class="btn" id="vf">Verificar de novo</button>
+  <h3 style="margin-top:22px">Sou professor e quero começar</h3><form id="of" class="fgrid"><div class="full"><label for="on">Nome do estúdio ou academia</label><input id="on" required></div><div class="full"><label for="op">Seu nome</label><input id="op" required></div><div class="full"><div class="err" id="oe"></div><button class="btn pri">Criar meu estúdio${ic('arrow--right')}</button></div></form></div>`;
+  $('#vf').onclick=()=>act(async()=>{ME=await API.session();if(ME.role!=='novo')await reload();go()});
+  $('#of').onsubmit=ev=>{ev.preventDefault();act(async()=>{ME=await API.createOrg($('#on').value.trim(),$('#op').value.trim());await reload();go()},$('#oe'))};
+}
+function viewConsent(){
+  const s=stu(ME.studentId);if(s&&ageAt(s.dob,today())<18){app.innerHTML='<div class="login card"><h1>Termo de consentimento</h1><p>Para menores de 18 anos, o termo precisa ser assinado em papel por um dos pais ou responsável legal (LGPD, art. 14). Peça o termo ao seu professor.</p></div>';return}
+  app.innerHTML=`<div class="login card" style="max-width:640px"><h1>Termo de consentimento</h1>${TERMO(ME.orgName)}<p class="small mut">Versão ${TERMO_VERSAO}</p><div class="err" id="ce"></div><div class="row" style="gap:1px;margin-top:16px"><button class="btn" id="cn">Não concordo</button><button class="btn pri" id="ca">Li e concordo${ic('checkmark')}</button></div></div>`;
+  $('#ca').onclick=()=>act(async()=>{await API.consent(ME.studentId);await reload();go()},$('#ce'));
+  $('#cn').onclick=()=>act(async()=>{await API.logout();ME=null;app.innerHTML='<div class="login card"><h1>Tudo bem</h1><p>Sem o consentimento, seus dados de avaliação não são registrados no aplicativo. Converse com seu professor se tiver dúvidas.</p></div>';renderWho()});
+}
+function sidebar(sel){
+  const atras=DB.students.filter(s=>{const x=situacao(s);return x.c!=='ok'}).length;
+  return `<aside class="card"><nav class="slist" style="border-bottom:1px solid var(--line)"><a href="#painel" class="${sel==='painel'?'on':''}">Painel de reavaliações<small>${atras?`${atras} aluno(s) para avaliar`:'Tudo em dia'}${DB.pres.length?` · ${DB.pres.length} pré-avaliação(ões)`:''}</small></a></nav>
+  <div class="cab"><h3>Alunos <span class="tag">${DB.students.length}</span></h3><button class="btn sm ghost" id="ns" title="Novo aluno">${ic('add')}Novo</button></div><nav class="slist">${DB.students.map(s=>{const ev=evalsOf(s.id);return `<a href="#aluno-${esc(s.id)}" class="${s.id===sel?'on':''}">${esc(s.name)}<small>${ev.length} avaliação(ões)${DB.consents[s.id]?'':' · sem termo'}</small></a>`}).join('')||'<p class="small mut" style="padding:0 16px">Nenhum aluno ainda.</p>'}</nav>
+  <div class="rod">${ME.papel==='dono'?`<button class="btn" id="cfg">Logo e estúdio${ic('identification')}</button><button class="btn" id="eq">Equipe de professores${ic('user--multiple')}</button>`:''}${MODE==='demo'?`<button class="btn" id="rs">Restaurar exemplo${ic('undo')}</button>`:''}</div></aside>`;
+}
+
+function viewPainel(){
+  const L=DB.students.map(s=>({s,x:situacao(s),p:proxima(s),u:evalsOf(s.id).at(-1),pre:DB.pres.find(p=>p.studentId===s.id)})).sort((a,b)=>a.x.o-b.x.o);
+  const n=c=>L.filter(l=>l.x.c===c).length;
+  app.innerHTML=`<div class="layout">${sidebar('painel')}<section class="painel"><p class="small mut" style="margin:0">${esc(DB.org.name||ME.orgName||'')}</p><h1>Painel de reavaliações</h1>
+   <div class="kpis"><div class="kpi"><span>Alunos</span><b>${N(L.length,0)}</b></div><div class="kpi"><span>Atrasadas</span><b>${N(n('err'),0)}</b></div><div class="kpi"><span>Vencem em 15 dias</span><b>${N(L.filter(l=>l.x.c==='warn'&&l.p).length,0)}</b></div><div class="kpi"><span>Pré-avaliações recebidas</span><b>${N(DB.pres.length,0)}</b></div></div>
+   <div class="card" style="padding:0"><div class="scroll"><table class="stack"><thead><tr><th>Aluno</th><th>Última avaliação</th><th>Próxima prevista</th><th>Situação</th><th></th></tr></thead><tbody>
+   ${L.map(({s,x,p,u,pre})=>`<tr><td><a href="#aluno-${esc(s.id)}">${esc(s.name)}</a>${pre?` <span class="tag ok">pré-avaliação enviada</span>`:''}</td><td>${u?fd(u.date):'–'}</td><td>${p?fd(p.iso):'–'}</td><td><span class="tag ${x.c}">${x.t}</span></td>
+     <td><div class="row"><a class="btn sm ghost" href="#nova-${esc(s.id)}">${ic('add')}Avaliar</a>${x.c!=='ok'?`<a class="btn sm ghost" target="_blank" rel="noopener" href="https://wa.me/${fone(s.phone)}?text=${encodeURIComponent(lembrete(s,p))}" title="Lembrar pelo WhatsApp">${ic('phone')}Lembrar</a>`:''}</div></td></tr>`).join('')||'<tr><td colspan="5" class="mut">Nenhum aluno cadastrado.</td></tr>'}
+   </tbody></table></div></div>
+   <p class="small mut" style="margin-top:12px">O prazo de reavaliação de cada aluno é definido no cadastro (padrão de 90 dias). O botão Lembrar abre o WhatsApp com a mensagem pronta${DB.students.some(s=>!s.phone)?'; para quem não tem telefone cadastrado, você escolhe o contato':''}.</p></section></div>`;
+  bindSide();contar(app);
+}
+const lembrete=(s,p)=>`Olá, ${s.name.split(' ')[0]}! ${p?`Sua reavaliação física está prevista para ${fd(p.iso)}.`:'Vamos marcar sua avaliação física?'} Antes do dia, você pode preencher a anamnese e o questionário de saúde pelo app: ${linkApp()}`;
+
+function viewStudent(sid){
+  const s=stu(sid);if(!s){app.innerHTML=ME.role==='admin'?`<div class="layout">${sidebar()}<p class="card">Nenhum aluno selecionado. Cadastre um aluno para começar.</p></div>`:'<p>Aluno não encontrado.</p>';bindSide();return}
+  const adm=ME.role==='admin',ev=evalsOf(sid),rs=ev.map(e=>calc(e,s)),L=ev.length-1,last=rs[L],prev=rs[L-1];
+  const labels=ev.map(e=>fd(e.date).slice(0,5)+'/'+e.date.slice(2,4));
+  charts.length=0;
+  const body=`<section>
+   <div class="cabaluno"><div><p class="small mut" style="margin:0">Aluno</p><h1 style="margin:0">${esc(s.name)}</h1><div class="meta"><span class="tag">${s.sex==='M'?'Masculino':'Feminino'}</span><span class="tag">${last?last.age+' anos':'nascimento '+fd(s.dob)}</span>${s.mat?`<span class="tag">Mat. ${esc(s.mat)}</span>`:''}<span class="tag ${DB.consents[sid]?'ok':'warn'}">${DB.consents[sid]?'Termo registrado':'Sem termo'}</span></div></div>
+   ${adm?`<div class="row" style="gap:1px">${ev.length>1?`<a class="btn ghost" href="#comparar-${esc(sid)}">${ic('chart--line')}Comparar</a>`:''}<button class="btn ghost" id="es">${ic('edit')}Editar cadastro</button><button class="btn dan" id="xs">${ic('trash-can')}Excluir</button><button class="btn pri" id="ne">Nova avaliação${ic('add')}</button></div>`:''}</div>
+   ${(()=>{const p=proxima(s),x=situacao(s),pre=DB.pres.find(q=>q.studentId===sid);
+      if(adm)return pre?`<div class="aviso">${ic('information',20)}<div><b>Pré-avaliação enviada pelo aluno em ${fd(pre.createdAt)}.</b> A anamnese e o PAR-Q dela entram preenchidos na próxima avaliação.</div></div>`:(p?`<div class="aviso">${ic('information',20)}<div>Próxima avaliação prevista para <b>${fd(p.iso)}</b> · <span class="tag ${x.c}">${x.t}</span></div></div>`:'');
+      return `<div class="aviso">${ic('information',20)}<div>${p?`Sua próxima avaliação está prevista para <b>${fd(p.iso)}</b>.`:'Sua primeira avaliação ainda não foi registrada.'} ${pre?`Você enviou a anamnese e o questionário de saúde em ${fd(pre.createdAt)}. Obrigado!`:'Você pode adiantar a anamnese e o questionário de saúde, para a avaliação ser mais rápida.'}<br>${pre?'':`<a class="btn sm pri" href="#pre">Preencher antes da avaliação${ic('arrow--right')}</a>`}</div></div>`})()}
+   ${adm&&!DB.consents[sid]?`<ul class="alerts"><li>${ic('warning--alt',20)}<span>Este aluno ainda não deu o consentimento para o uso dos dados (LGPD). Ele pode aceitar o termo ao entrar no app, ou você registra o termo assinado em papel em Editar cadastro. Sem isso, não é possível salvar avaliações.</span></li></ul>`:''}
+   ${ev.length?`<div class="kpis">
+     <div class="kpi"><span>Peso</span><b>${N(ev[L].weight,1,' kg')}</b>${delta(ev[L].weight,ev[L-1]?.weight)}</div>
+     <div class="kpi"><span>IMC</span><b>${N(last.bmi)}</b>${delta(last.bmi,prev?.bmi)}</div>
+     <div class="kpi"><span>Gordura corporal</span><b>${N(last.fatPct,1,'%')}</b>${delta(last.fatPct,prev?.fatPct)}</div>
+     <div class="kpi"><span>Massa livre de gordura</span><b>${N(last.leanMass,1,' kg')}</b>${delta(last.leanMass,prev?.leanMass,1,true)}</div>
+     <div class="kpi"><span>Cintura/quadril</span><b>${N(last.rcq,2)}</b>${delta(last.rcq,prev?.rcq,2)}</div>${last.mme!=null?`<div class="kpi"><span>Massa muscular estimada</span><b>${N(last.mme,1,' kg')}</b>${delta(last.mme,prev?.mme,1,true)}</div>`:''}</div>
+   ${metasHTML(s,ev,rs)}
+   <div class="grid2">
+     <div class="card"><h3>Composição corporal (kg)</h3><div class="leg"><span><i style="background:var(--ink)"></i>Peso</span><span><i style="background:var(--lean)"></i>Massa livre de gordura</span><span><i style="background:var(--fat)"></i>Massa gorda</span><span>○ % de gordura importado</span></div><div class="fig" id="c1"><svg></svg></div></div>
+     <div class="card"><h3>Perimetria (cm)</h3><select id="ps" class="campo" aria-label="Medida">${PER.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select><div class="fig" id="c2"><svg></svg></div></div>
+     <div class="card"><h3>Somatocarta</h3><p class="small mut" style="margin:0">${last.som?.src==='calc'?`Última: endomorfia ${fmt(last.som.endo,2)} · mesomorfia ${fmt(last.som.meso,2)} · ectomorfia ${fmt(last.som.ecto,2)}`:'Pontos mais claros são avaliações anteriores.'}</p><div class="fig" id="c3"><svg></svg></div></div>
+     <div class="card"><h3>Avaliações</h3><div class="scroll"><table class="stack"><thead><tr><th>Data</th><th class="n">Peso</th><th class="n">% gordura</th><th></th></tr></thead><tbody>
+     ${ev.slice().reverse().map(e=>{const r=calc(e,s);return `<tr><td>${fd(e.date)}</td><td class="n">${fmt(num(e.weight))} kg</td><td class="n">${fmt(r.fatPct)}%</td><td><div class="row"><a class="btn sm ghost" href="#rel-${esc(e.id)}">${ic('report')}Relatório</a>${adm?`<a class="btn sm ghost" href="#edit-${esc(e.id)}" title="Editar" aria-label="Editar">${ic('edit')}</a><button class="btn sm dan" data-del="${esc(e.id)}" title="Excluir" aria-label="Excluir">${ic('trash-can')}</button>`:''}</div></td></tr>`}).join('')}
+     </tbody></table></div></div></div>`:`<p class="card">Nenhuma avaliação registrada ainda.</p>`}</section>`;
+  const own=!adm?`<div class="row noprint" style="margin-top:20px"><button class="btn ghost" id="dl">${ic('download')}Baixar meus dados</button><button class="btn dan" id="rv">${ic('close')}Retirar consentimento</button></div><p class="small mut">Ao retirar o consentimento, novas avaliações deixam de ser registradas. Para apagar tudo, peça a exclusão ao seu professor.</p>`:'';
+  app.innerHTML=adm?`<div class="layout">${sidebar(sid)}${body}</div>`:body+own;
+  bindSide();contar(app);
+  if(adm){$('#ne').onclick=()=>location.hash='nova-'+sid;$('#es').onclick=()=>studentDialog(s);
+    $('#xs').onclick=()=>confirmDlg(`Excluir ${s.name} e todas as avaliações? Use isto quando o aluno pedir a exclusão dos dados. Não há como desfazer.`,()=>act(async()=>{await API.deleteStudent(sid);await reload();location.hash='';go()}))}
+  app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>confirmDlg('Excluir esta avaliação? Não há como desfazer.',()=>act(async()=>{await API.deleteEval(b.dataset.del);await reload();go()})));
+  if(!adm){$('#dl').onclick=()=>{const blob=new Blob([JSON.stringify({aluno:s,avaliacoes:ev.map(({notes,...x})=>x)},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meus-dados-avaliacao.json';document.body.append(a);a.click();a.remove();API.log('exportar_dados','alunos',sid)};
+    $('#rv').onclick=()=>confirmDlg('Retirar o consentimento? Seu professor não poderá registrar novas avaliações.',()=>act(async()=>{await API.revoke(sid);await reload();go()}))}
+  if(!ev.length)return;
+  mountChart('c1',(W,H)=>lineSVG(W,H,labels,[{n:'Peso',c:'var(--ink)',v:ev.map(e=>num(e.weight))},{n:'Massa livre de gordura',c:'var(--lean)',v:rs.map(r=>r.leanMass??null),imp:rs.map(r=>r.fatSrc==='imp')},{n:'Massa gorda',c:'var(--fat)',v:rs.map(r=>r.fatMass??null),imp:rs.map(r=>r.fatSrc==='imp')}],'kg'));
+  const ps=$('#ps');ps.value='cintura';ps.addEventListener('change',()=>{const sv=$('#c2 svg');sv.dataset.ok='';});
+  ps.onchange=mountChart('c2',(W,H)=>lineSVG(W,H,labels,[{n:ps.options[ps.selectedIndex].text,c:'var(--goldk)',v:ev.map(e=>num(e.perim?.[ps.value]))}],'cm'));
+  mountChart('c3',(W,H)=>somatoSVG(W,H,ev.map((e,i)=>rs[i].som?{x:rs[i].som.x,y:rs[i].som.y,l:fd(e.date)}:null).filter(Boolean)));
+}
+function bindSide(){const n=$('#ns');if(!n)return;n.onclick=()=>studentDialog(null);
+  const r=$('#rs');if(r)r.onclick=()=>confirmDlg('Apagar tudo e voltar aos dados de exemplo?',()=>act(async()=>{await API.reset();await reload();location.hash='';go()}));
+  const q=$('#eq');if(q)q.onclick=teamDialog;const c=$('#cfg');if(c)c.onclick=orgDialog}
+function confirmDlg(msg,ok){const d=document.createElement('div');d.className='dlg';d.innerHTML=`<div class="card" role="dialog" aria-modal="true"><p>${esc(msg)}</p><div class="row"><button class="btn" id="dn">Cancelar</button><button class="btn pri" id="dy" style="background:var(--err)">Confirmar</button></div></div>`;document.body.append(d);d.querySelector('#dn').onclick=()=>d.remove();d.querySelector('#dy').onclick=()=>{d.remove();ok()};d.querySelector('#dn').focus()}
+const inpS='';
+function studentDialog(s){
+  const d=document.createElement('div');d.className='dlg';const ok=s&&DB.consents[s.id];
+  d.innerHTML=`<form class="card" role="dialog" aria-modal="true" style="max-width:520px;width:100%;max-height:92vh;overflow:auto"><h2>${s?'Editar aluno':'Novo aluno'}</h2><div class="fgrid">
+  <div class="full"><label for="sn">Nome</label><input id="sn" required minlength="2" value="${esc(s?.name)}" style="${inpS}"></div>
+  <div><label for="sm">Matrícula</label><input id="sm" value="${esc(s?.mat)}"></div>
+  <div><label for="sx">Sexo</label><select id="sx"><option value="M">Masculino</option><option value="F">Feminino</option></select></div>
+  <div><label for="sd">Nascimento</label><input id="sd" type="date" required value="${esc(s?.dob)}"></div>
+  <div class="full"><label for="se2">E-mail do aluno (para ele entrar no app)</label><input id="se2" type="email" value="${esc(s?.email)}" style="${inpS}"></div>
+  <div><label for="sf">WhatsApp do aluno</label><input id="sf" type="tel" inputmode="tel" placeholder="(61) 99999-9999" value="${esc(s?.phone)}"></div>
+  <div><label for="sr">Reavaliar a cada</label><select id="sr"><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="120">120 dias</option><option value="180">180 dias</option></select></div>
+  <p class="full lbl" style="margin-bottom:0">Metas (opcional)</p>
+  <div><label for="gf">Gordura corporal (%)</label><input id="gf" inputmode="decimal" value="${esc(s?.goals?.fat)}"></div>
+  <div><label for="gw">Peso (kg)</label><input id="gw" inputmode="decimal" value="${esc(s?.goals?.weight)}"></div>
+  <div><label for="gc">Cintura (cm)</label><input id="gc" inputmode="decimal" value="${esc(s?.goals?.waist)}"></div>
+  ${ok?'<p class="full small mut">Termo de consentimento registrado.</p>':`<label class="full row small" style="gap:8px;align-items:flex-start"><input type="checkbox" id="sk" style="width:22px;height:22px;min-height:0"> O aluno (ou, se for menor de 18 anos, o pai, a mãe ou o responsável legal) assinou o termo de consentimento em papel, e o original está arquivado.</label><p class="full small mut">Sem termo, o aluno pode aceitar ao entrar no app. Sem nenhum dos dois, não dá para salvar avaliações.</p>`}</div>
+  <div class="err" id="se"></div><div class="row" style="margin-top:24px"><button type="button" class="btn" id="sc">Cancelar</button><button class="btn pri">Salvar${ic('checkmark')}</button></div></form>`;
+  document.body.append(d);d.querySelector('#sx').value=s?.sex||'M';d.querySelector('#sr').value=String(s?.reval||90);d.querySelector('#sc').onclick=()=>d.remove();
+  d.querySelector('form').onsubmit=ev=>{ev.preventDefault();const g=i=>d.querySelector(i).value.trim();
+    if(g('#sd')>today()){d.querySelector('#se').textContent='A data de nascimento está no futuro.';return}
+    const fn=g('#sf').replace(/\D/g,'');if(fn&&(fn.length<10||fn.length>13)){d.querySelector('#se').textContent='Confira o WhatsApp: use DDD e número, como (61) 99999-9999.';return}
+    const goals={};[['fat','#gf'],['weight','#gw'],['waist','#gc']].forEach(([k,i])=>{const v=num(g(i));if(v!=null)goals[k]=v});
+    act(async()=>{const id=await API.saveStudent({id:s?.id,name:g('#sn'),mat:g('#sm'),sex:g('#sx'),dob:g('#sd'),email:g('#se2').toLowerCase(),phone:g('#sf'),reval:+g('#sr'),goals},!!d.querySelector('#sk')?.checked);
+      await reload();d.remove();location.hash='aluno-'+id;go()},d.querySelector('#se'))};
+}
+function teamDialog(){
+  const d=document.createElement('div');d.className='dlg';
+  d.innerHTML=`<div class="card" role="dialog" aria-modal="true" style="max-width:560px;width:100%;max-height:92vh;overflow:auto"><h2>Equipe de professores</h2>
+  <table class="stack"><thead><tr><th>Nome</th><th>E-mail</th><th>Situação</th></tr></thead><tbody>${DB.members.map(m=>`<tr><td>${esc(m.name)}${m.papel==='dono'?' (responsável)':''}</td><td>${esc(m.email)}</td><td>${m.linked?'Ativo':'Aguardando cadastro'}</td></tr>`).join('')}</tbody></table>
+  <form id="mf" class="fgrid" style="margin-top:16px"><div><label for="mn">Nome</label><input id="mn" required></div><div><label for="me">E-mail</label><input id="me" type="email" required></div>
+  <p class="full small mut">O professor cria a conta com este e-mail e passa a ver só os alunos que ele cadastrar. Você, como responsável, vê todos.</p>
+  <div class="full err" id="mfe"></div><div class="full row" style="margin-top:16px"><button type="button" class="btn" id="mc">Fechar</button><button class="btn pri">Convidar${ic('email')}</button></div></form></div>`;
+  document.body.append(d);d.querySelector('#mc').onclick=()=>d.remove();
+  d.querySelector('#mf').onsubmit=ev=>{ev.preventDefault();act(async()=>{await API.addMember(d.querySelector('#me').value.trim().toLowerCase(),d.querySelector('#mn').value.trim());await reload();d.remove();teamDialog()},d.querySelector('#mfe'))};
+}
+
+
+/* ======== MAPA CORPORAL ======== */
+const SITIO={
+ folds_pe:['Dobra peitoral','Diagonal, na metade da linha entre a axila anterior e o mamilo (homens); a um terço dessa linha, a partir da axila (mulheres).'],
+ folds_ax:['Dobra axilar média','Vertical, na linha axilar média, na altura do apêndice xifoide.'],
+ folds_tr:['Dobra tricipital','Vertical, na face posterior do braço, no ponto médio entre o acrômio e o olécrano.'],
+ folds_se:['Dobra subescapular','Diagonal, 2 cm abaixo do ângulo inferior da escápula.'],
+ folds_ab:['Dobra abdominal','Vertical, 2 cm à direita da cicatriz umbilical.'],
+ folds_si:['Dobra suprailíaca (Pollock)','Diagonal, logo acima da crista ilíaca, na linha axilar anterior.'],
+ folds_cx:['Dobra da coxa','Vertical, na face anterior, no ponto médio entre a prega inguinal e a borda superior da patela.'],
+ folds_sp:['Dobra supraespinal (Heath-Carter)','Diagonal, cerca de 5 a 7 cm acima da espinha ilíaca anterossuperior, na linha que vai dela à borda anterior da axila. Não é o mesmo ponto da suprailíaca.'],
+ folds_pm:['Dobra da panturrilha medial','Vertical, na face medial da perna, na altura da maior circunferência da panturrilha.'],
+ diam_um:['Diâmetro do úmero','Distância entre os epicôndilos do úmero, com o cotovelo flexionado a 90°.'],
+ diam_fe:['Diâmetro do fêmur','Distância entre os côndilos do fêmur, sentado, com o joelho flexionado a 90°.'],
+ perim_ombro:['Perímetro do ombro','Maior circunferência sobre os deltoides, braços relaxados ao lado do corpo.'],
+ perim_torax:['Perímetro do tórax','Na altura do mesoesterno, ao final de uma expiração normal.'],
+ perim_cintura:['Perímetro da cintura','Na menor circunferência entre a última costela e a crista ilíaca. Para classificar risco pela OMS, medir no ponto médio entre as duas.'],
+ perim_abdomen:['Perímetro do abdômen','Na altura da cicatriz umbilical.'],
+ perim_quadril:['Perímetro do quadril','Na maior protuberância dos glúteos, pés juntos.'],
+ perim_bracoDR:['Braço direito relaxado','No ponto médio entre o acrômio e o rádio, braço solto ao lado do corpo.'],
+ perim_bracoDC:['Braço direito contraído','Na maior circunferência do braço, cotovelo flexionado e bíceps contraído. É o perímetro usado no somatotipo.'],
+ perim_antebD:['Antebraço direito','Na maior circunferência, braço estendido e mão relaxada.'],
+ perim_bracoER:['Braço esquerdo relaxado','No ponto médio entre o acrômio e o rádio, braço solto ao lado do corpo.'],
+ perim_bracoEC:['Braço esquerdo contraído','Na maior circunferência do braço, cotovelo flexionado e bíceps contraído.'],
+ perim_antebE:['Antebraço esquerdo','Na maior circunferência, braço estendido e mão relaxada.'],
+ perim_coxaD:['Coxa proximal direita','Logo abaixo da prega glútea, peso distribuído nas duas pernas.'],
+ perim_coxaM:['Coxa média direita','No ponto médio entre a prega inguinal e a borda superior da patela, no mesmo local da dobra da coxa. Usada na massa muscular estimada.'],
+ perim_coxaE:['Coxa proximal esquerda','Logo abaixo da prega glútea, peso distribuído nas duas pernas.'],
+ perim_pantD:['Panturrilha direita','Na maior circunferência da panturrilha. É o perímetro usado no somatotipo.'],
+ perim_pantE:['Panturrilha esquerda','Na maior circunferência da panturrilha.']};
+/* [campo, tipo, x, y, raio horizontal] — frente em x 0–200, costas em x 220–420 (lado direito do aluno à direita do desenho) */
+const PTS=[['perim_ombro','per',100,86,47],['perim_torax','per',100,116,41],['perim_cintura','per',100,178,33],['perim_abdomen','per',100,198,34],['perim_quadril','per',100,232,38],
+ ['perim_bracoDR','per',45,132,9],['perim_bracoDC','per',45,132,9],['perim_antebD','per',37,196,7],['perim_bracoER','per',155,132,9],['perim_bracoEC','per',155,132,9],['perim_antebE','per',163,196,7],
+ ['perim_coxaD','per',83,254,17],['perim_coxaM','per',84,284,14],['perim_coxaE','per',117,254,17],['perim_pantD','per',85,345,10],['perim_pantE','per',115,345,10],
+ ['folds_pe','dob',78,104],['folds_ax','dob',59,140],['folds_ab','dob',91,199],['folds_sp','dob',77,214],['folds_si','dob',66,226],['folds_cx','dob',84,288],['folds_pm','dob',95,338],['diam_fe','dia',84,318],
+ ['folds_tr','dob',376,140],['folds_se','dob',344,128],['diam_um','dia',383,180]];
+function mapaSVG(){
+  const corpo=`<g id="corpo" class="corpo" style="fill:var(--sil)"><ellipse cx="100" cy="36" rx="19" ry="24"/><rect x="91" y="54" width="18" height="20" rx="6"/><path d="M60,78 Q100,66 140,78 L147,98 Q143,150 133,188 Q130,208 137,240 L63,240 Q70,208 67,188 Q57,150 53,98 Z"/><path d="M57,80 Q45,84 43,102 L35,170 Q29,205 27,252 L39,254 Q44,210 50,176 L63,118 Z"/><path d="M143,80 Q155,84 157,102 L165,170 Q171,205 173,252 L161,254 Q156,210 150,176 L137,118 Z"/><path d="M64,232 L101,232 L98,300 Q96,345 94,398 L79,398 Q76,345 74,300 Q65,268 64,232 Z"/><path d="M136,232 L99,232 L102,300 Q104,345 106,398 L121,398 Q124,345 126,300 Q135,268 136,232 Z"/><ellipse cx="86" cy="404" rx="11" ry="6"/><ellipse cx="114" cy="404" rx="11" ry="6"/></g>`;
+  const marcas=PTS.map(([f,t,x,y,rx])=>t==='per'?`<ellipse class="pt per" data-f="${f}" cx="${x}" cy="${y}" rx="${rx}" ry="${Math.max(3,rx*.22)}"><title>${esc(SITIO[f][0])}</title></ellipse>`
+    :t==='dia'?`<rect class="pt dia" data-f="${f}" x="${x-4.5}" y="${y-4.5}" width="9" height="9" transform="rotate(45 ${x} ${y})"><title>${esc(SITIO[f][0])}</title></rect>`
+    :`<circle class="pt dob" data-f="${f}" cx="${x}" cy="${y}" r="4.5"><title>${esc(SITIO[f][0])}</title></circle>`).join('');
+  return `<svg viewBox="0 0 420 430" role="img" aria-label="Mapa dos pontos de medida, de frente e de costas">${corpo}<use href="#corpo" x="220" style="fill:var(--sil)"/><text class="rot" x="100" y="426" text-anchor="middle">Frente</text><text class="rot" x="320" y="426" text-anchor="middle">Costas</text><g id="halo"></g>${marcas}</svg>`;
+}
+function ligarMapa(){
+  const pinta=()=>{document.querySelectorAll('.pt').forEach(p=>{const i=document.getElementById(p.dataset.f);p.classList.toggle('done',!!(i&&i.value.trim()))})};
+  const foca=f=>{document.querySelectorAll('.pt').forEach(p=>p.classList.toggle('cur',p.dataset.f===f));const h=$('#halo');h.innerHTML='';
+    const pt=PTS.find(p=>p[0]===f);if(pt&&pt[1]!=='per')h.innerHTML=`<circle class="halo" cx="${pt[2]}" cy="${pt[3]}" r="6"/>`;
+    $('#info').classList.toggle('flut',!!(f&&SITIO[f]));$('#info').innerHTML=f&&SITIO[f]?`<b>${esc(SITIO[f][0])}</b><p>${esc(SITIO[f][1])}</p>`:`<b>Toque num campo de medida</b><p>O ponto anatômico acende aqui, com a descrição de onde medir. Pontos azuis já foram preenchidos.</p>`};
+  document.querySelectorAll('.pt').forEach(p=>p.addEventListener('click',()=>{const i=document.getElementById(p.dataset.f);if(i){i.focus();i.scrollIntoView({block:'center',behavior:calmo?'auto':'smooth'})}}));
+  const chave=id=>{const k=String(id||'').replace(/_[23]$/,'');return SITIO[k]?k:null};$('#ef').addEventListener('focusin',e=>foca(chave(e.target.id)));$('#ef').addEventListener('focusout',e=>{if(!e.relatedTarget||!chave(e.relatedTarget.id))$('#info').classList.remove('flut')});
+  $('#ef').addEventListener('input',pinta);pinta();foca(null);
+}
+
+
+function metasHTML(s,ev,rs){
+  const g=s.goals||{},it=[];if(!ev.length)return '';
+  const add=(n,u,alvo,f,d=1)=>{if(alvo==null||alvo==='')return;alvo=+alvo;const v0=f(0),v=f(ev.length-1);if(v==null)return;
+    const desce=v0!=null?v0>=alvo:v>=alvo,ok=desce?v<=alvo:v>=alvo,tot=v0!=null?Math.abs(v0-alvo):null,feito=ok?100:(tot?Math.max(0,Math.min(100,(Math.abs(v0-alvo)-Math.abs(v-alvo))/tot*100)):0);
+    it.push(`<div class="meta"><div class="t"><b>${n}: ${fmt(v,d)}${u} <span>· meta ${fmt(alvo,d)}${u}</span></b><span>${ok?'Meta atingida':`faltam ${fmt(Math.abs(v-alvo),d)}${u}`}</span></div><div class="trilho"><i style="width:${feito}%"></i></div></div>`)};
+  add('Gordura corporal','%',g.fat,i=>rs[i].fatPct);
+  add('Peso',' kg',g.weight,i=>num(ev[i].weight));
+  add('Cintura',' cm',g.waist,i=>num(ev[i].perim?.cintura));
+  return it.length?`<div class="card" style="margin-bottom:16px"><h3>Metas</h3><p class="small mut" style="margin:0 0 12px">Progresso desde a primeira avaliação.</p><div class="metas">${it.join('')}</div></div>`:'';
+}
+
+function viewCompare(sid){
+  const s=stu(sid);if(!s)return go();const ev=evalsOf(sid);if(ev.length<2){location.hash='aluno-'+sid;return}
+  let a=ev[0].id,b=ev.at(-1).id;
+  const draw=()=>{const ea=ev.find(x=>x.id===a),eb=ev.find(x=>x.id===b),ra=calc(ea,s),rb=calc(eb,s);
+    const L=[['Peso (kg)',num(ea.weight),num(eb.weight),1],['IMC',ra.bmi,rb.bmi,1],['Gordura corporal (%)',ra.fatPct,rb.fatPct,1],['Massa gorda (kg)',ra.fatMass,rb.fatMass,1],['Massa livre de gordura (kg)',ra.leanMass,rb.leanMass,1,1],['Massa muscular estimada (kg)',ra.mme,rb.mme,1,1],['Soma de 7 dobras (mm)',ra.sum7,rb.sum7,1],['Soma de 3 dobras (mm)',ra.sum3,rb.sum3,1],['Cintura/quadril',ra.rcq,rb.rcq,2],['Cintura/estatura',ra.rce,rb.rce,2],
+      ...PER.map(([k,l])=>[l+' (cm)',num(ea.perim?.[k]),num(eb.perim?.[k]),1,['cintura','abdomen','quadril'].includes(k)?0:2]),...FOLDS.map(([k,l])=>['Dobra '+l.toLowerCase()+' (mm)',num(ea.folds?.[k]),num(eb.folds?.[k]),1])].filter(x=>x[1]!=null||x[2]!=null);
+    $('#cmpt').innerHTML=L.map(([l,x,y,d,inv])=>{const df=x!=null&&y!=null?y-x:null;return `<tr><td>${l}</td><td class="n">${fmt(x,d)}</td><td class="n">${fmt(y,d)}</td><td class="n d ${df==null||Math.abs(df)<1e-9||inv===2?'':((df>0)!==!!inv?'up':'down')}">${df==null?'–':(df>0?'+':'')+fmt(df,d)}</td></tr>`}).join('');
+    const aviso=[];if(ea.evaluator!==eb.evaluator)aviso.push(`avaliadores diferentes (${esc(ea.evaluator)} e ${esc(eb.evaluator)})`);if(ra.fatSrc!==rb.fatSrc)aviso.push('uma das gorduras é valor importado');if((ea.protocol||'jp7')!==(eb.protocol||'jp7'))aviso.push('protocolos de dobras diferentes');
+    $('#cmpav').innerHTML=aviso.length?`<ul class="alerts"><li>${ic('warning--alt',20)}<span>Atenção à comparação: ${aviso.join('; ')}. Parte da diferença pode ser do método, não do corpo.</span></li></ul>`:'';
+    const dias=Math.round((new Date(eb.date)-new Date(ea.date))/864e5);$('#cmpdias').textContent=`${Math.abs(dias)} dias entre as duas avaliações`};
+  const op=sel=>ev.map(e=>`<option value="${esc(e.id)}" ${e.id===sel?'selected':''}>${fd(e.date)}</option>`).join('');
+  app.innerHTML=`<div class="layout">${sidebar(sid)}<section><a class="btn ghost" href="#aluno-${esc(sid)}" style="margin:-8px 0 8px -12px">${ic('arrow--left')}${esc(s.name)}</a><h1>Comparar avaliações</h1>
+   <div class="row" style="align-items:flex-end;gap:16px;margin-bottom:8px"><div><label class="lbl" for="ca">Avaliação A</label><select id="ca" class="campo" style="margin:0">${op(a)}</select></div><div><label class="lbl" for="cb">Avaliação B</label><select id="cb" class="campo" style="margin:0">${op(b)}</select></div><span class="small mut" id="cmpdias"></span></div>
+   <div id="cmpav"></div><div class="card" style="padding:0"><div class="scroll"><table class="cmp"><thead><tr><th>Medida</th><th class="n">A</th><th class="n">B</th><th class="n">Diferença</th></tr></thead><tbody id="cmpt"></tbody></table></div></div>
+   <p class="small mut" style="margin-top:12px">Em azul, mudanças na direção desejada; em vinho, na direção contrária. Perímetros de braços, pernas, ombro e tórax ficam sem cor, porque aumentar ou diminuir depende do objetivo do aluno.</p></section></div>`;
+  bindSide();$('#ca').onchange=e=>{a=e.target.value;draw()};$('#cb').onchange=e=>{b=e.target.value;draw()};draw();
+}
+
+function viewPre(){
+  if(DB.pres.some(p=>p.studentId===ME.studentId)){toast('Você já enviou suas respostas. Seu professor vai revisá-las com você.');location.hash='';return}
+  const s=stu(ME.studentId),base=evalsOf(s.id).at(-1)?.anam||{};
+  const inp=(k,l,v,t)=>`<div><label for="pa_${k}">${l}</label><input id="pa_${k}" data-g="anam" data-k="${k}" ${t==='num'?'inputmode="decimal"':''} value="${esc(v??'')}"></div>`;
+  app.innerHTML=`<div style="max-width:760px;margin:0 auto"><a class="btn ghost" href="#" style="margin:-8px 0 8px -12px">${ic('arrow--left')}Voltar</a><h1>Antes da sua avaliação</h1><p class="mut" style="margin:-4px 0 24px">Responda com calma. Seu professor recebe as respostas e revisa com você no dia. Leva uns 5 minutos.</p>
+  <form id="pf"><fieldset><legend>Sobre você e seus hábitos</legend><div class="fgrid">${ANAM.map(([k,l,t,o])=>t==='sel'?`<div><label for="pa_${k}">${l}</label><select id="pa_${k}" data-g="anam" data-k="${k}">${o.map(x=>`<option ${base[k]===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`:inp(k,l,base[k],t)).join('')}</div></fieldset>
+  <fieldset class="parq"><legend>Questionário de prontidão (PAR-Q)</legend>${PARQ.map((q,i)=>`<label>${i+1}. ${q}<select data-g="parq" data-k="q${i}" required><option value="">Escolha</option><option>Não</option><option>Sim</option></select></label>`).join('')}<p class="small mut" style="display:flex;gap:8px;margin-top:12px">${ic('information')}Se responder "Sim" a alguma pergunta, seu professor vai orientar sobre a liberação médica.</p></fieldset>
+  <div class="err" id="pe"></div><div class="acoesform"><a class="btn" href="#">Cancelar</a><button class="btn pri">Enviar ao professor${ic('arrow--right')}</button></div></form></div>`;
+  $('#pf').onsubmit=ev=>{ev.preventDefault();const p={studentId:s.id,anam:{},parq:{}};app.querySelectorAll('#pf [data-g]').forEach(i=>{if(i.value.trim())p[i.dataset.g][i.dataset.k]=i.value.trim()});
+    act(async()=>{await API.savePre(p);await reload();toast('Respostas enviadas ao seu professor.');location.hash='';go()},$('#pe'))};
+}
+
+function orgDialog(){
+  const d=document.createElement('div');d.className='dlg';let logo=DB.org.logo||'';
+  const prev=()=>{d.querySelector('.logoprev').innerHTML=logo?`<img src="${esc(logo)}" alt="Logo do estúdio">`:'<span class="small" style="color:#9fb0d0">Sem logo: o relatório usa a marca SETia</span>'};
+  d.innerHTML=`<div class="card" role="dialog" aria-modal="true" style="max-width:520px"><h2>Logo do estúdio</h2><p class="small mut">A logo aparece na capa do relatório e no PDF enviado aos alunos. Use PNG, JPG ou SVG de até 300 KB, de preferência com fundo transparente.</p>
+   <div class="logoprev"></div><input type="file" id="lf2" accept="image/png,image/jpeg,image/svg+xml"><div class="err" id="le2"></div>
+   <div class="row" style="margin-top:24px"><button class="btn" id="lc">Cancelar</button><button class="btn dan" id="lr">${ic('trash-can')}Remover</button><button class="btn pri" id="ls">Salvar${ic('checkmark')}</button></div></div>`;
+  document.body.append(d);prev();
+  d.querySelector('#lf2').onchange=e=>{const f=e.target.files[0],er=d.querySelector('#le2');er.textContent='';if(!f)return;
+    if(f.size>300*1024){er.textContent='Arquivo maior que 300 KB. Reduza a imagem e tente de novo.';return}
+    if(!/^image\/(png|jpeg|svg\+xml)$/.test(f.type)){er.textContent='Formato não aceito. Use PNG, JPG ou SVG.';return}
+    const r=new FileReader();r.onload=()=>{logo=r.result;prev()};r.readAsDataURL(f)};
+  d.querySelector('#lr').onclick=()=>{logo='';prev()};d.querySelector('#lc').onclick=()=>d.remove();
+  d.querySelector('#ls').onclick=()=>act(async()=>{await API.saveOrg({logo});await reload();d.remove();toast('Logo salva.');go()},d.querySelector('#le2'));
+}
+
+let H2P=null;
+function carregarPDF(){if(window.html2pdf)return Promise.resolve();if(H2P)return H2P;H2P=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js';sc.integrity='sha384-Yv5O+t3uE3hunW8uyrbpPW3iw6/5/Y7HitWJBLgqfMoA36NogMmy+8wWZMpn3HWc';sc.crossOrigin='anonymous';sc.onload=ok;sc.onerror=()=>{H2P=null;ko(new Error('Não foi possível carregar o gerador de PDF. Verifique a internet.'))};document.head.append(sc)});return H2P}
+async function gerarPDF(nome){await carregarPDF();const el=$('#mag');el.classList.add('pdf');
+  try{return await window.html2pdf().set({margin:[6,6,6,6],filename:nome,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['section','.ref','tr']}}).from(el).outputPdf('blob')}finally{el.classList.remove('pdf')}}
+function baixar(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+
+function viewForm(sid,eid){
+  viewForm.salvo=null;
+  if(!stu(sid)){app.innerHTML='<p>Aluno não encontrado.</p>';return}
+  if(!DB.consents[sid]){location.hash='aluno-'+sid;toast('Registre o consentimento do aluno antes de avaliar.');return}
+  const s=stu(sid),old=eid?DB.evals.find(e=>e.id===eid):null,prevAll=evalsOf(sid),pre=!old?DB.pres.find(p=>p.studentId===sid):null;
+  const base=old||{date:today(),evaluator:ME.name,height:prevAll.at(-1)?.height??'',protocol:prevAll.at(-1)?.protocol||'jp7',anam:{...(prevAll.at(-1)?.anam||{}),...(pre?.anam||{})},parq:{...(pre?.parq||{})},folds:{},foldsRaw:{},diam:{},perim:{}};
+  const F3=s.sex==='M'?['pe','ab','cx']:['tr','si','cx'];
+  const dob=(k,l)=>{const raw=base.foldsRaw?.[k]||(base.folds?.[k]!=null?[base.folds[k]]:[]);return `<div class="dob" data-dob="${k}"><label for="folds_${k}">${l}</label><div class="tri"><input id="folds_${k}" data-f3="${k}" inputmode="decimal" aria-label="${l}, 1ª medida" value="${esc(raw[0]??'')}"><input id="folds_${k}_2" data-f3="${k}" inputmode="decimal" aria-label="${l}, 2ª medida" value="${esc(raw[1]??'')}"><input id="folds_${k}_3" data-f3="${k}" inputmode="decimal" aria-label="${l}, 3ª medida" value="${esc(raw[2]??'')}"></div><small id="med_${k}"></small></div>`};
+  const inp=(grp,k,l,v,t='num')=>`<div><label for="${grp}_${k}">${l}</label><input id="${grp}_${k}" data-g="${grp}" data-k="${k}" ${t==='num'?'inputmode="decimal"':''} value="${esc(v??'')}"></div>`;
+  app.innerHTML=`<div><a class="btn ghost" href="#aluno-${esc(sid)}" style="margin:-8px 0 8px -12px">${ic('arrow--left')}${esc(s.name)}</a><h1>${old?'Editar':'Nova'} avaliação</h1><p class="mut" style="margin:-4px 0 24px">${pre?'':'A anamnese da avaliação anterior já vem preenchida.'}</p>${pre?`<div class="aviso">${ic('checkmark--filled',20)}<div><b>O aluno preencheu a anamnese e o PAR-Q em ${fd(pre.createdAt)}.</b> As respostas já estão no formulário; revise com ele antes de salvar.</div></div>`:''}
+  <div class="formwrap"><aside><div class="mapa"><h3>${ic('ruler',20)}Mapa de medidas</h3><div class="legmapa"><span><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>dobra</span><span><svg viewBox="0 0 12 12"><ellipse cx="6" cy="6" rx="5.5" ry="2.5" fill="none" stroke="currentColor" stroke-dasharray="2 1.5"/></svg>perímetro</span><span><svg viewBox="0 0 12 12"><rect x="3" y="3" width="6" height="6" transform="rotate(45 6 6)" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>diâmetro</span></div>${mapaSVG()}<div class="info" id="info" aria-live="polite"></div></div><div class="vivo" id="live"></div></aside><form id="ef">
+  <fieldset><legend>Dados da avaliação</legend><div class="fgrid">
+   <div><label for="f_date">Data</label><input id="f_date" type="date" required value="${esc(base.date)}"></div>
+   ${inp('top','evaluator','Avaliador',base.evaluator,'txt')}${inp('top','weight','Peso (kg)',base.weight)}${inp('top','height','Altura (cm)',base.height)}
+   <div class="full"><span class="lbl">Protocolo de dobras para o % de gordura</span><div class="segp" role="radiogroup"><label><input type="radio" name="prot" value="jp7" ${base.protocol!=='jp3'?'checked':''}>Pollock 7 dobras</label><label><input type="radio" name="prot" value="jp3" ${base.protocol==='jp3'?'checked':''}>Pollock 3 dobras</label></div></div></div></fieldset>
+  <fieldset><legend>Anamnese</legend><div class="fgrid">${ANAM.map(([k,l,t,o])=>t==='sel'?`<div><label for="anam_${k}">${l}</label><select id="anam_${k}" data-g="anam" data-k="${k}">${o.map(x=>`<option ${base.anam?.[k]===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`:inp('anam',k,l,base.anam?.[k],t)).join('')}</div></fieldset>
+  <fieldset class="parq"><legend>Prontidão para atividade física (PAR-Q)</legend>${PARQ.map((q,i)=>`<label>${i+1}. ${q}<select data-g="parq" data-k="q${i}"><option value="">–</option><option ${base.parq?.['q'+i]==='Não'?'selected':''}>Não</option><option ${base.parq?.['q'+i]==='Sim'?'selected':''}>Sim</option></select></label>`).join('')}<p class="small mut" style="display:flex;gap:8px;margin-top:12px">${ic('information')}Qualquer “Sim” pede liberação médica antes de aumentar a intensidade.</p></fieldset>
+  <fieldset><legend>Dobras cutâneas (mm)</legend><p class="small mut" style="margin-top:0">Três medidas por ponto, lado direito; o app usa a média. Os pontos em negrito entram no protocolo escolhido. Supraespinal e panturrilha medial servem ao somatotipo; tricipital, coxa e panturrilha medial também à massa muscular.</p><div class="fgrid" id="gdob">${FOLDS.map(([k,l])=>dob(k,l)).join('')}</div></fieldset>
+  <fieldset><legend>Diâmetros ósseos (cm)</legend><p class="small mut" style="margin-top:0">Sem os dois diâmetros, o somatotipo não é calculado. O restante da avaliação não depende deles.</p><div class="fgrid">${inp('diam','um','Biepicondilar do úmero',base.diam?.um)}${inp('diam','fe','Bicondilar do fêmur',base.diam?.fe)}</div></fieldset>
+  <fieldset><legend>Perimetria (cm)</legend><div class="fgrid">${PER.map(([k,l])=>inp('perim',k,l,base.perim?.[k])).join('')}</div></fieldset>
+  <fieldset><legend>Notas privadas</legend><div class="full"><label for="f_notes">Só você e a equipe veem. Não aparecem para o aluno nem no PDF.</label><textarea id="f_notes">${esc(base.notes||'')}</textarea></div></fieldset>
+  <div class="err" id="fe"></div><div class="acoesform"><a class="btn" href="#aluno-${esc(sid)}">Cancelar</a><button class="btn pri">Salvar e ver relatório${ic('report')}</button></div></form></div></div>`;
+  ligarMapa();
+  const marcaProt=()=>{const p=app.querySelector('input[name=prot]:checked').value,req=p==='jp3'?F3:FOLDS7;app.querySelectorAll('[data-dob]').forEach(x=>x.classList.toggle('req',req.includes(x.dataset.dob)))};
+  app.querySelectorAll('input[name=prot]').forEach(r=>r.addEventListener('change',marcaProt));marcaProt();
+  const read=()=>{const e={id:old?.id||null,studentId:sid,date:$('#f_date').value,notes:$('#f_notes').value,protocol:app.querySelector('input[name=prot]:checked').value,anam:{},parq:{},folds:{},foldsRaw:{},diam:{},perim:{},imported:old?.imported,preId:pre?.id||null};
+    app.querySelectorAll('[data-g]').forEach(i=>{const g=i.dataset.g,k=i.dataset.k,v=i.value.trim();if(g==='top')e[k]=k==='evaluator'?v:num(v);else if(['diam','perim'].includes(g)){if(num(v)!=null)e[g][k]=num(v)}else if(v)e[g][k]=v});
+    FOLDS.forEach(([k])=>{const v=[...app.querySelectorAll(`[data-f3="${k}"]`)].map(i=>num(i.value)).filter(x=>x!=null);if(v.length){e.folds[k]=Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)/100;if(v.length>1)e.foldsRaw[k]=v}
+      const m=$('#med_'+k);if(m)m.textContent=v.length>1?`média ${fmt(e.folds[k])} mm`:''});
+    return e};
+  const live=()=>{const e=read(),r=e.date?calc(e,s):{},n=FOLDS.slice(0,7).filter(([k])=>e.folds[k]!=null).length;
+    $('#live').innerHTML=`<h3>Resultado em tempo real</h3><dl><dt>IMC</dt><dd>${fmt(r.bmi)}</dd><dt>Protocolo</dt><dd>${r.prot==='jp3'?'Pollock 3':'Pollock 7'}</dd><dt>Soma das dobras</dt><dd>${r.prot==='jp3'?(r.sum3!=null?fmt(r.sum3)+' mm':'faltam dobras'):(r.sum7!=null?fmt(r.sum7)+' mm':n+' de 7')}</dd><dt>Gordura corporal</dt><dd>${r.fatPct!=null?fmt(r.fatPct)+'%':'–'}</dd><dt>Massa livre de gordura</dt><dd>${r.leanMass!=null?fmt(r.leanMass)+' kg':'–'}</dd><dt>Massa muscular estimada</dt><dd>${r.mme!=null?fmt(r.mme)+' kg':'–'}</dd><dt>Maior diferença entre as 3 medidas</dt><dd>${r.etm!=null?fmt(r.etm)+'%':'–'}</dd><dt>Cintura/quadril</dt><dd>${fmt(r.rcq,2)}</dd><dt>Somatotipo</dt><dd>${r.som?.src==='calc'?fmt(r.som.endo)+' · '+fmt(r.som.meso)+' · '+fmt(r.som.ecto):'–'}</dd></dl>`};
+  $('#ef').addEventListener('input',live);live();
+  $('#ef').onsubmit=ev=>{ev.preventDefault();const e=read();if(!e.date||!e.weight||!e.height){$('#fe').textContent='Preencha data, peso e altura.';return}
+    if(e.weight<25||e.weight>300||e.height<100||e.height>230){$('#fe').textContent='Peso ou altura fora da faixa esperada. Confira as unidades (kg e cm).';return}
+    const btn=$('#ef button.pri');btn.disabled=true;if(!e.id&&viewForm.salvo)e.id=viewForm.salvo;act(async()=>{const id=await API.saveEval(e);viewForm.salvo=id;if(e.preId)await API.usePre(e.preId);await reload();location.hash='rel-'+id},$('#fe')).finally(()=>{btn.disabled=false})};
+}
+
+function viewReport(eid){
+  const e=DB.evals.find(x=>x.id===eid);if(!e){app.innerHTML='<p>Avaliação não encontrada.</p>';return}
+  const s=stu(e.studentId);if(ME.role!=='admin'&&ME.studentId!==s.id){app.innerHTML='<p>Sem acesso.</p>';return}
+  API.log('ver_relatorio','avaliacoes',e.id);
+  const ev=evalsOf(s.id),i=ev.indexOf(e),prev=ev[i-1],first=ev[0],r=calc(e,s),rp=prev?calc(prev,s):null,rf=calc(first,s),al=alertsFor(e,s,prev);
+  const row=(l,a,b,c,d=1)=>`<tr><td>${l}</td><td class="n"><b>${fmt(a,d)}</b></td><td class="n">${prev?fmt(b,d):'–'}</td><td class="n">${first!==e?fmt(c,d):'–'}</td></tr>`;
+  const an=e.anam||{},pq=Object.entries(e.parq||{}).filter(([,v])=>v==='Sim'),w=num(e.weight);
+  const lp=r.leanMass!=null?r.leanMass/w*100:null;
+  let sec=0;const S=t=>`<div class="sec"><em>${String(++sec).padStart(2,'0')}</em><h2>${t}</h2></div>`;
+  const adm=ME.role==='admin',R=refs(r,s,e),T=textoSimples(r,s,e,rp,prev?.date),pa=pesoAlvo(r,s,e);
+  let ver=(()=>{try{return sessionStorage.getItem('setia_versao')}catch(_){}})()||(adm?'completo':'resumo');
+  charts.length=0;
+  app.innerHTML=`<div class="row noprint" style="max-width:960px;margin:0 auto 16px;justify-content:space-between"><a class="btn ghost" href="#aluno-${esc(s.id)}">${ic('arrow--left')}Voltar</a><div class="row"><span class="small mut" id="prm"></span><div class="versao" role="radiogroup" aria-label="Versão do relatório"><button type="button" data-ver="resumo">Resumo</button><button type="button" data-ver="completo">Completo</button></div></div></div>
+  <div class="envio noprint" style="max-width:960px;margin:0 auto 16px;justify-content:flex-end"><button class="btn ghost" id="pr">${ic('printer')}Imprimir</button><button class="btn ghost" id="pdf">${ic('download')}Baixar PDF</button><button class="btn ghost" id="em2">${ic('email')}E-mail</button><button class="btn pri" id="wa2">Enviar pelo WhatsApp${ic('arrow--right')}</button></div>
+  ${adm&&e.notes?`<div class="privado noprint" style="max-width:960px;margin:0 auto 16px"><b>${ic('locked')}NOTAS PRIVADAS · só você vê, não saem no PDF</b>${esc(e.notes)}</div>`:''}
+  <article class="mag" id="mag">
+   <header class="capa"><div><div class="logo">${DB.org.logo?`<img class="cliente" src="${esc(DB.org.logo)}" alt="${esc(DB.org.name||'Logo do estúdio')}">`:$('.top .logo').innerHTML}</div><p class="kick">RELATÓRIO DE AVALIAÇÃO FÍSICA · ${fd(e.date)}</p><h1>${esc(s.name)}</h1>
+     <div class="meta"><span>${r.age} anos</span><span>${fmt(num(e.height),1)} cm</span><span>Avaliação ${i+1} de ${ev.length}</span><span>Avaliador: ${esc(e.evaluator)}</span></div></div>
+    <div class="heroi"><b>${r.fatPct!=null?N(r.fatPct,1,'%'):'–'}</b><span>gordura corporal${r.fatSrc==='imp'?' (valor importado)':''}</span>${rp?.fatPct!=null&&r.fatPct!=null?`<i>${r.fatPct-rp.fatPct>0?'+':''}${fmt(r.fatPct-rp.fatPct)} ponto(s) desde ${fd(prev.date)}</i>`:''}</div></header>
+   <section>${S('O seu resultado, em palavras simples')}<div class="explica">${T.map(t=>`<p>${esc(t)}</p>`).join('')}</div></section>
+   <section>${S('Onde você está')}${R.length?`<div class="refs">${R.map(medidor).join('')}</div>`:'<p class="mut">Medidas insuficientes para comparar com as faixas de referência.</p>'}
+    ${pa.imc?`<p class="refsem" style="margin-top:28px">Peso correspondente ao IMC adequado para ${fmt(num(e.height),0)} cm: ${fmt(pa.imc[0],0)} a ${fmt(pa.imc[1],0)} kg.${pa.gord?` Peso que coloca a gordura na faixa saudável, mantendo a massa livre de gordura atual: ${fmt(pa.gord[0],0)} a ${fmt(pa.gord[1],0)} kg.`:''} As duas faixas são referências populacionais, não metas individuais.</p>`:''}</section>
+   <section>${S('Composição corporal')}
+    ${lp!=null?`<div class="compo" role="img" aria-label="Massa livre de gordura ${fmt(r.leanMass)} kg e massa gorda ${fmt(r.fatMass)} kg"><div class="l" style="width:${lp}%">${fmt(r.leanMass)} kg livre de gordura</div><div class="g" style="width:${100-lp}%">${fmt(r.fatMass)} kg</div></div><div class="compoleg"><span>Massa livre de gordura · ${fmt(lp,0)}%</span><span>Massa gorda · ${fmt(100-lp,0)}%</span></div>`:'<p class="mut">Sem dobras suficientes para estimar a composição.</p>'}
+    <div class="kpis"><div class="kpi"><span>Peso</span><b>${N(w,1,' kg')}</b>${delta(w,num(prev?.weight))}</div><div class="kpi"><span>IMC</span><b>${N(r.bmi)}</b>${delta(r.bmi,rp?.bmi)}</div><div class="kpi"><span>Massa livre de gordura</span><b>${N(r.leanMass,1,' kg')}</b>${delta(r.leanMass,rp?.leanMass,1,true)}</div><div class="kpi"><span>Cintura/quadril</span><b>${N(r.rcq,2)}</b>${delta(r.rcq,rp?.rcq,2)}</div>${r.mme!=null?`<div class="kpi"><span>Massa muscular estimada</span><b>${N(r.mme,1,' kg')}</b>${delta(r.mme,rp?.mme,1,true)}</div>`:''}</div></section>
+   ${(()=>{const m=metasHTML(s,ev.slice(0,i+1),ev.slice(0,i+1).map(x=>calc(x,s)));return m?`<section>${S('Suas metas')}${m.replace('<div class="card" style="margin-bottom:16px"><h3>Metas</h3>','<div>')}</section>`:''})()}
+   ${adm&&al.length?`<section class="so-completo so-tela">${S('Pontos de atenção técnica')}<ul class="alerts">${al.map(a=>`<li>${ic('warning--alt',20)}<span>${esc(a)}</span></li>`).join('')}</ul></section>`:''}
+   <section class="duas"><div>${S('Evolução')}<div class="leg"><span><i style="background:#161616"></i>Peso</span><span><i style="background:#1c4fd8"></i>Livre de gordura</span><span><i style="background:#9f1853"></i>Gorda</span></div><div class="fig" id="r1"><svg></svg></div></div>
+    <div>${S('Somatotipo')}${r.som?.src==='calc'?`<div class="tres"><div><b>${N(r.som.endo,2)}</b><span>endomorfia</span></div><div><b>${N(r.som.meso,2)}</b><span>mesomorfia</span></div><div><b>${N(r.som.ecto,2)}</b><span>ectomorfia</span></div></div>`:`<p class="small mut">${r.som?'Coordenadas importadas':'Medidas insuficientes'}</p>`}<div class="fig" id="r2" style="min-height:230px"><svg></svg></div></div></section>
+   <section class="so-completo">${S('Comparação')}<div class="scroll"><table><thead><tr><th>Medida</th><th class="n">Atual</th><th class="n">Anterior</th><th class="n">Primeira</th></tr></thead><tbody>
+    ${row('Peso (kg)',w,num(prev?.weight),num(first.weight))}${row('IMC',r.bmi,rp?.bmi,rf.bmi)}${row('Gordura (%)',r.fatPct,rp?.fatPct,rf.fatPct)}${row('Massa livre de gordura (kg)',r.leanMass,rp?.leanMass,rf.leanMass)}${row('Massa gorda (kg)',r.fatMass,rp?.fatMass,rf.fatMass)}${r.prot==='jp3'?row('Soma de 3 dobras (mm)',r.sum3,rp?.sum3,rf.sum3):row('Soma de 7 dobras (mm)',r.sum7,rp?.sum7,rf.sum7)}${row('Massa muscular estimada (kg)',r.mme,rp?.mme,rf.mme)}${row('Cintura/quadril',r.rcq,rp?.rcq,rf.rcq,2)}
+    ${PER.map(([k,l])=>row(l+' (cm)',num(e.perim?.[k]),num(prev?.perim?.[k]),num(first.perim?.[k]))).join('')}</tbody></table></div></section>
+   <section class="so-completo">${S('Anamnese e prontidão')}<dl>${ANAM.filter(([k])=>an[k]).map(([k,l])=>`<dt>${l}</dt><dd>${esc(an[k])}</dd>`).join('')||'<dt>Anamnese</dt><dd>Sem registro</dd>'}
+    <dt>PAR-Q</dt><dd>${pq.length?`<b>${pq.length} resposta(s) “Sim”.</b> ${pq.map(([k])=>esc(PARQ[+k.slice(1)])).join(' ')} Recomenda-se liberação médica.`:Object.keys(e.parq||{}).length?'Sem respostas positivas':'Não aplicado'}</dd></dl></section>
+   <section class="pe"><p>Método: densidade corporal por ${PROT[r.prot]}${r.fatSrc==='imp'?' (valor importado de outro sistema)':''}, % de gordura por Siri${r.mme!=null?', massa muscular esquelética por Lee e colaboradores (2000)':''} e somatotipo antropométrico de Heath-Carter. Estimativas por dobras erram cerca de 3 a 5 pontos percentuais de gordura; compare avaliações feitas pelo mesmo avaliador, com o mesmo adipômetro e em condições semelhantes. Faixas de referência: Gallagher e colaboradores (2000) para gordura corporal; OMS e SISVAN para IMC; OMS para cintura e relação cintura-quadril; Ashwell e Hsieh (2005) para relação cintura-estatura.</p><p>SETia · saúde que aponta para o futuro<br>Ícones: IBM Carbon (Apache 2.0)</p></section>
+  </article>`;
+  const setV=v=>{ver=v;$('#mag').dataset.v=v;app.querySelectorAll('[data-ver]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ver===v)));try{sessionStorage.setItem('setia_versao',v)}catch(_){}};
+  app.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>setV(b.dataset.ver));setV(ver);
+  contar(app);
+  const sub=ev.slice(0,i+1),labels=sub.map(x=>fd(x.date).slice(0,5)),rs=sub.map(x=>calc(x,s));
+  const pap=t=>t.replaceAll('var(--mut)','#525252').replaceAll('var(--line)','#e0e0e0').replaceAll('var(--layer)','#fff').replaceAll('var(--lean)','#1c4fd8').replaceAll('var(--goldk)','#8a6408').replaceAll('currentColor','#161616');
+  mountChart('r1',(W,H)=>pap(lineSVG(W,H,labels,[{n:'Peso',c:'#161616',v:sub.map(x=>num(x.weight))},{n:'Livre de gordura',c:'#1c4fd8',v:rs.map(x=>x.leanMass??null),imp:rs.map(x=>x.fatSrc==='imp')},{n:'Gorda',c:'#9f1853',v:rs.map(x=>x.fatMass??null),imp:rs.map(x=>x.fatSrc==='imp')}],'kg')));
+  mountChart('r2',(W,H)=>pap(somatoSVG(W,H,sub.map((x,j)=>rs[j].som?{x:rs[j].som.x,y:rs[j].som.y,l:fd(x.date)}:null).filter(Boolean))));
+  $('#pr').onclick=()=>{try{window.print()}catch(_){};setTimeout(()=>{$('#prm').textContent='Se a janela de impressão não abriu, abra a página numa aba própria do navegador.'},800)};
+  const nomeArq=`avaliacao-${s.name.split(' ')[0].toLowerCase().normalize('NFD').replace(/[^a-z]/g,'')}-${e.date}.pdf`;
+  const msg=`Olá, ${s.name.split(' ')[0]}! Segue o relatório da sua avaliação física de ${fd(e.date)}.${T[0]?' '+T[0]:''} Você também acompanha a evolução pelo app: ${linkApp()}`;
+  const ocupado=(b,on)=>{b.disabled=on;b.style.cursor=on?'wait':''};
+  let pdfB=null,pdfV=null,gerando=null;
+  const prepara=()=>{const v=$('#mag').dataset.v;if(pdfB&&pdfV===v)return Promise.resolve(pdfB);if(gerando)return gerando;gerando=gerarPDF(nomeArq).then(b=>{pdfB=b;pdfV=v;return b}).catch(()=>null).finally(()=>{gerando=null});return gerando};
+  setTimeout(()=>{if(document.getElementById('mag'))prepara()},1200);
+  app.querySelectorAll('[data-ver]').forEach(b=>b.addEventListener('click',()=>{pdfB=null;setTimeout(prepara,300)}));
+  $('#pdf').onclick=ev=>{const b=ev.currentTarget;ocupado(b,true);act(async()=>{const bl=await prepara();if(!bl)throw new Error('Não foi possível gerar o PDF. Use Imprimir e salve como PDF.');baixar(bl,nomeArq)}).finally(()=>ocupado(b,false))};
+  $('#wa2').onclick=()=>{
+    const pronto=pdfB&&pdfV===$('#mag').dataset.v,file=pronto&&new File([pdfB],nomeArq,{type:'application/pdf'});
+    if(file&&navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file],title:'Relatório de avaliação física',text:msg}).catch(err=>{if(err.name!=='AbortError')toast('Não foi possível compartilhar. Use Baixar PDF e anexe na conversa.')});return}
+    if(!pronto&&gerando){toast('Preparando o PDF. Toque de novo em alguns segundos.');return}
+    window.open(`https://wa.me/${fone(s.phone)}?text=${encodeURIComponent(msg)}`,'_blank','noopener');
+    if(pronto){baixar(pdfB,nomeArq);toast('O PDF foi baixado. Anexe na conversa do WhatsApp que abriu.')}else toast('Abrimos o WhatsApp com o resumo. Para o PDF, use Baixar PDF.')};
+  $('#em2').onclick=ev=>{const b=ev.currentTarget;ocupado(b,true);act(async()=>{const bl=await prepara(),ok=!!bl;if(bl)baixar(bl,nomeArq)
+    location.href=`mailto:${encodeURIComponent(s.email||'')}?subject=${encodeURIComponent('Relatório de avaliação física · '+fd(e.date))}&body=${encodeURIComponent(msg+(ok?'\n\nO PDF foi baixado no seu aparelho: anexe a este e-mail.':''))}`}).finally(()=>ocupado(b,false))};
+}
+
+function go(){
+  renderWho();ro.disconnect();charts.length=0;
+  if(MODE==='erro'){app.innerHTML='<div class="login card"><h1>Sem conexão</h1><p>Não foi possível carregar a biblioteca do banco de dados. Verifique a internet e recarregue a página.</p></div>';return}
+  if(RECOVERY)return viewNewPw();
+  if(!ME)return viewLogin();
+  if(ME.role==='novo')return viewOnboard();
+  if(ME.role==='aluno'&&!DB.consents[ME.studentId])return viewConsent();
+  const h=location.hash.slice(1);
+  if(ME.role==='aluno'){if(h.startsWith('rel-'))return viewReport(h.slice(4));if(h==='pre')return viewPre();return viewStudent(ME.studentId)}
+  if(h==='painel'||!h)return viewPainel();
+  if(h.startsWith('comparar-'))return viewCompare(h.slice(9));
+  if(h.startsWith('rel-'))return viewReport(h.slice(4));
+  if(h.startsWith('nova-'))return viewForm(h.slice(5));
+  if(h.startsWith('edit-')){const e=DB.evals.find(x=>x.id===h.slice(5));if(e)return viewForm(e.studentId,e.id)}
+  if(h.startsWith('aluno-'))return viewStudent(h.slice(6));
+  return viewStudent(DB.students[0]?.id);
+}
+addEventListener('hashchange',()=>go());
+(async()=>{const dm=document.querySelector('.demo');
+  if(MODE==='supa')dm.remove();else if(MODE==='demo')dm.textContent='Modo demonstração: os dados ficam só neste navegador. Para usar de verdade, ligue o app ao banco Supabase (veja o LEIA-ME).';
+  app.innerHTML='<p class="mut">Carregando…</p>';
+  await act(async()=>{if(MODE!=='erro'){ME=await API.session();if(ME&&ME.role!=='novo')await reload()}});go()})();
+}
+</script>
+</body>
+</html>
