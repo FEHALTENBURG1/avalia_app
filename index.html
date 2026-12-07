@@ -321,6 +321,7 @@ let DB={students:[],evals:[],members:[],consents:{},org:{},pres:[]},ME=null,RECO
 const mapS=r=>({id:r.id,name:r.nome,sex:r.sexo,dob:r.nascimento,mat:r.matricula||'',email:r.email||'',profId:r.professor_id,orgId:r.org_id,phone:r.telefone||'',goals:r.metas||{},reval:r.reaval_dias||90});
 const mapE=r=>({id:r.id,studentId:r.aluno_id,date:r.data,evaluator:r.avaliador_nome,weight:+r.peso,height:+r.altura,anam:r.anamnese||{},parq:r.parq||{},folds:r.dobras||{},diam:r.diametros||{},perim:r.perimetros||{},imported:r.importado,protocol:r.protocolo||'jp7',foldsRaw:r.dobras_medidas||{},notes:''});
 const ERROS=[[/Invalid login/i,'E-mail ou senha incorretos.'],[/Email not confirmed/i,'Confirme seu e-mail pelo link que enviamos antes de entrar.'],[/row-level security|sem permiss/i,'Sem permissão para esta ação. Se for uma avaliação, confira se o aluno deu o consentimento.'],[/duplicate key|already registered/i,'Já existe um cadastro com este e-mail.'],[/limite de alunos/i,'O limite de alunos do seu plano foi atingido.'],[/Password should be/i,'A senha precisa ter pelo menos 6 caracteres.'],[/Failed to fetch|NetworkError/i,'Sem conexão com o servidor. Verifique a internet e tente de novo.']];
+ERROS.unshift([/acesso liberado pela SETia/i,'O acesso de professores é liberado pela SETia. Envie um pedido de acesso.'],[/pedido em análise/i,'Você já tem um pedido em análise.'],[/confirme o e-mail antes/i,'Confirme seu e-mail pelo link que enviamos antes de pedir acesso.'],[/pedido não encontrado/i,'Este pedido já foi decidido. Atualize a página.'],[/limite de alunos inválido/i,'Informe um limite de alunos entre 1 e 5000.']);
 const traduz=m=>{for(const [r,t] of ERROS)if(r.test(m))return t;return m};
 
 function demoAPI(){
@@ -328,7 +329,8 @@ function demoAPI(){
   try{D=JSON.parse(localStorage.getItem(KEY))}catch(_){}
   if(!D||!D.members)D=seed();if(!D.org)D.org={name:'Estúdio demonstração',logo:''};if(!D.pres)D.pres=[];
   const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(_){toast('Este navegador não permitiu gravar. As alterações se perdem ao fechar a página.')}};
-  const who=u=>u?{role:u.role,name:u.name,studentId:u.studentId,memberId:u.memberId,papel:u.papel,orgName:'Estúdio demonstração',email:u.email}:null;
+  const who=u=>u?{role:u.role,name:u.name,studentId:u.studentId,memberId:u.memberId,papel:u.papel,orgName:'Estúdio demonstração',email:u.email,admin:u.email==='professor@demo.setia'}:null;
+  if(!D.plat)D.plat={reqs:[{id:'r1',email:'joana@exemplo.com',nome_estudio:'Studio Movimento',nome_professor:'Joana P.',telefone:'(61) 98888-0000',criado_em:new Date().toISOString(),status:'pendente'}],orgs:[],main:{plano:'teste',limite_alunos:30}};
   return {
     async session(){let e=null;try{e=sessionStorage.getItem('setia_me')}catch(_){}return who(D.users.find(x=>x.email===e))},
     async login(email,pass){const u=D.users.find(x=>x.email===email.trim().toLowerCase()&&x.pass===pass);if(!u)throw new Error('E-mail ou senha incorretos.');try{sessionStorage.setItem('setia_me',u.email)}catch(_){}return who(u)},
@@ -341,6 +343,10 @@ function demoAPI(){
     async saveEval(e){if(!e.id){e.id=uid('e');D.evals.push(e)}else{const i=D.evals.findIndex(x=>x.id===e.id);D.evals[i]=e}save();return e.id},
     async deleteEval(id){D.evals=D.evals.filter(x=>x.id!==id);save()},
     async consent(sid){if(!D.consents.includes(sid))D.consents.push(sid);save()},
+    async adminData(){const m={id:'o1',nome:D.org.name||'Estúdio demonstração',...D.plat.main,criado_em:'2026-01-01',dono_email:'professor@demo.setia',professores:D.members.length,alunos:D.students.length,avaliacoes:D.evals.length};return {reqs:D.plat.reqs.filter(r=>r.status==='pendente'),orgs:[m,...D.plat.orgs]}},
+    async approve(id,plano,lim){const r=D.plat.reqs.find(x=>x.id===id&&x.status==='pendente');if(!r)throw new Error('Pedido não encontrado ou já decidido.');r.status='aprovada';D.plat.orgs.unshift({id:uid('o'),nome:r.nome_estudio,plano,limite_alunos:lim,criado_em:new Date().toISOString(),dono_email:r.email,professores:1,alunos:0,avaliacoes:0});save()},
+    async reject(id){const r=D.plat.reqs.find(x=>x.id===id&&x.status==='pendente');if(!r)throw new Error('Pedido não encontrado ou já decidido.');r.status='recusada';save()},
+    async setPlan(org,plano,lim){if(org==='o1')D.plat.main={plano,limite_alunos:lim};else{const o=D.plat.orgs.find(x=>x.id===org);if(o)Object.assign(o,{plano,limite_alunos:lim})}save()},
     async addMember(email,name){if(D.members.some(m=>m.email===email))throw new Error('Já existe um cadastro com este e-mail.');const id=uid('m');D.members.push({id,email,name,papel:'professor',linked:true});D.users.push({email,pass:'1234',role:'admin',papel:'professor',memberId:id,name});save()},
     async log(){},
     async saveOrg(o){Object.assign(D.org,o);save()},
@@ -357,11 +363,13 @@ function supaAPI(){
   const one=r=>{const d=ck(r);if(!d||!d.length)throw new Error(traduz('sem permissão'));return d[0]};
   async function who(){
     const {data:{user}}=await sb.auth.getUser();if(!user)return null;
+    const adm=!!ck(await sb.rpc('sou_admin'));
     const m=ck(await sb.from('membros').select('id,nome,papel,org_id,organizacoes(nome)').eq('user_id',user.id).eq('ativo',true).order('criado_em').limit(1));
-    if(m.length)return {role:'admin',name:m[0].nome,memberId:m[0].id,papel:m[0].papel,orgId:m[0].org_id,orgName:m[0].organizacoes?.nome||'',email:user.email};
+    if(m.length)return {role:'admin',name:m[0].nome,memberId:m[0].id,papel:m[0].papel,orgId:m[0].org_id,orgName:m[0].organizacoes?.nome||'',email:user.email,admin:adm};
     const a=ck(await sb.from('alunos').select('id,nome,organizacoes(nome)').eq('user_id',user.id).order('criado_em').limit(1));
     if(a.length)return {role:'aluno',name:a[0].nome,studentId:a[0].id,orgName:a[0].organizacoes?.nome||'',email:user.email};
-    return {role:'novo',name:user.email,email:user.email};
+    const r=ck(await sb.from('solicitacoes').select('status,nome_estudio,criado_em').eq('user_id',user.id).order('criado_em',{ascending:false}).limit(1));
+    return {role:'novo',name:user.email,email:user.email,admin:adm,req:r[0]||null};
   }
   sb.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY'){RECOVERY=true;setTimeout(()=>go(),0)}});
   return {
@@ -372,6 +380,11 @@ function supaAPI(){
     async newPw(p){ck(await sb.auth.updateUser({password:p}))},
     async logout(){await sb.auth.signOut()},
     async createOrg(nome,prof){ck(await sb.rpc('criar_organizacao',{p_nome:nome,p_nome_professor:prof}));return who()},
+    async requestOrg(nome,prof,tel){ck(await sb.rpc('solicitar_estudio',{p_nome:nome,p_nome_professor:prof,p_telefone:tel||null}));return who()},
+    async adminData(){const [r,o]=await Promise.all([sb.from('solicitacoes').select('*').eq('status','pendente').order('criado_em'),sb.rpc('admin_estudios')]);return {reqs:ck(r),orgs:ck(o)}},
+    async approve(id,plano,lim){ck(await sb.rpc('aprovar_solicitacao',{p_id:id,p_plano:plano,p_limite:lim}))},
+    async reject(id){ck(await sb.rpc('recusar_solicitacao',{p_id:id}))},
+    async setPlan(org,plano,lim){ck(await sb.rpc('admin_alterar_estudio',{p_org:org,p_plano:plano,p_limite:lim}))},
     async load(){
       const qa=sb.from('alunos').select('*').order('nome'),qe=sb.from('avaliacoes').select('*').order('data');
       const [s,e,c]=await Promise.all([ME.role==='admin'?qa.eq('org_id',ME.orgId):qa.eq('id',ME.studentId),ME.role==='admin'?qe.eq('org_id',ME.orgId):qe.eq('aluno_id',ME.studentId),sb.from('consentimentos').select('aluno_id').is('revogado_em',null)]);
@@ -526,7 +539,7 @@ function somatoSVG(W,H,pts){
 }
 
 /* ======== TELAS ======== */
-function renderWho(){const w=$('#who');w.innerHTML=ME?`<span class="nome">${esc(ME.name)} · ${ME.role==='admin'?(ME.papel==='dono'?'Responsável':'Professor'):ME.role==='aluno'?'Aluno':'Nova conta'}</span><button class="acao" id="out" title="Sair" aria-label="Sair">${ic('logout',20)}</button>`:'';if(ME)$('#out').onclick=()=>act(async()=>{await API.logout();ME=null;DB={students:[],evals:[],members:[],consents:{}};location.hash='';go()})}
+function renderWho(){const w=$('#who');w.innerHTML=ME?`<span class="nome">${esc(ME.name)} · ${ME.role==='admin'?(ME.papel==='dono'?'Responsável':'Professor'):ME.role==='aluno'?'Aluno':ME.admin?'Administração':'Nova conta'}</span><button class="acao" id="out" title="Sair" aria-label="Sair">${ic('logout',20)}</button>`:'';if(ME)$('#out').onclick=()=>act(async()=>{await API.logout();ME=null;DB={students:[],evals:[],members:[],consents:{}};location.hash='';go()})}
 function viewLogin(mode='in'){
   const supa=MODE==='supa',t={in:'Entrar',up:'Criar conta',pw:'Recuperar senha'}[mode];
   app.innerHTML=`<div class="login card"><h1>${t}</h1><p class="mut">Avaliação física e acompanhamento</p>
@@ -549,11 +562,37 @@ function viewNewPw(){
   $('#np').onsubmit=ev=>{ev.preventDefault();act(async()=>{await API.newPw($('#p1').value);RECOVERY=false;history.replaceState(null,'',location.pathname);toast('Senha alterada.');ME=await API.session();if(ME&&ME.role!=='novo')await reload();location.hash='';go()},$('#ne2'))};
 }
 function viewOnboard(){
+  const q=ME.req,pend=q&&q.status==='pendente';
   app.innerHTML=`<div class="login card" style="max-width:560px"><h1>Bem-vindo</h1><p>Sua conta <b>${esc(ME.email)}</b> ainda não está ligada a nenhum estúdio.</p>
-  <h3>Sou aluno ou professor convidado</h3><p class="mut small">Peça ao responsável para cadastrar este e-mail. Depois toque em Verificar.</p><button class="btn" id="vf">Verificar de novo</button>
-  <h3 style="margin-top:22px">Sou professor e quero começar</h3><form id="of" class="fgrid"><div class="full"><label for="on">Nome do estúdio ou academia</label><input id="on" required></div><div class="full"><label for="op">Seu nome</label><input id="op" required></div><div class="full"><div class="err" id="oe"></div><button class="btn pri">Criar meu estúdio${ic('arrow--right')}</button></div></form></div>`;
+  <h3>Sou aluno ou professor convidado</h3><p class="mut small">Peça ao responsável pelo estúdio para cadastrar este e-mail. Depois toque em Verificar.</p><button class="btn" id="vf">Verificar de novo</button>
+  <h3 style="margin-top:22px">Sou professor e quero usar o app</h3>${pend?`<p><span class="tag warn">Pedido em análise</span></p><p>Recebemos seu pedido para <b>${esc(q.nome_estudio)}</b> em ${fd(String(q.criado_em).slice(0,10))}. O acesso é liberado pela SETia. Quando for aprovado, toque em Verificar de novo.</p>`:`${q&&q.status==='recusada'?'<p class="small mut">Seu último pedido não foi aprovado. Se tiver dúvida, fale com a SETia.</p>':''}<p class="mut small">O acesso de professores é liberado pela SETia. Envie o pedido e aguarde a aprovação.</p><form id="of" class="fgrid"><div class="full"><label for="on">Nome do estúdio ou academia</label><input id="on" required minlength="2" maxlength="120"></div><div class="full"><label for="op">Seu nome</label><input id="op" required minlength="2" maxlength="120"></div><div class="full"><label for="ot">WhatsApp (opcional)</label><input id="ot" inputmode="tel" placeholder="(61) 99999-9999"></div><div class="full"><div class="err" id="oe"></div><button class="btn pri">Pedir acesso${ic('arrow--right')}</button></div></form>`}</div>`;
   $('#vf').onclick=()=>act(async()=>{ME=await API.session();if(ME.role!=='novo')await reload();go()});
-  $('#of').onsubmit=ev=>{ev.preventDefault();act(async()=>{ME=await API.createOrg($('#on').value.trim(),$('#op').value.trim());await reload();go()},$('#oe'))};
+  const f=$('#of');if(f)f.onsubmit=ev=>{ev.preventDefault();const t=$('#ot').value.trim(),n=t.replace(/\D/g,'');if(t&&(n.length<10||n.length>13)){$('#oe').textContent='Confira o WhatsApp: use DDD e número, como (61) 99999-9999.';return}
+    act(async()=>{ME=await API.requestOrg($('#on').value.trim(),$('#op').value.trim(),t);go()},$('#oe'))};
+}
+
+const PLANOS=[['teste','Teste'],['individual','Individual'],['estudio','Estúdio'],['academia','Academia']];
+const selPlano=(id,v)=>`<select id="${id}" aria-label="Plano">${PLANOS.map(([k,t])=>`<option value="${k}"${k===v?' selected':''}>${t}</option>`).join('')}</select>`;
+async function viewAdmin(){
+  app.innerHTML='<p class="mut">Carregando…</p>';let A;
+  try{A=await API.adminData()}catch(err){app.innerHTML=`<div class="login card"><h1>Plataforma</h1><p>${esc(traduz(err.message))}</p></div>`;return}
+  const tot=k=>A.orgs.reduce((a,o)=>a+Number(o[k]||0),0);
+  app.innerHTML=`<section class="painel" style="max-width:1100px;margin:0 auto">${ME.role==='admin'?`<a class="btn sm ghost" href="#painel">${ic('arrow--left')}Voltar ao meu estúdio</a>`:''}<p class="small mut" style="margin:12px 0 0">Administração da plataforma</p><h1>Plataforma SETia</h1>
+   <div class="kpis"><div class="kpi"><span>Estúdios</span><b>${N(A.orgs.length,0)}</b></div><div class="kpi"><span>Pedidos em análise</span><b>${N(A.reqs.length,0)}</b></div><div class="kpi"><span>Alunos no total</span><b>${N(tot('alunos'),0)}</b></div><div class="kpi"><span>Avaliações no total</span><b>${N(tot('avaliacoes'),0)}</b></div></div>
+   <h2>Pedidos de acesso</h2><div class="card" style="padding:0"><div class="scroll"><table class="stack"><thead><tr><th>Estúdio</th><th>Professor</th><th>Contato</th><th>Pedido em</th><th>Plano</th><th>Limite de alunos</th><th></th></tr></thead><tbody>
+   ${A.reqs.map((r,i)=>`<tr><td>${esc(r.nome_estudio)}</td><td>${esc(r.nome_professor)}</td><td>${esc(r.email)}${r.telefone?`<br><a href="https://wa.me/${fone(r.telefone)}" target="_blank" rel="noopener">${esc(r.telefone)}</a>`:''}</td><td>${fd(String(r.criado_em).slice(0,10))}</td><td>${selPlano('rp'+i,'teste')}</td><td><input id="rl${i}" type="number" min="1" max="5000" value="30" style="max-width:110px" aria-label="Limite de alunos"></td>
+     <td><div class="row"><button class="btn sm pri" data-ok="${i}">${ic('checkmark')}Aprovar</button><button class="btn sm ghost" data-no="${i}">${ic('close')}Recusar</button></div></td></tr>`).join('')||'<tr><td colspan="7" class="mut">Nenhum pedido em análise.</td></tr>'}
+   </tbody></table></div></div>
+   <h2 style="margin-top:32px">Estúdios</h2><div class="card" style="padding:0"><div class="scroll"><table class="stack"><thead><tr><th>Estúdio</th><th>Responsável</th><th>Plano</th><th>Limite de alunos</th><th class="n">Professores</th><th class="n">Alunos</th><th class="n">Avaliações</th><th>Desde</th><th></th></tr></thead><tbody>
+   ${A.orgs.map((o,i)=>`<tr><td>${esc(o.nome)}</td><td>${esc(o.dono_email||'–')}</td><td>${selPlano('op'+i,o.plano)}</td><td><input id="ol${i}" type="number" min="1" max="5000" value="${Number(o.limite_alunos)}" style="max-width:110px" aria-label="Limite de alunos"></td><td class="n">${N(+o.professores,0)}</td><td class="n">${N(+o.alunos,0)}${+o.alunos>=+o.limite_alunos?' <span class="tag warn">no limite</span>':''}</td><td class="n">${N(+o.avaliacoes,0)}</td><td>${fd(String(o.criado_em).slice(0,10))}</td><td><button class="btn sm ghost" data-sv="${i}">${ic('checkmark')}Salvar</button></td></tr>`).join('')||'<tr><td colspan="9" class="mut">Nenhum estúdio ainda.</td></tr>'}
+   </tbody></table></div></div>
+   <p class="small mut" style="margin-top:12px">Aqui aparecem só contagens. Os dados dos alunos ficam com cada estúdio e a administração não tem acesso a eles.</p>
+   ${ME.role==='novo'?`<h2 style="margin-top:32px">Abrir um estúdio para você</h2><form id="af" class="fgrid card"><div><label for="an">Nome do estúdio</label><input id="an" required minlength="2" maxlength="120"></div><div><label for="ap">Seu nome</label><input id="ap" required minlength="2" maxlength="120"></div><div class="full"><div class="err" id="ae"></div><button class="btn pri">Criar estúdio${ic('add')}</button></div></form>`:''}</section>`;
+  const lim=v=>{const n=Math.round(+v);if(!(n>=1&&n<=5000))throw new Error('limite de alunos inválido');return n};
+  app.querySelectorAll('[data-ok]').forEach(b=>b.onclick=()=>{const i=+b.dataset.ok,r=A.reqs[i];act(async()=>{await API.approve(r.id,$('#rp'+i).value,lim($('#rl'+i).value));toast(`Acesso liberado para ${r.nome_estudio}.`);viewAdmin()})});
+  app.querySelectorAll('[data-no]').forEach(b=>b.onclick=()=>{const i=+b.dataset.no,r=A.reqs[i];if(!confirm(`Recusar o pedido de ${r.nome_estudio}?`))return;act(async()=>{await API.reject(r.id);toast('Pedido recusado.');viewAdmin()})});
+  app.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sv,o=A.orgs[i];act(async()=>{await API.setPlan(o.id,$('#op'+i).value,lim($('#ol'+i).value));toast(`${o.nome}: plano salvo.`);viewAdmin()})});
+  const f=$('#af');if(f)f.onsubmit=ev=>{ev.preventDefault();act(async()=>{ME=await API.createOrg($('#an').value.trim(),$('#ap').value.trim());await reload();location.hash='painel';go()},$('#ae'))};
 }
 function viewConsent(){
   const s=stu(ME.studentId);if(s&&ageAt(s.dob,today())<18){app.innerHTML='<div class="login card"><h1>Termo de consentimento</h1><p>Para menores de 18 anos, o termo precisa ser assinado em papel por um dos pais ou responsável legal (LGPD, art. 14). Peça o termo ao seu professor.</p></div>';return}
@@ -565,7 +604,7 @@ function sidebar(sel){
   const atras=DB.students.filter(s=>{const x=situacao(s);return x.c!=='ok'}).length;
   return `<aside class="card"><nav class="slist" style="border-bottom:1px solid var(--line)"><a href="#painel" class="${sel==='painel'?'on':''}">Painel de reavaliações<small>${atras?`${atras} aluno(s) para avaliar`:'Tudo em dia'}${DB.pres.length?` · ${DB.pres.length} pré-avaliação(ões)`:''}</small></a></nav>
   <div class="cab"><h3>Alunos <span class="tag">${DB.students.length}</span></h3><button class="btn sm ghost" id="ns" title="Novo aluno">${ic('add')}Novo</button></div><nav class="slist">${DB.students.map(s=>{const ev=evalsOf(s.id);return `<a href="#aluno-${esc(s.id)}" class="${s.id===sel?'on':''}">${esc(s.name)}<small>${ev.length} avaliação(ões)${DB.consents[s.id]?'':' · sem termo'}</small></a>`}).join('')||'<p class="small mut" style="padding:0 16px">Nenhum aluno ainda.</p>'}</nav>
-  <div class="rod">${ME.papel==='dono'?`<button class="btn" id="cfg">Logo e estúdio${ic('identification')}</button><button class="btn" id="eq">Equipe de professores${ic('user--multiple')}</button>`:''}${MODE==='demo'?`<button class="btn" id="rs">Restaurar exemplo${ic('undo')}</button>`:''}</div></aside>`;
+  <div class="rod">${ME.papel==='dono'?`<button class="btn" id="cfg">Logo e estúdio${ic('identification')}</button><button class="btn" id="eq">Equipe de professores${ic('user--multiple')}</button>`:''}${ME.admin?`<a class="btn" href="#plataforma">Plataforma SETia${ic('locked')}</a>`:''}${MODE==='demo'?`<button class="btn" id="rs">Restaurar exemplo${ic('undo')}</button>`:''}</div></aside>`;
 }
 
 function viewPainel(){
@@ -883,7 +922,8 @@ function go(){
   if(MODE==='erro'){app.innerHTML='<div class="login card"><h1>Sem conexão</h1><p>Não foi possível carregar a biblioteca do banco de dados. Verifique a internet e recarregue a página.</p></div>';return}
   if(RECOVERY)return viewNewPw();
   if(!ME)return viewLogin();
-  if(ME.role==='novo')return viewOnboard();
+  if(ME.admin&&location.hash==='#plataforma')return viewAdmin();
+  if(ME.role==='novo')return ME.admin?viewAdmin():viewOnboard();
   if(ME.role==='aluno'&&!DB.consents[ME.studentId])return viewConsent();
   const h=location.hash.slice(1);
   if(ME.role==='aluno'){if(h.startsWith('rel-'))return viewReport(h.slice(4));if(h==='pre')return viewPre();return viewStudent(ME.studentId)}

@@ -86,3 +86,14 @@ update organizacoes set plano = 'estudio', limite_alunos = 100 where nome = 'Nom
 ## O que ainda não foi testado
 
 O banco foi testado num Postgres 16 local que imita a autenticação do Supabase. O app foi testado no modo demonstração. A ligação do app com um projeto Supabase real (login, e-mail de confirmação, recuperação de senha) ainda precisa ser conferida no primeiro uso.
+
+## Administração da plataforma
+
+Só quem você aprova abre estúdio. Depois de rodar o `schema.sql` (ou, num banco que já existia, o `supabase/admin.sql`):
+
+1. Crie sua conta pelo app e confirme o e-mail.
+2. No SQL Editor, rode (com o seu e-mail):
+   `insert into public.admins_plataforma(user_id) select id from auth.users where email = 'seu-email@exemplo.com' on conflict do nothing;`
+3. Ao entrar, aparece a tela **Plataforma SETia**: pedidos de acesso (aprovar com plano e limite de alunos, ou recusar) e a lista de estúdios.
+
+O professor que cria conta vê o formulário "Pedir acesso". Depois da aprovação, ele toca em "Verificar de novo" e entra no estúdio dele. A administração vê só contagens, nunca os dados dos alunos.

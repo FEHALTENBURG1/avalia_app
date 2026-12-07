@@ -17,6 +17,7 @@ insert into auth.users(id,email,email_confirmed_at) values
 ('00000000-0000-0000-0000-000000000003','outro@x.com',now()),
 ('00000000-0000-0000-0000-000000000004','aluno@x.com',null),
 ('00000000-0000-0000-0000-000000000005','menor@x.com',now());
+insert into public.admins_plataforma select id from auth.users where id in ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000003'); -- quem abre estúdio nos testes é administrador
 create or replace function pg_temp.u(x text) returns void language plpgsql as $$ begin perform set_config('request.jwt.claim.sub','00000000-0000-0000-0000-00000000000'||x,false); end $$;
 set role authenticated;
 select pg_temp.u('3'); select criar_organizacao('Org B','Outro') is not null as orgB;
@@ -77,6 +78,7 @@ insert into auth.users(id,email,email_confirmed_at) values
 ('00000000-0000-0000-0000-000000000002','prof2@x.com',null),
 ('00000000-0000-0000-0000-000000000003','outro@x.com',now()),
 ('00000000-0000-0000-0000-000000000004','aluno@x.com',null);
+insert into public.admins_plataforma select id from auth.users where id in ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000003'); -- quem abre estúdio nos testes é administrador
 create or replace function pg_temp.as_user(u text) returns void language plpgsql as $$ begin perform set_config('request.jwt.claim.sub',u,false); end $$;
 
 set role authenticated;
@@ -126,6 +128,7 @@ select count(*) > 0 as "8_dono_le_log" from log_acesso;
 -- 5) roteiro das funções novas (banco novo)
 \set ON_ERROR_STOP 0
 insert into auth.users(id,email,email_confirmed_at) values ('00000000-0000-0000-0000-000000000001','r@x.com',now()),('00000000-0000-0000-0000-000000000004','a@x.com',null),('00000000-0000-0000-0000-000000000003','b@x.com',now());
+insert into public.admins_plataforma select id from auth.users where id in ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000003'); -- quem abre estúdio nos testes é administrador
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false); select criar_organizacao('Outro estudio','Beto') is not null;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
 select criar_organizacao('Estudio','Robson') is not null;
@@ -165,6 +168,7 @@ reset role; select 'pendentes apos revogar', count(*) from pre_avaliacoes where 
 
 -- 6) logo do estúdio (banco novo)
 insert into auth.users(id,email,email_confirmed_at) values ('00000000-0000-0000-0000-000000000001','r@x.com',now()),('00000000-0000-0000-0000-000000000004','a@x.com',null);
+insert into public.admins_plataforma select id from auth.users where id in ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000003'); -- quem abre estúdio nos testes é administrador
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
 select criar_organizacao('Estudio','Robson') is not null;
 update organizacoes set logo='data:image/png;base64,AAAA' returning id is not null as dono_atualizou;
@@ -176,6 +180,7 @@ select 'aluno via join', a.nome, o.nome from alunos a join organizacoes o on o.i
 
 -- 7) notas privadas (banco novo)
 insert into auth.users(id,email,email_confirmed_at) values ('00000000-0000-0000-0000-000000000001','r@x.com',now()),('00000000-0000-0000-0000-000000000004','a@x.com',null);
+insert into public.admins_plataforma select id from auth.users where id in ('00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000003'); -- quem abre estúdio nos testes é administrador
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
 select criar_organizacao('Estudio','Robson');
 insert into alunos(org_id,professor_id,nome,sexo,nascimento,email) select org_id,id,'Aluno A','M','1969-01-01','a@x.com' from membros;
@@ -186,3 +191,51 @@ insert into notas_avaliacao(avaliacao_id,org_id,texto) select id,org_id,'novo' f
 reset role; update auth.users set email_confirmed_at=now() where email='a@x.com';
 set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',false);
 select 'aluno_ve_avaliacao', count(*) from avaliacoes; select 'aluno_ve_notas', count(*) from notas_avaliacao;
+
+-- 8) plataforma: pedido de acesso e aprovação (banco novo)
+\set ON_ERROR_STOP 0
+insert into auth.users(id,email,email_confirmed_at) values ('00000000-0000-0000-0000-000000000009','admin@x.com',now()),('00000000-0000-0000-0000-000000000001','r@x.com',now()),('00000000-0000-0000-0000-000000000002','semconf@x.com',null),('00000000-0000-0000-0000-000000000003','b@x.com',now());
+insert into public.admins_plataforma values ('00000000-0000-0000-0000-000000000009');
+set role authenticated;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+\echo P1 professor comum nao abre estudio direto (deve falhar)
+select criar_organizacao('Estudio','Robson');
+\echo P2 professor pede acesso; segundo pedido pendente falha
+select solicitar_estudio('Estudio Robson','Robson','(61) 99999-9999') is not null as pedido;
+select solicitar_estudio('Outro','Robson',null);
+\echo P3 nao ve admin, nao aprova o proprio pedido, nao le estudios nem admins
+select sou_admin() as sou_admin;
+select aprovar_solicitacao((select id from solicitacoes limit 1),'academia',9999);
+select admin_estudios();
+select count(*) from admins_plataforma;
+select 've o proprio pedido', count(*) from solicitacoes;
+\echo P4 conta sem e-mail confirmado nao pede acesso
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false);
+select solicitar_estudio('X estudio','Y',null);
+\echo P5 outro usuario nao ve pedido alheio
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
+select 'pedido alheio', count(*) from solicitacoes;
+\echo P6 admin ve, aprova com plano e limite
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000009',false);
+select 'admin ve pedidos', count(*) from solicitacoes;
+select aprovar_solicitacao((select id from solicitacoes where status='pendente'),'individual',60) is not null as aprovado;
+select aprovar_solicitacao((select id from solicitacoes limit 1),'individual',60);
+select nome, plano, limite_alunos, dono_email, professores, alunos from admin_estudios();
+\echo P7 admin nao ve dados de alunos do estudio
+select 'admin ve alunos', count(*) from alunos; select 'admin ve membros', count(*) from membros;
+\echo P8 dono aprovado entra, nao muda o proprio plano; admin muda
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+select papel from membros where user_id = auth.uid();
+update organizacoes set plano='academia', limite_alunos=9999;
+select admin_alterar_estudio((select org_id from membros where user_id=auth.uid()),'academia',9999);
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000009',false);
+select admin_alterar_estudio((select id from admin_estudios() limit 1),'estudio',200);
+select admin_alterar_estudio((select id from admin_estudios() limit 1),'estudio',0);
+reset role; select 'plano final', plano, limite_alunos from organizacoes;
+\echo P9 recusa
+set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
+select solicitar_estudio('Studio B','Beto',null) is not null;
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000009',false);
+select recusar_solicitacao((select id from solicitacoes where status='pendente'));
+select status from solicitacoes order by criado_em;
+

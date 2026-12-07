@@ -5,7 +5,7 @@
 -- =====================================================================
 drop trigger if exists trg_vincular_conta on auth.users;
 
-drop table if exists public.pre_avaliacoes, public.notas_avaliacao, public.log_acesso,
+drop table if exists public.solicitacoes, public.admins_plataforma, public.pre_avaliacoes, public.notas_avaliacao, public.log_acesso,
   public.avaliacoes, public.consentimentos, public.alunos, public.membros,
   public.organizacoes cascade;
 
@@ -19,7 +19,7 @@ do $$ declare f record; begin
       'registrar_acesso','revogar_consentimento','marcar_pre_usada',
       'excluir_aluno_definitivo','auditar','proteger_aluno','proteger_membro',
       'carimbar_consentimento','carimbar_avaliacao','proteger_org','carimbar_pre',
-      'checar_limite')
+      'checar_limite','sou_admin','solicitar_estudio','aprovar_solicitacao','recusar_solicitacao','admin_estudios','admin_alterar_estudio')
   loop
     execute 'drop function ' || f.assinatura || ' cascade';
   end loop;
