@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071330">
 <title>SETia Avaliação Física</title>
 <meta name="claude:search" content="Aplicativo de avaliação física no estilo IBM Carbon, com login de professor e de aluno. O professor cadastra alunos e preenche anamnese, PAR-Q, dobras, diâmetros e perímetros guiado por um mapa corporal que mostra cada ponto anatômico; o app calcula composição corporal e somatotipo e gera um relatório com capa, números grandes e gráficos de evolução. Visual sóbrio em cinza, azul-marinho e dourado, com ícones Carbon.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,6 +58,22 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 label.btn{display:inline-flex!important;align-items:center;gap:8px;width:auto!important}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.chips label.chip{position:relative;display:inline-flex!important;align-items:center;gap:6px;min-height:36px;margin:0!important;padding:4px 14px;border:1px solid var(--line);border-radius:18px;background:var(--layer2);cursor:pointer;font-size:14px;color:var(--ink);line-height:1.2}.chips .chip input[type=checkbox]{position:absolute;opacity:0;width:1px!important;height:1px!important;min-height:0!important;pointer-events:none}.chips label.chip:has(input:checked){background:var(--int);border-color:var(--int);color:#fff}.chips label.chip:has(input:checked)::before{content:'✓';font-weight:600}.chips label.chip:has(input:focus-visible){outline:2px solid var(--int);outline-offset:2px}.seg{display:flex;flex-wrap:wrap;gap:1px;margin-top:6px}.seg label{position:relative;display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;background:var(--layer2);cursor:pointer;font-size:14px}.seg input{position:absolute;opacity:0;pointer-events:none}.seg label:has(input:checked){background:var(--int);color:#fff}.seg label:has(input:focus-visible){outline:2px solid var(--int);outline-offset:2px}ul.lista,ul.aulas{list-style:none;margin:8px 0;padding:0}ul.lista li,ul.aulas li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.galeria figure{margin:0}.galeria .thumb{display:block;width:100%;aspect-ratio:3/4;padding:0;border:0;background:var(--layer2);cursor:zoom-in;overflow:hidden}.galeria img{width:100%;height:100%;object-fit:cover;display:block}.galeria figcaption{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}.aulacard{margin-bottom:12px}#d_dor{width:100%}
+
+[class~=btn].esc{background:var(--ink);color:var(--layer)}
+#extras .card>h3{display:flex;align-items:center;gap:8px}
+/* UX: toque, retorno e acessibilidade */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+h1,h2,h3{text-wrap:balance}p,li,dd{text-wrap:pretty}
+.btn,.chips label.chip,.seg label,.thumb{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.btn:active,.chips label.chip:active,.seg label:active{transform:scale(.98)}
+:where(a,button,input,select,textarea,label.chip):focus-visible{outline:2px solid var(--int);outline-offset:2px}
+@media (pointer:coarse){.btn.sm{min-height:48px}.btn.pri{min-height:52px}.chips label.chip,.seg label{min-height:48px}}
+.chips label.chip:has(input:checked){background:var(--ink)!important;border-color:var(--ink)!important;color:var(--layer)!important}
+.seg label:has(input:checked){background:var(--ink)!important;color:var(--layer)!important}.seg label:has(input:checked)::before{content:'✓';margin-right:6px;font-weight:600}
+.carregando{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:no-preference){ul.aulas li,ul.lista li,.galeria figure{animation:rise .24s var(--ease) both}ul.aulas li:nth-child(2),ul.lista li:nth-child(2){animation-delay:60ms}ul.aulas li:nth-child(3),ul.lista li:nth-child(3){animation-delay:120ms}ul.aulas li:nth-child(4),ul.lista li:nth-child(4){animation-delay:180ms}ul.aulas li:nth-child(n+5),ul.lista li:nth-child(n+5){animation-delay:240ms}}
+@media (prefers-reduced-motion:reduce){.btn:active,.chips label.chip:active,.seg label:active{transform:none}}
+@media (prefers-contrast:more){:root{--line:light-dark(#8d8d8d,#9fb0d0);--mut:light-dark(#393939,#e0e6f0);--mut2:light-dark(#393939,#e0e6f0)}.chips label.chip,.seg label{border:1px solid var(--ink)}}
 figure.corpoper{margin:8px 0 0;max-width:640px}figure.corpoper svg{width:100%;height:auto;display:block}.corpoper .corpo{fill:var(--sil)}.corpoper .fita{fill:none;stroke:var(--goldk);stroke-width:2.2;stroke-linecap:round}.corpoper .fita.tras{stroke-width:1.2;stroke-dasharray:2 2;opacity:.55}.corpoper .lider{stroke:var(--strong);stroke-width:.8;fill:none}.corpoper .ponta{fill:var(--goldk)}.corpoper .pv{font:600 13px 'IBM Plex Sans',sans-serif;fill:var(--ink)}.corpoper .pn{font:11.5px 'IBM Plex Sans',sans-serif;fill:var(--mut)}.corpoper .pd{font-weight:600;fill:var(--mut2)}.corpoper .pd.perdeu{fill:var(--okc)}.corpoper .pd.ganhou{fill:var(--err)}.corpoper b.perdeu{color:var(--okc)}.corpoper b.ganhou{color:var(--err)}
 input.inval{outline:2px solid var(--err);outline-offset:-2px}
 </style>
@@ -171,7 +188,7 @@ legend+*{clear:both}
 .mag{background:#fff;color:#161616;max-width:960px;margin:0 auto;box-shadow:0 1px 3px rgba(0,0,0,.12);--int:#1c4fd8;--mut:#525252;--line:#e0e0e0;--layer2:#f4f4f4;--lean:#1c4fd8;--fat:#9f1853;--goldk:#8a6408;--ink:#161616}
 .capa{background:#071330;color:#fff;padding:32px clamp(20px,5vw,56px) 40px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
 .capa .logo img,.capa .logo svg{height:36px}
-.capa .kick{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.32px;color:#9fb0d0;margin:40px 0 8px}
+.capa .kick{font-family:"IBM Plex Sans",sans-serif;font-size:12px;letter-spacing:.32px;font-variant-numeric:tabular-nums;color:#9fb0d0;margin:40px 0 8px}
 .capa h1{font-size:clamp(34px,5vw,54px);font-weight:300;line-height:1.1;margin:0 0 16px;color:#fff}
 .capa .meta{display:flex;flex-wrap:wrap;gap:4px 20px;color:#c6cede;font-size:14px}
 .capa .heroi{text-align:right;border-left:1px solid #2a3550;padding-left:24px}
@@ -180,7 +197,7 @@ legend+*{clear:both}
 .capa .heroi i{font-style:normal;font-size:12px;color:#9fb0d0}
 .mag section{padding:32px clamp(20px,5vw,56px);border-top:1px solid #e0e0e0}
 .mag .sec{display:flex;align-items:baseline;gap:12px;margin-bottom:20px}
-.mag .sec em{font:normal 12px "IBM Plex Mono",monospace;color:#8a6408;letter-spacing:.32px}
+.mag .sec em{font:600 12px "IBM Plex Sans",sans-serif;font-variant-numeric:tabular-nums;color:#8a6408;letter-spacing:.32px}
 .mag .sec h2{margin:0;font-size:24px;font-weight:300}
 .compo{display:flex;height:56px;margin:4px 0 8px}
 .compo div{display:flex;align-items:center;padding:0 14px;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;transform-origin:left;animation:grow .8s var(--ease) both}
@@ -1021,6 +1038,7 @@ const anamCampo=(pref,[k,l,t,o],v)=>t==='sel'?`<div><label for="${pref}_${k}">${
 const lerMulti=(root,obj)=>root.querySelectorAll('[data-multi]').forEach(d=>{const v=[...d.querySelectorAll('input:checked')].map(i=>i.value);if(v.length)obj[d.dataset.multi]=v;else delete obj[d.dataset.multi]});
 const valAnam=v=>Array.isArray(v)?v.join(', '):v;
 
+const vib=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}};
 const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],DIASL=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const SONO={bom:'Bom',regular:'Regular',ruim:'Ruim'},CANS={baixo:'Baixo',moderado:'Moderado',alto:'Alto'},TREINO={nao:'Não treinou',leve:'Leve',moderado:'Moderado',intenso:'Intenso'};
 const LOCAIS={ombro:'Ombro',cotovelo:'Cotovelo',punho:'Punho',coluna_cervical:'Pescoço',coluna_lombar:'Lombar',quadril:'Quadril',joelho:'Joelho',tornozelo:'Tornozelo',outro:'Outro'};
@@ -1073,14 +1091,14 @@ function importarDialog(sid,envio,res){
 /* --- blocos da ficha do aluno --- */
 function blocosAluno(sid,adm){
   return `<div class="grid2" style="margin-top:16px" id="extras">
-   <div class="card" id="bx-diario"><h3>${ic('chart--line')} Diário entre avaliações</h3><p class="mut small">Carregando…</p></div>
-   <div class="card" id="bx-aulas"><h3>${ic('document')} ${adm?'Aulas deste aluno':'Próximas aulas'}</h3><p class="mut small">Carregando…</p></div>
-   <div class="card" id="bx-fotos"><h3>${ic('user--avatar')} Fotos</h3><p class="mut small">Carregando…</p></div>
-   <div class="card" id="bx-pdfs"><h3>${ic('report')} Avaliações anteriores em PDF</h3><p class="mut small">Carregando…</p></div></div>`;
+   <div class="card" id="bx-diario"><h3>${ic('chart--line')} Diário entre avaliações</h3><p class="carregando">Buscando os registros do diário…</p></div>
+   <div class="card" id="bx-aulas"><h3>${ic('document')} ${adm?'Aulas deste aluno':'Próximas aulas'}</h3><p class="carregando">Buscando as aulas…</p></div>
+   <div class="card" id="bx-fotos"><h3>${ic('user--avatar')} Fotos</h3><p class="carregando">Buscando as fotos…</p></div>
+   <div class="card" id="bx-pdfs"><h3>${ic('report')} Avaliações anteriores em PDF</h3><p class="carregando">Buscando os PDFs enviados…</p></div></div>`;
 }
 async function ligarBlocos(sid,adm){
   const s=stu(sid);if(!s||!$('#extras'))return;
-  const falha=(id,e)=>{const b=$(id);if(b)b.insertAdjacentHTML('beforeend',`<p class="err">${esc(traduz(e.message||String(e)))}</p>`),b.querySelector('.mut.small')?.remove()};
+  const falha=(id,e)=>{const b=$(id);if(b)b.insertAdjacentHTML('beforeend',`<p class="err">${esc(traduz(e.message||String(e)))}</p>`),b.querySelector('.carregando')?.remove()};
   blocoDiario(sid,adm).catch(e=>falha('#bx-diario',e));blocoAulas(sid,adm).catch(e=>falha('#bx-aulas',e));
   blocoFotos(sid,adm).catch(e=>falha('#bx-fotos',e));blocoPdfs(sid,adm).catch(e=>falha('#bx-pdfs',e));
 }
@@ -1097,7 +1115,7 @@ async function blocoDiario(sid,adm){
   $('#d_dor').oninput=e=>$('#d_dorv').textContent=e.target.value;
   $('#df').onsubmit=ev=>{ev.preventDefault();const p=num($('#d_peso').value);if(p!=null&&(p<25||p>300)){$('#dfe').textContent='Confira o peso em kg.';return}
     const r=n=>b.querySelector(`input[name="d_${n}"]:checked`)?.value||null,dor=+$('#d_dor').value;
-    act(async()=>{await API.salvarDiario(sid,{data:hoje,peso:p,sono:r('sono'),cansaco:r('cansaco'),treino:r('treino'),dor,dor_local:dor>0?[...b.querySelectorAll('.chips input:checked')].map(i=>i.value):null});toast('Diário salvo.');blocoDiario(sid,adm)},$('#dfe'))};
+    act(async()=>{await API.salvarDiario(sid,{data:hoje,peso:p,sono:r('sono'),cansaco:r('cansaco'),treino:r('treino'),dor,dor_local:dor>0?[...b.querySelectorAll('.chips input:checked')].map(i=>i.value):null});vib();toast('Diário salvo.');blocoDiario(sid,adm)},$('#dfe'))};
 }
 async function blocoAulas(sid,adm){
   const b=$('#bx-aulas');if(!b)return;
@@ -1108,8 +1126,8 @@ async function blocoAulas(sid,adm){
   const avisos=M.avisos.filter(v=>!v.data||v.data>=today()).slice(0,5);
   b.innerHTML=`<h3>${ic('document')} Próximas aulas</h3>
    ${avisos.length?`<ul class="alerts">${avisos.map(v=>`<li>${ic('information',20)}<span><b>${esc(M.aulas.find(a=>a.id===v.aula_id)?.titulo||'Aula')}${v.data?` · ${diaLongo(v.data)}`:''}:</b> ${esc(v.texto)}</span></li>`).join('')}</ul>`:''}
-   ${oc.length?`<ul class="aulas">${oc.map(({a,d})=>{const r=resp(a,d);return `<li><div><b>${diaLongo(d)} · ${hm(a.hora)}</b><br><span class="small mut">${esc(a.titulo)}${a.local?` · ${esc(a.local)}`:''}</span></div><div class="row" role="group" aria-label="Presença em ${diaLongo(d)}"><button class="btn sm ${r==='vou'?'pri':'ghost'}" data-p="vou" data-a="${a.id}" data-d="${d}" aria-pressed="${r==='vou'}">${ic('checkmark')}Vou</button><button class="btn sm ${r==='nao_vou'?'dan':'ghost'}" data-p="nao_vou" data-a="${a.id}" data-d="${d}" aria-pressed="${r==='nao_vou'}">${ic('close')}Não vou</button></div></li>`}).join('')}</ul>`:'<p class="mut small">Nenhuma aula marcada para as próximas duas semanas.</p>'}`;
-  b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>act(async()=>{await API.presenca(x.dataset.a,sid,x.dataset.d,x.dataset.p);blocoAulas(sid,adm)}));
+   ${oc.length?`<ul class="aulas">${oc.map(({a,d})=>{const r=resp(a,d);return `<li><div><b>${diaLongo(d)} · ${hm(a.hora)}</b><br><span class="small mut">${esc(a.titulo)}${a.local?` · ${esc(a.local)}`:''}</span></div><div class="row" role="group" aria-label="Presença em ${diaLongo(d)}"><button class="btn sm ${r==='vou'?'esc':'ghost'}" data-p="vou" data-a="${a.id}" data-d="${d}" aria-pressed="${r==='vou'}">${ic('checkmark')}Vou</button><button class="btn sm ${r==='nao_vou'?'esc':'ghost'}" data-p="nao_vou" data-a="${a.id}" data-d="${d}" aria-pressed="${r==='nao_vou'}">${ic('close')}Não vou</button></div></li>`}).join('')}</ul>`:'<p class="mut small">Nenhuma aula marcada para as próximas duas semanas.</p>'}`;
+  b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>act(async()=>{await API.presenca(x.dataset.a,sid,x.dataset.d,x.dataset.p);vib();blocoAulas(sid,adm)}));
 }
 async function blocoFotos(sid,adm){
   const b=$('#bx-fotos');if(!b)return;const ok=!!DB.fotosOk[sid];
@@ -1139,7 +1157,7 @@ async function blocoPdfs(sid,adm){
 
 /* --- agenda do professor --- */
 async function viewAgenda(){
-  app.innerHTML=`<div class="layout">${sidebar('agenda')}<section><p class="mut">Carregando…</p></section></div>`;bindSide();
+  app.innerHTML=`<div class="layout">${sidebar('agenda')}<section><p class="carregando">Montando a agenda da semana…</p></section></div>`;bindSide();
   let A,P,V;try{[A,P,V]=await Promise.all([API.aulas(),API.presencasProf(today(),addDias(today(),13)),API.avisos()])}catch(e){app.querySelector('section').innerHTML=`<p class="err">${esc(traduz(e.message))}</p>`;return}
   const oc=ocorrencias(A,today(),7),nomeA=id=>stu(id)?.name||'Aluno';
   const st=(a,d,al)=>{const r=P.find(p=>p.aula_id===a.id&&p.data===d&&p.aluno_id===al)?.resposta;return r==='vou'?'<span class="tag ok">vai</span>':r==='nao_vou'?'<span class="tag err">não vai</span>':'<span class="tag">sem resposta</span>'};
