@@ -250,72 +250,62 @@ insert into alunos(org_id,professor_id,nome,sexo,nascimento,email) select org_id
 insert into consentimentos(aluno_id,versao_termo,meio) select id,'v1','papel' from alunos;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false); select criar_organizacao('Estudio','Robson') is not null;
 insert into alunos(org_id,professor_id,nome,sexo,nascimento,email) select org_id,id,'Aluno A','M','1980-01-01','a@x.com' from membros where user_id=auth.uid();
-insert into consentimentos(aluno_id,versao_termo,meio) select id,'v1','papel' from alunos;
+insert into alunos(org_id,professor_id,nome,sexo,nascimento) select org_id,id,'Aluno E','M','1980-01-01' from membros where user_id=auth.uid();
+insert into consentimentos(aluno_id,versao_termo,meio) select id,'v1','papel' from alunos where nome='Aluno A';
 reset role; update auth.users set email_confirmed_at=now() where email in ('a@x.com','c@x.com');
-create temp table ids as select (select id from alunos where nome='Aluno A') a, (select id from alunos where nome='Aluno C') c; grant select on ids to authenticated;
+create temp table ids as select (select id from alunos where nome='Aluno A') a, (select id from alunos where nome='Aluno C') c, (select id from alunos where nome='Aluno E') e,
+  '11111111-1111-4111-8111-111111111111'::text u1, '22222222-2222-4222-8222-222222222222'::text u2, '33333333-3333-4333-8333-333333333333'::text u3; grant select on ids to authenticated;
 set role authenticated;
-\echo S1 aluno envia o proprio PDF (ok, status forcado pendente)
+\echo T1 aluno: linha antes do arquivo; status forcado pendente; arquivo sem linha falha
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',false);
-insert into storage.objects(bucket_id,name) select 'avaliacao', a||'/pdf/r1.pdf' from ids returning name is not null as obj_ok;
-insert into envios_pdf(org_id,aluno_id,caminho,nome_arquivo,tamanho,status) select org_do_aluno(a),a,a||'/pdf/r1.pdf','r1.pdf',1000,'importado' from ids returning status;
-\echo S2 aluno tenta pasta de outro aluno e tenta foto (devem falhar)
-insert into storage.objects(bucket_id,name) select 'avaliacao', c||'/pdf/x.pdf' from ids;
-insert into storage.objects(bucket_id,name) select 'avaliacao', a||'/foto/x.jpg' from ids;
-insert into envios_pdf(org_id,aluno_id,caminho,nome_arquivo) select org_do_aluno(c),c,c||'/pdf/x.pdf','x.pdf' from ids;
-\echo S3 aluno nao muda status nem apaga arquivo
-update envios_pdf set status='importado'; select status from envios_pdf;
-delete from storage.objects; select 'objs apos delete do aluno', count(*) from storage.objects;
-\echo S4 professor: foto sem consentimento de fotos falha; com consentimento passa
+insert into storage.objects(bucket_id,name) select 'avaliacao', a||'/pdf/'||u2||'.pdf' from ids;
+insert into envios_pdf(org_id,aluno_id,caminho,nome_arquivo,tamanho,status) select org_do_aluno(a),a,a||'/pdf/'||u1||'.pdf','r1.pdf',1000,'importado' from ids returning status;
+insert into storage.objects(bucket_id,name) select 'avaliacao', a||'/pdf/'||u1||'.pdf' from ids returning name is not null as obj_ok;
+\echo T2 caminhos tortos (devem falhar)
+insert into envios_pdf(org_id,aluno_id,caminho,nome_arquivo) select org_do_aluno(a),a,upper(a::text)||'/pdf/'||u3||'.pdf','x' from ids;
+insert into envios_pdf(org_id,aluno_id,caminho,nome_arquivo) select org_do_aluno(a),a,a||'/pdf/../foto/'||u3||'.pdf','x' from ids;
+insert into envios_pdf(org_id,aluno_id,caminho,nome_arquivo) select org_do_aluno(c),c,c||'/pdf/'||u3||'.pdf','x' from ids;
+\echo T3 limite de 10 pendentes em lote (deve falhar)
+insert into envios_pdf(org_id,aluno_id,caminho,nome_arquivo) select org_do_aluno(a),a,a||'/pdf/'||gen_random_uuid()||'.pdf','x' from ids, generate_series(1,12);
+select 'pendentes', pdfs_pendentes(a) from ids;
+\echo T4 aluno de outro estudio nao usa auxiliares
+select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000006',false);
+select 'aux alheio', org_do_aluno(a) is null, pdfs_pendentes(a) is null, tem_consentimento_fotos(a) from ids;
+\echo T5 fotos: sem termo geral nao autoriza; com termo, papel; linha antes do arquivo
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
-insert into storage.objects(bucket_id,name) select 'avaliacao', a||'/foto/f1.jpg' from ids;
-insert into consentimentos(aluno_id,versao_termo,meio,fotos) select a,'v2','papel',true from ids;
-insert into storage.objects(bucket_id,name) select 'avaliacao', a||'/foto/f1.jpg' from ids returning name is not null as foto_obj;
-insert into fotos(org_id,aluno_id,caminho,posicao) select org_do_aluno(a),a,a||'/foto/f1.jpg','frente' from ids returning posicao;
-select 'prof ve pdf', count(*) from envios_pdf; update envios_pdf set status='importado', caminho='hack' returning status, caminho like '%/pdf/r1.pdf' as caminho_preservado;
-\echo S5 outro estudio nao ve nem escreve
-select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
-select 'outro ve objs', count(*) from storage.objects; select 'outro ve fotos', count(*) from fotos; select 'outro ve pdfs', count(*) from envios_pdf;
-insert into storage.objects(bucket_id,name) select 'avaliacao', a||'/pdf/y.pdf' from ids;
-\echo S6 aluno ve as proprias fotos e pdfs
-select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',false);
-select 'aluno ve objs', count(*) from storage.objects; select 'aluno ve fotos', count(*) from fotos;
-\echo S7 agenda
-select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+insert into consentimentos_fotos(aluno_id,meio) select e,'papel' from ids;
+select 'E tem termo geral', tem_consentimento(e) from ids;
+insert into fotos(org_id,aluno_id,caminho) select org_do_aluno(a),a,a||'/foto/'||u2||'.jpg' from ids;
+insert into consentimentos_fotos(aluno_id,meio) select a,'papel' from ids returning meio;
+insert into fotos(org_id,aluno_id,caminho,posicao) select org_do_aluno(a),a,a||'/foto/'||u2||'.jpg','frente' from ids returning posicao;
+insert into storage.objects(bucket_id,name) select 'avaliacao', a||'/foto/'||u2||'.jpg' from ids returning name is not null as foto_ok;
+update fotos set data='1900-01-01';
+\echo T6 aula com professor de outro estudio (deve falhar)
+insert into aulas(org_id,professor_id,titulo,dias_semana,hora) select (select org_id from membros where user_id=auth.uid()),(select id from membros where nome='Beto'),'X',array[1]::smallint[],'07:00';
 insert into aulas(org_id,professor_id,titulo,dias_semana,hora) select org_id,id,'Funcional',array[0,1,2,3,4,5,6]::smallint[],'07:00' from membros where user_id=auth.uid() returning titulo;
 insert into aula_alunos select (select id from aulas), a from ids;
-insert into aula_alunos select (select id from aulas), c from ids;
-insert into avisos_aula(aula_id,data,texto) select id,current_date+1,'Amanha no parque' from aulas returning texto;
-select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
-select 'outro ve aulas', count(*) from aulas; insert into avisos_aula(aula_id,texto) select id,'x' from aulas;
+\echo T7 presenca pela funcao; insert direto falha
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',false);
-select 'aluno ve aulas', count(*) from aulas; select 'aluno ve avisos', count(*) from avisos_aula;
-insert into avisos_aula(aula_id,texto) select id,'x' from aulas;
-\echo S8 presenca
-insert into presencas(aula_id,aluno_id,data,resposta) select (select id from aulas),a,current_date+1,'vou' from ids returning resposta;
-insert into presencas(aula_id,aluno_id,data,resposta) select (select id from aulas),a,current_date-1,'vou' from ids;
-insert into presencas(aula_id,aluno_id,data,resposta) select (select id from aulas),a,current_date+90,'vou' from ids;
-update presencas set resposta='nao_vou' returning resposta;
+select responder_presenca((select id from aulas), hoje_br()+1, 'vou'); select responder_presenca((select id from aulas), hoje_br()+1, 'nao_vou');
+select 'presenca', resposta from presencas;
+select responder_presenca((select id from aulas), hoje_br()-1, 'vou');
+insert into presencas(aula_id,aluno_id,data,resposta) select (select id from aulas),a,hoje_br()+2,'vou' from ids;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000006',false);
-insert into presencas(aula_id,aluno_id,data,resposta) select (select id from aulas),c,current_date+1,'vou' from ids;
-\echo S9 diario
+select responder_presenca((select id from aulas), hoje_br()+1, 'vou');
+\echo T8 diario pela funcao; duplo salvar ok; professor nao escreve
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',false);
-insert into diario_aluno(org_id,aluno_id,peso,sono,dor,dor_local) select org_do_aluno(a),a,80,'bom',3,array['joelho'] from ids returning peso;
-insert into diario_aluno(org_id,aluno_id,data,peso) select org_do_aluno(a),a,current_date-10,80 from ids;
-insert into diario_aluno(org_id,aluno_id,dor_local) select org_do_aluno(a),a,array['nariz'] from ids;
+select salvar_diario(a,80,'bom',3::smallint,array['joelho'],'baixo','leve') from ids; select salvar_diario(a,81,'bom',null,null,null,null) from ids;
+select 'diario', count(*), max(peso) from diario_aluno;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
+select salvar_diario(a,80,null,null,null,null,null) from ids;
 select 'prof ve diario', count(*) from diario_aluno;
-insert into diario_aluno(org_id,aluno_id,data,peso) select org_do_aluno(a),a,current_date-1,80 from ids;
-select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false);
-select 'outro ve diario', count(*) from diario_aluno;
-\echo S10 atualizar_pre
+\echo T9 atualizar_pre filtra chaves
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',false);
-select atualizar_pre('{"sono":"Ruim"}','{}') is not null; select atualizar_pre('{"sono":"Boa"}','{}') is not null;
-select 'pendentes', count(*), max(anamnese->>'sono') from pre_avaliacoes;
-select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
-select atualizar_pre('{}','{}');
-\echo S11 revogar: professor deixa de ver fotos; aluno continua vendo
+select atualizar_pre(a,'{"sono":"Boa","lixo":"x","dores":["Joelho"]}','{"q0":"Não","q9":"x"}') is not null from ids;
+select 'pre', anamnese, parq from pre_avaliacoes;
+\echo T10 revogar: professor perde diario, pdfs e fotos; arquivos apagaveis antes
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000004',false);
+delete from storage.objects where name like '%/foto/%' returning 'aluno apagou foto';
 select revogar_consentimento(a) from ids;
-select 'aluno ve fotos apos revogar', count(*) from fotos;
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
-select 'prof ve fotos apos revogar', count(*) from fotos; select 'prof ve obj foto', count(*) from storage.objects where name like '%/foto/%';
+select 'prof apos revogar', (select count(*) from diario_aluno) diario, (select count(*) from envios_pdf) pdfs, (select count(*) from fotos) fotos, (select count(*) from storage.objects where name like '%/pdf/%') objs_pdf;

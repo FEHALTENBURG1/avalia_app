@@ -61,6 +61,38 @@ label.btn{display:inline-flex!important;align-items:center;gap:8px;width:auto!im
 
 [class~=btn].esc{background:var(--ink);color:var(--layer)}
 #extras .card>h3{display:flex;align-items:center;gap:8px}
+
+/* VISUAL: paleta OKLCH, superfícies com sombra e efeitos */
+@supports (color: oklch(50% .1 180)){:root{
+--bg:light-dark(oklch(97.2% .008 265),oklch(17% .045 266));--layer:light-dark(oklch(100% 0 0),oklch(22.5% .05 266));--layer2:light-dark(oklch(96.4% .01 265),oklch(27% .055 266));--field:light-dark(oklch(96.4% .01 265),oklch(27% .055 266));
+--line:light-dark(oklch(30% .04 265 / .12),oklch(92% .03 265 / .14));--strong:light-dark(oklch(62% .03 265),oklch(60% .05 265));--ink:light-dark(oklch(21% .03 265),oklch(96.5% .01 265));--mut:light-dark(oklch(45% .03 265),oklch(82% .03 265));--mut2:light-dark(oklch(55% .03 265),oklch(73% .04 265));
+--int:light-dark(oklch(52% .2 266),oklch(72% .15 266));--inth:light-dark(oklch(45% .2 266),oklch(78% .13 266));--lean:light-dark(oklch(52% .2 266),oklch(76% .12 260));--fat:light-dark(oklch(50% .19 355),oklch(76% .14 355));--goldk:light-dark(oklch(60% .13 85),oklch(84% .14 92));
+--err:light-dark(oklch(55% .21 27),oklch(73% .15 25));--okc:light-dark(oklch(57% .15 150),oklch(76% .15 152));--sil:light-dark(oklch(92.5% .018 265),oklch(31% .05 266));--navy:oklch(19.5% .07 268);--gold:oklch(84% .14 92);
+--sh:0 1px 2px oklch(25% .05 265 / .06),0 8px 24px -4px oklch(25% .05 265 / .10);--sh2:0 2px 4px oklch(25% .05 265 / .08),0 16px 36px -8px oklch(25% .05 265 / .18);--r:14px;--pad:16px}}
+:root{--sh:0 1px 2px rgba(20,30,60,.06),0 8px 24px -4px rgba(20,30,60,.1);--sh2:0 2px 4px rgba(20,30,60,.08),0 16px 36px -8px rgba(20,30,60,.18);--r:14px;--pad:16px}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--sh:none;--sh2:none}}:root[data-theme=dark]{--sh:none;--sh2:none}
+.card,.kpis,.login,.aviso,.dlg>.card,.dlg>form.card,figure.corpoper{border-radius:var(--r);box-shadow:var(--sh)}
+.card{border:1px solid var(--line)}
+.kpis{overflow:hidden;border:1px solid var(--line)}
+.kpi{transition:background .2s var(--ease)}
+.dlg>.card,.dlg>form.card{box-shadow:var(--sh2)}
+.aviso{border-left-width:4px}
+.btn{border-radius:calc(var(--r) - 6px)}.btn.sm{border-radius:calc(var(--r) - 8px)}
+.btn.pri{background:linear-gradient(to bottom in oklch,oklch(57% .2 266),oklch(49% .2 268));box-shadow:0 1px 2px oklch(30% .15 266 / .25),0 6px 14px -4px oklch(45% .2 266 / .45)}
+.btn.pri:hover{filter:brightness(1.06)}
+.fgrid input,.fgrid select,.full textarea,.campo{border-radius:calc(var(--r) - 8px) calc(var(--r) - 8px) 0 0}
+.top{background:linear-gradient(to right in oklch,oklch(18% .07 268),oklch(26% .1 270));border-bottom:0}
+.top::after{content:'';position:absolute;left:0;right:0;top:100%;height:18px;background:linear-gradient(to bottom in oklch,var(--bg),transparent);pointer-events:none}
+.capa{background:radial-gradient(120% 140% at 100% 0% in oklch,oklch(30% .11 272),oklch(18% .07 268) 60%)}
+aside.card{overflow:hidden}
+a.card,.aulacard,.galeria .thumb,.kpi{transition:transform .18s var(--ease),box-shadow .18s var(--ease)}
+@media (hover:hover){.aulacard:hover,.galeria .thumb:hover{transform:translateY(-2px);box-shadow:var(--sh2)}}
+.galeria .thumb{border-radius:calc(var(--r) - 6px)}
+.chips label.chip{box-shadow:0 1px 1px oklch(25% .05 265 / .05)}
+.ic{transition:opacity .2s,filter .2s,transform .2s}
+@media (prefers-reduced-motion:reduce){.aulacard:hover,.galeria .thumb:hover{transform:none}}
+
+.c3dwrap{margin-top:8px}.tg{display:inline-flex;gap:1px;border-radius:calc(var(--r) - 6px);overflow:hidden;box-shadow:var(--sh)}.tg button{min-height:40px;padding:0 14px;border:0;background:var(--layer2);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;touch-action:manipulation}.tg button[aria-pressed=true]{background:var(--ink);color:var(--layer)}.tg button[aria-pressed=true]::before{content:'✓ '}@media (pointer:coarse){.tg button{min-height:48px}}.bar3d{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}.c3d{position:relative;width:100%;height:clamp(460px,110vw,680px);border-radius:var(--r);background:radial-gradient(80% 70% at 50% 40% in oklch,var(--layer),var(--layer2));overflow:hidden;touch-action:pan-y}.c2d.so-papel{display:none}.mag.pdf .c2d.so-papel{display:block}@media print{.c2d.so-papel{display:block!important}}
 /* UX: toque, retorno e acessibilidade */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 h1,h2,h3{text-wrap:balance}p,li,dd{text-wrap:pretty}
@@ -327,7 +359,7 @@ const ANAM=[['nivel','Nível de atividade','sel',['','Sedentário','Irregularmen
  ['condicoes','Condições de saúde','multi',['Pressão alta','Diabetes','Colesterol alto','Doença cardíaca','Asma ou doença pulmonar','Osteoporose','Artrose','Hérnia de disco','Labirintite ou tontura','Gestante','Outra']],
  ['dores','Dores ou lesões atuais','multi',['Ombro','Cotovelo','Punho ou mão','Pescoço','Lombar','Quadril','Joelho','Tornozelo ou pé','Outra']],
  ['cirurgia','Cirurgia nos últimos 12 meses','sel',['','Não','Sim']],
- ['medic','Medicamentos de uso contínuo','multi',['Para pressão','Para diabetes','Anticoagulante','Para colesterol','Para tireoide','Antidepressivo ou ansiolítico','Anti-inflamatório frequente','Outro']]];
+ ['medic','Medicamentos de uso contínuo','multi',['Para pressão','Para diabetes','Anticoagulante','Para colesterol','Para tireoide','Anti-inflamatório frequente','Outro']]];
 
 const P4={ombro:[120.4,118.5,117.8,118],torax:[107,105.8,104.8,106],cintura:[99,97.8,98.4,99.3],abdomen:[102.6,101.5,97.3,101],quadril:[105.5,104.7,103.4,106.5],bracoDR:[35.8,35.4,33.8,35],bracoDC:[36,35.8,35.3,36],antebD:[29,29,28.8,26],bracoER:[35,34.9,32.5,35],bracoEC:[35.4,35.3,34.8,35],antebE:[28.8,28.4,28.4,28.8],coxaD:[64.5,63.4,62.4,65],pantD:[40.8,40,39.8,40.8],coxaE:[63.5,63.9,61.5,63.5],pantE:[40.3,40,39.9,40]};
 function seed(){
@@ -338,7 +370,7 @@ function seed(){
     members:[{id:'m1',name:'Robson',email:'professor@demo.setia',papel:'dono',linked:true}],consents:['s1'],
     users:[{email:'professor@demo.setia',pass:'1234',role:'admin',papel:'dono',memberId:'m1',name:'Robson'},{email:'aluno@demo.setia',pass:'1234',role:'aluno',name:'Aluno exemplo F. S.',studentId:'s1'}],evals};
 }
-const TERMO_VERSAO='v1-2026-12';
+const TERMO_VERSAO='v2-2026-12';
 const TERMO=org=>`<p><b>Controlador dos dados:</b> ${esc(org||'o estúdio em que você treina')}, por meio do responsável técnico. <b>Operadora:</b> SETia, que hospeda o aplicativo em servidor no Brasil (São Paulo).</p>
 <p>Para acompanhar sua evolução, seu professor registra neste aplicativo dados pessoais e de saúde: nome, data de nascimento, sexo, respostas da anamnese e do PAR-Q, peso, altura, dobras cutâneas, diâmetros ósseos e perímetros.</p>
 <p><b>Fotos (opcional).</b> Só com a sua autorização à parte, o professor pode guardar fotos de acompanhamento. Elas ficam em área privada, só você e seus professores veem, e não entram no relatório em PDF. Você pode retirar essa autorização a qualquer momento.</p>
@@ -350,7 +382,7 @@ const TERMO=org=>`<p><b>Controlador dos dados:</b> ${esc(org||'o estúdio em que
 let DB={students:[],evals:[],members:[],consents:{},fotosOk:{},org:{},pres:[]},ME=null,RECOVERY=/type=recovery/.test(location.hash);
 const mapS=r=>({id:r.id,name:r.nome,sex:r.sexo,dob:r.nascimento,mat:r.matricula||'',email:r.email||'',profId:r.professor_id,orgId:r.org_id,phone:r.telefone||'',goals:r.metas||{},reval:r.reaval_dias||90});
 const mapE=r=>({id:r.id,studentId:r.aluno_id,date:r.data,evaluator:r.avaliador_nome,weight:+r.peso,height:+r.altura,anam:r.anamnese||{},parq:r.parq||{},folds:r.dobras||{},diam:r.diametros||{},perim:r.perimetros||{},imported:r.importado,protocol:r.protocolo||'jp7',foldsRaw:r.dobras_medidas||{},notes:''});
-const ERROS=[[/Invalid login/i,'E-mail ou senha incorretos.'],[/Email not confirmed/i,'Confirme seu e-mail pelo link que enviamos antes de entrar.'],[/row-level security|sem permiss/i,'Sem permissão para esta ação. Se for uma avaliação, confira se o aluno deu o consentimento.'],[/duplicate key|already registered/i,'Já existe um cadastro com este e-mail.'],[/limite de alunos/i,'O limite de alunos do seu plano foi atingido.'],[/Password should be/i,'A senha precisa ter pelo menos 6 caracteres.'],[/Failed to fetch|NetworkError/i,'Sem conexão com o servidor. Verifique a internet e tente de novo.']];
+const ERROS=[[/Invalid login/i,'E-mail ou senha incorretos.'],[/Email not confirmed/i,'Confirme seu e-mail pelo link que enviamos antes de entrar.'],[/row-level security|sem permiss/i,'Sem permissão para esta ação. Se for uma avaliação, confira se o aluno deu o consentimento.'],[/email_key|already registered/i,'Já existe um cadastro com este e-mail.'],[/duplicate key/i,'Este registro já existe. Atualize a página.'],[/limite de PDFs pendentes/i,'Há 10 PDFs aguardando o professor. Espere a revisão antes de enviar mais.'],[/data fora da agenda/i,'Não é possível responder para esta data.'],[/professor de outro estúdio/i,'Escolha um professor do seu estúdio.'],[/limite de alunos/i,'O limite de alunos do seu plano foi atingido.'],[/Password should be/i,'A senha precisa ter pelo menos 6 caracteres.'],[/Failed to fetch|NetworkError/i,'Sem conexão com o servidor. Verifique a internet e tente de novo.']];
 ERROS.unshift([/medida fora da faixa: (.*)/i,'Medida impossível, não salva. Confira os valores digitados.'],[/acesso liberado pela SETia/i,'O acesso de professores é liberado pela SETia. Envie um pedido de acesso.'],[/pedido em análise/i,'Você já tem um pedido em análise.'],[/confirme o e-mail antes/i,'Confirme seu e-mail pelo link que enviamos antes de pedir acesso.'],[/pedido não encontrado/i,'Este pedido já foi decidido. Atualize a página.'],[/limite de alunos inválido/i,'Informe um limite de alunos entre 1 e 5000.']);
 const traduz=m=>{for(const [r,t] of ERROS)if(r.test(m))return t;return m};
 
@@ -369,7 +401,7 @@ function demoAPI(){
     async saveStudent(t,paper,fotosPapel){let id=t.id;if(id)Object.assign(D.students.find(x=>x.id===id),t);else{id=uid('s');D.students.push({...t,id,profId:ME.memberId})}
       if(t.email&&!D.users.some(u=>u.email===t.email))D.users.push({email:t.email,pass:'1234',role:'aluno',name:t.name,studentId:id});
       if(paper&&!D.consents.includes(id)){D.consents.push(id);if(fotosPapel){D.fotosOk=D.fotosOk||[];D.fotosOk.push(id)}}save();return id},
-    async deleteStudent(id){D.students=D.students.filter(x=>x.id!==id);D.evals=D.evals.filter(x=>x.studentId!==id);D.consents=D.consents.filter(x=>x!==id);D.users=D.users.filter(x=>x.studentId!==id);save()},
+    async deleteStudent(id){['fotos','pdfs','diario'].forEach(k=>{D[k]=(D[k]||[]).filter(x=>x.aluno_id!==id)});D.aa=(D.aa||[]).filter(x=>x.aluno_id!==id);D.presencas=(D.presencas||[]).filter(x=>x.aluno_id!==id);D.fotosOk=(D.fotosOk||[]).filter(x=>x!==id);D.students=D.students.filter(x=>x.id!==id);D.evals=D.evals.filter(x=>x.studentId!==id);D.consents=D.consents.filter(x=>x!==id);D.users=D.users.filter(x=>x.studentId!==id);save()},
     async saveEval(e){if(!e.id){e.id=uid('e');D.evals.push(e)}else{const i=D.evals.findIndex(x=>x.id===e.id);D.evals[i]=e}save();return e.id},
     async deleteEval(id){D.evals=D.evals.filter(x=>x.id!==id);save()},
     async consent(sid,fotos){if(!D.consents.includes(sid))D.consents.push(sid);if(fotos){D.fotosOk=D.fotosOk||[];if(!D.fotosOk.includes(sid))D.fotosOk.push(sid)}save()},
@@ -382,7 +414,7 @@ function demoAPI(){
     async saveOrg(o){Object.assign(D.org,o);save()},
     async savePre(p){D.pres=D.pres.filter(x=>!(x.studentId===p.studentId&&!x.usedAt));D.pres.push({...p,id:uid('p'),createdAt:today()});save()},
     async usePre(id){const p=D.pres.find(x=>x.id===id);if(p){p.usedAt=today();save()}},
-    async revoke(sid){D.consents=D.consents.filter(x=>x!==sid);save()},
+    async revoke(sid){D.consents=D.consents.filter(x=>x!==sid);D.fotosOk=(D.fotosOk||[]).filter(x=>x!==sid);D.fotos=(D.fotos||[]).filter(f=>f.aluno_id!==sid);D.pdfs=(D.pdfs||[]).filter(f=>f.aluno_id!==sid);D.pres=D.pres.filter(p=>!(p.studentId===sid&&!p.usedAt));save()},
     async reset(){D=seed();save()},
     async diario(sid){return (D.diario||[]).filter(x=>x.aluno_id===sid).sort((a,b)=>a.data<b.data?1:-1)},
     async salvarDiario(sid,x){D.diario=(D.diario||[]).filter(y=>!(y.aluno_id===sid&&y.data===x.data));D.diario.push({...x,aluno_id:sid,id:uid('d')});save()},
@@ -400,7 +432,8 @@ function demoAPI(){
     async autorizarFotos(sid){D.fotosOk=D.fotosOk||[];if(!D.fotosOk.includes(sid))D.fotosOk.push(sid);if(!D.consents.includes(sid))D.consents.push(sid);save()},
     async pdfs(sid){return (D.pdfs||[]).filter(p=>p.aluno_id===sid).sort((a,b)=>a.enviado<b.enviado?1:-1)},
     async enviarPdf(sid,file){if(file.size>3e6)throw new Error('No modo demonstração, use PDFs de até 3 MB.');const url=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(file)});D.pdfs=D.pdfs||[];D.pdfs.push({id:uid('q'),aluno_id:sid,nome:file.name,enviado:new Date().toISOString(),status:'pendente',url});save()},
-    async urlPdf(p){return p.url},
+    async urlPdf(p){return URL.createObjectURL(await (await fetch(p.url)).blob())},
+    async revogarFotos(sid){D.fotosOk=(D.fotosOk||[]).filter(x=>x!==sid);D.fotos=(D.fotos||[]).filter(f=>f.aluno_id!==sid);save()},
     async baixarPdf(p){return await (await fetch(p.url)).arrayBuffer()},
     async pdfStatus(id,st){const p=(D.pdfs||[]).find(x=>x.id===id);if(p){p.status=st;save()}},
     async updatePre(p){return this.savePre(p)}
@@ -437,9 +470,9 @@ function supaAPI(){
     async setPlan(org,plano,lim){ck(await sb.rpc('admin_alterar_estudio',{p_org:org,p_plano:plano,p_limite:lim}))},
     async load(){
       const qa=sb.from('alunos').select('*').order('nome'),qe=sb.from('avaliacoes').select('*').order('data');
-      const [s,e,c]=await Promise.all([ME.role==='admin'?qa.eq('org_id',ME.orgId):qa.eq('id',ME.studentId),ME.role==='admin'?qe.eq('org_id',ME.orgId):qe.eq('aluno_id',ME.studentId),sb.from('consentimentos').select('aluno_id,fotos').is('revogado_em',null)]);
+      const [s,e,c]=await Promise.all([ME.role==='admin'?qa.eq('org_id',ME.orgId):qa.eq('id',ME.studentId),ME.role==='admin'?qe.eq('org_id',ME.orgId):qe.eq('aluno_id',ME.studentId),sb.from('consentimentos').select('aluno_id,versao_termo,aceito_em').is('revogado_em',null).order('aceito_em')]);
       DB.students=ck(s).map(mapS);DB.evals=ck(e).map(mapE);
-      if(ME.role==='admin'){const nt=ck(await sb.from('notas_avaliacao').select('avaliacao_id,texto'));const m=Object.fromEntries(nt.map(x=>[x.avaliacao_id,x.texto]));DB.evals.forEach(x=>x.notes=m[x.id]||'')}{const cc=ck(c);DB.consents=Object.fromEntries(cc.map(x=>[x.aluno_id,true]));DB.fotosOk=Object.fromEntries(cc.filter(x=>x.fotos).map(x=>[x.aluno_id,true]))}
+      if(ME.role==='admin'){const nt=ck(await sb.from('notas_avaliacao').select('avaliacao_id,texto'));const m=Object.fromEntries(nt.map(x=>[x.avaliacao_id,x.texto]));DB.evals.forEach(x=>x.notes=m[x.id]||'')}{const cc=ck(c);DB.consents=Object.fromEntries(cc.map(x=>[x.aluno_id,true]));DB.termoVer=Object.fromEntries(cc.map(x=>[x.aluno_id,x.versao_termo]));const cf=ck(await sb.from('consentimentos_fotos').select('aluno_id').is('revogado_em',null));DB.fotosOk=Object.fromEntries(cf.map(x=>[x.aluno_id,true]))}
       const oid=ME.orgId||DB.students[0]?.orgId;if(oid){const o=ck(await sb.from('organizacoes').select('nome,logo').eq('id',oid));DB.org=o[0]?{name:o[0].nome,logo:o[0].logo||''}:{}}
       DB.pres=ck(await sb.from('pre_avaliacoes').select('*').is('usada_em',null).order('criado_em')).map(p=>({id:p.id,studentId:p.aluno_id,anam:p.anamnese||{},parq:p.parq||{},createdAt:p.criado_em.slice(0,10)}));
       DB.members=ME.role==='admin'?ck(await sb.from('membros').select('id,nome,email,papel,user_id').eq('org_id',ME.orgId).order('nome')).map(m=>({id:m.id,name:m.nome,email:m.email,papel:m.papel,linked:!!m.user_id})):[];
@@ -448,9 +481,9 @@ function supaAPI(){
       const row={nome:t.name,sexo:t.sex,nascimento:t.dob,matricula:t.mat||null,email:t.email||null,telefone:t.phone||null,metas:t.goals||{},reaval_dias:+t.reval||90};let id=t.id;
       if(id)one(await sb.from('alunos').update(row).eq('id',id).select('id'));
       else id=one(await sb.from('alunos').insert({...row,org_id:ME.orgId,professor_id:ME.memberId}).select('id')).id;
-      if(paper&&!DB.consents[id])ck(await sb.from('consentimentos').insert({aluno_id:id,versao_termo:TERMO_VERSAO,meio:'papel',fotos:!!fotosPapel}));
+      if(paper&&!DB.consents[id]){ck(await sb.from('consentimentos').insert({aluno_id:id,versao_termo:TERMO_VERSAO,meio:'papel'}));if(fotosPapel)ck(await sb.from('consentimentos_fotos').insert({aluno_id:id,meio:'papel'}))}
       return id},
-    async deleteStudent(id){const arqs=[...ck(await sb.from('fotos').select('caminho').eq('aluno_id',id)),...ck(await sb.from('envios_pdf').select('caminho').eq('aluno_id',id))].map(x=>x.caminho);if(arqs.length)await sb.storage.from('avaliacao').remove(arqs);ck(await sb.rpc('excluir_aluno_definitivo',{a:id}))},
+    async deleteStudent(id){await this.apagarArquivos(await this.arquivosDoAluno(id,['foto','pdf']));ck(await sb.rpc('excluir_aluno_definitivo',{a:id}))},
     async saveEval(e){
       const s=stu(e.studentId),row={aluno_id:e.studentId,org_id:s.orgId,data:e.date,avaliador_nome:e.evaluator||ME.name,peso:e.weight,altura:e.height,anamnese:e.anam,parq:e.parq,dobras:e.folds,diametros:e.diam,perimetros:e.perim,importado:e.imported||null,protocolo:e.protocol||'jp7',dobras_medidas:e.foldsRaw||{}};
       let id=e.id;
@@ -459,16 +492,15 @@ function supaAPI(){
       ck(await sb.from('notas_avaliacao').upsert({avaliacao_id:id,org_id:s.orgId,texto:e.notes||''}));
       return id},
     async deleteEval(id){one(await sb.from('avaliacoes').delete().eq('id',id).select('id'))},
-    async consent(sid,fotos){ck(await sb.from('consentimentos').insert({aluno_id:sid,versao_termo:TERMO_VERSAO,meio:'eletronico',fotos:!!fotos}))},
+    async consent(sid,fotos){ck(await sb.from('consentimentos').insert({aluno_id:sid,versao_termo:TERMO_VERSAO,meio:'eletronico'}));if(fotos&&!DB.fotosOk[sid])ck(await sb.from('consentimentos_fotos').insert({aluno_id:sid,meio:'eletronico'}))},
     async addMember(email,name){ck(await sb.from('membros').insert({org_id:ME.orgId,email:email.trim().toLowerCase(),nome:name,papel:'professor'}))},
-    async revoke(sid){ck(await sb.rpc('revogar_consentimento',{a:sid}))},
+    async revoke(sid){await this.apagarArquivos(await this.arquivosDoAluno(sid,['foto','pdf']));ck(await sb.rpc('revogar_consentimento',{a:sid}))},
     async saveOrg(o){one(await sb.from('organizacoes').update({logo:o.logo||null}).eq('id',ME.orgId).select('id'))},
     async savePre(p){const s=stu(p.studentId);ck(await sb.from('pre_avaliacoes').insert({aluno_id:p.studentId,org_id:s.orgId,anamnese:p.anam,parq:p.parq}))},
     async usePre(id){ck(await sb.rpc('marcar_pre_usada',{p:id}))},
     async log(acao,tabela,id){try{await sb.rpc('registrar_acesso',{p_acao:acao,p_tabela:tabela,p_registro:id})}catch(_){}},
     async diario(sid){return ck(await sb.from('diario_aluno').select('*').eq('aluno_id',sid).order('data',{ascending:false}).limit(60))},
-    async salvarDiario(sid,x){const ex=ck(await sb.from('diario_aluno').select('id').eq('aluno_id',sid).eq('data',x.data));const {data,...v}=x;
-      if(ex.length)one(await sb.from('diario_aluno').update(v).eq('id',ex[0].id).select('id'));else ck(await sb.from('diario_aluno').insert({...x,aluno_id:sid,org_id:stu(sid).orgId}))},
+    async salvarDiario(sid,x){ck(await sb.rpc('salvar_diario',{p_aluno:sid,p_peso:x.peso,p_sono:x.sono,p_dor:x.dor,p_dor_local:x.dor_local,p_cansaco:x.cansaco,p_treino:x.treino}))},
     async aulas(){return ck(await sb.from('aulas').select('*,aula_alunos(aluno_id)').order('hora')).map(a=>({id:a.id,titulo:a.titulo,dias:a.dias_semana,hora:a.hora,duracao:a.duracao_min,local:a.local,inicio:a.inicio,fim:a.fim,ativa:a.ativa,alunos:(a.aula_alunos||[]).map(x=>x.aluno_id)}))},
     async minhasAulas(){const [A,V,P]=await Promise.all([this.aulas(),sb.from('avisos_aula').select('*').order('criado_em',{ascending:false}).limit(30),sb.from('presencas').select('*').eq('aluno_id',ME.studentId).gte('data',today())]);return {aulas:A,avisos:ck(V),presencas:ck(P)}},
     async salvarAula(a){const row={titulo:a.titulo,dias_semana:a.dias,hora:a.hora,duracao_min:a.duracao,local:a.local,inicio:a.inicio,fim:a.fim,ativa:a.ativa};let id=a.id;
@@ -479,21 +511,23 @@ function supaAPI(){
     async avisos(){return ck(await sb.from('avisos_aula').select('*').order('criado_em',{ascending:false}).limit(200))},
     async publicarAviso(aula,data,texto){ck(await sb.from('avisos_aula').insert({aula_id:aula,data,texto}))},
     async presencasProf(i,f){return ck(await sb.from('presencas').select('*').gte('data',i).lte('data',f))},
-    async presenca(aula,sid,data,resp){const ex=ck(await sb.from('presencas').select('resposta').eq('aula_id',aula).eq('aluno_id',sid).eq('data',data));
-      if(ex.length)ck(await sb.from('presencas').update({resposta:resp}).eq('aula_id',aula).eq('aluno_id',sid).eq('data',data));else ck(await sb.from('presencas').insert({aula_id:aula,aluno_id:sid,data,resposta:resp}))},
+    async presenca(aula,sid,data,resp){ck(await sb.rpc('responder_presenca',{p_aula:aula,p_data:data,p_resposta:resp}))},
     async fotos(sid){const F=ck(await sb.from('fotos').select('*').eq('aluno_id',sid).order('data',{ascending:false}));if(!F.length)return [];
-      const u=ck(await sb.storage.from('avaliacao').createSignedUrls(F.map(f=>f.caminho),3600));const m=Object.fromEntries(u.map(x=>[x.path,x.signedUrl]));return F.map(f=>({...f,url:m[f.caminho]}))},
-    async enviarFoto(sid,blob,posicao,data){const cam=`${sid}/foto/${novoId()}.jpg`;ck(await sb.storage.from('avaliacao').upload(cam,blob,{contentType:'image/jpeg',upsert:false}));
-      try{ck(await sb.from('fotos').insert({org_id:stu(sid).orgId,aluno_id:sid,caminho:cam,posicao,data}))}catch(e){await sb.storage.from('avaliacao').remove([cam]);throw e}},
-    async excluirFoto(f){one(await sb.from('fotos').delete().eq('id',f.id).select('id'));await sb.storage.from('avaliacao').remove([f.caminho])},
-    async autorizarFotos(sid,meio){ck(await sb.from('consentimentos').insert({aluno_id:sid,versao_termo:TERMO_VERSAO,meio,fotos:true}))},
+      const u=ck(await sb.storage.from('avaliacao').createSignedUrls(F.map(f=>f.caminho),300));const m=Object.fromEntries(u.map(x=>[x.path,x.signedUrl]));return F.map(f=>({...f,url:m[f.caminho]}))},
+    async enviarFoto(sid,blob,posicao,data){const cam=`${sid}/foto/${novoId()}.jpg`;const id=one(await sb.from('fotos').insert({org_id:stu(sid).orgId,aluno_id:sid,caminho:cam,posicao,data}).select('id')).id;
+      const up=await sb.storage.from('avaliacao').upload(cam,blob,{contentType:'image/jpeg',upsert:false});if(up.error){await sb.from('fotos').delete().eq('id',id);throw new Error(traduz(up.error.message))}},
+    async excluirFoto(f){const r=await sb.storage.from('avaliacao').remove([f.caminho]);if(r.error)throw new Error(traduz(r.error.message));one(await sb.from('fotos').delete().eq('id',f.id).select('id'))},
+    async autorizarFotos(sid,meio){ck(await sb.from('consentimentos_fotos').insert({aluno_id:sid,meio}))},
+    async arquivosDoAluno(sid,tipos){const out=[];for(const t of tipos){const r=await sb.storage.from('avaliacao').list(`${sid}/${t}`,{limit:1000});if(r.error)throw new Error(traduz(r.error.message));(r.data||[]).forEach(o=>out.push(`${sid}/${t}/${o.name}`))}return out},
+    async apagarArquivos(cams){for(let i=0;i<cams.length;i+=100){const r=await sb.storage.from('avaliacao').remove(cams.slice(i,i+100));if(r.error)throw new Error(traduz(r.error.message))}},
+    async revogarFotos(sid){await this.apagarArquivos(await this.arquivosDoAluno(sid,['foto']));ck(await sb.rpc('revogar_fotos',{a:sid}))},
     async pdfs(sid){return ck(await sb.from('envios_pdf').select('*').eq('aluno_id',sid).order('enviado_em',{ascending:false})).map(p=>({id:p.id,nome:p.nome_arquivo,enviado:p.enviado_em,status:p.status,caminho:p.caminho}))},
-    async enviarPdf(sid,file){const cam=`${sid}/pdf/${novoId()}.pdf`;ck(await sb.storage.from('avaliacao').upload(cam,file,{contentType:'application/pdf',upsert:false}));
-      try{ck(await sb.from('envios_pdf').insert({org_id:stu(sid).orgId,aluno_id:sid,caminho:cam,nome_arquivo:file.name.slice(0,200),tamanho:file.size}))}catch(e){if(ME.role==='admin')await sb.storage.from('avaliacao').remove([cam]);throw e}},
-    async urlPdf(p){return ck(await sb.storage.from('avaliacao').createSignedUrl(p.caminho,600)).signedUrl},
+    async enviarPdf(sid,file){const cam=`${sid}/pdf/${novoId()}.pdf`;const id=one(await sb.from('envios_pdf').insert({org_id:stu(sid).orgId,aluno_id:sid,caminho:cam,nome_arquivo:file.name.slice(0,200),tamanho:file.size}).select('id')).id;
+      const up=await sb.storage.from('avaliacao').upload(cam,file,{contentType:'application/pdf',upsert:false});if(up.error){await sb.from('envios_pdf').delete().eq('id',id);throw new Error(traduz(up.error.message))}},
+    async urlPdf(p){return ck(await sb.storage.from('avaliacao').createSignedUrl(p.caminho,300)).signedUrl},
     async baixarPdf(p){const b=ck(await sb.storage.from('avaliacao').download(p.caminho));return await b.arrayBuffer()},
     async pdfStatus(id,st){one(await sb.from('envios_pdf').update({status:st}).eq('id',id).select('id'))},
-    async updatePre(p){ck(await sb.rpc('atualizar_pre',{p_anamnese:p.anam,p_parq:p.parq}))}
+    async updatePre(p){ck(await sb.rpc('atualizar_pre',{p_aluno:p.studentId,p_anamnese:p.anam,p_parq:p.parq}))}
   };
 }
 const API=MODE==='supa'?supaAPI():demoAPI();
@@ -675,11 +709,12 @@ async function viewAdmin(){
   app.querySelectorAll('[data-sv]').forEach(b=>b.onclick=()=>{const i=+b.dataset.sv,o=A.orgs[i];act(async()=>{await API.setPlan(o.id,$('#op'+i).value,lim($('#ol'+i).value));toast(`${o.nome}: plano salvo.`);viewAdmin()})});
   const f=$('#af');if(f)f.onsubmit=ev=>{ev.preventDefault();act(async()=>{ME=await API.createOrg($('#an').value.trim(),$('#ap').value.trim());await reload();location.hash='painel';go()},$('#ae'))};
 }
-function viewConsent(){
+function viewConsent(atualizado){
   const s=stu(ME.studentId);if(s&&ageAt(s.dob,today())<18){app.innerHTML='<div class="login card"><h1>Termo de consentimento</h1><p>Para menores de 18 anos, o termo precisa ser assinado em papel por um dos pais ou responsável legal (LGPD, art. 14). Peça o termo ao seu professor.</p></div>';return}
-  app.innerHTML=`<div class="login card" style="max-width:640px"><h1>Termo de consentimento</h1>${TERMO(ME.orgName)}<label class="row small" style="gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="cfo" style="width:22px;height:22px;min-height:0"> Também autorizo fotos de acompanhamento (opcional). Posso retirar esta autorização quando quiser.</label><p class="small mut">Versão ${TERMO_VERSAO}</p><div class="err" id="ce"></div><div class="row" style="gap:1px;margin-top:16px"><button class="btn" id="cn">Não concordo</button><button class="btn pri" id="ca">Li e concordo${ic('checkmark')}</button></div></div>`;
+  app.innerHTML=`<div class="login card" style="max-width:640px"><h1>${atualizado?'O termo foi atualizado':'Termo de consentimento'}</h1>${atualizado?'<p><b>O que mudou:</b> o app agora tem fotos (só com autorização à parte), envio de PDFs de avaliações anteriores e um diário. Leia e confirme para continuar usando esses recursos.</p>':''}${TERMO(ME.orgName)}<label class="row small" style="gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="cfo" style="width:22px;height:22px;min-height:0"> Também autorizo fotos de acompanhamento (opcional). Posso retirar esta autorização quando quiser.</label><p class="small mut">Versão ${TERMO_VERSAO}</p><div class="err" id="ce"></div><div class="row" style="gap:1px;margin-top:16px">${atualizado?'<button class="btn" id="cl">Ler depois</button>':'<button class="btn" id="cn">Não concordo</button>'}<button class="btn pri" id="ca">Li e concordo${ic('checkmark')}</button></div></div>`;
   $('#ca').onclick=()=>act(async()=>{await API.consent(ME.studentId,$('#cfo').checked);await reload();go()},$('#ce'));
-  $('#cn').onclick=()=>act(async()=>{await API.logout();ME=null;app.innerHTML='<div class="login card"><h1>Tudo bem</h1><p>Sem o consentimento, seus dados de avaliação não são registrados no aplicativo. Converse com seu professor se tiver dúvidas.</p></div>';renderWho()});
+  const cl=$('#cl');if(cl)cl.onclick=()=>{viewConsent.adiado=true;go()};
+  if($('#cn'))$('#cn').onclick=()=>act(async()=>{await API.logout();ME=null;app.innerHTML='<div class="login card"><h1>Tudo bem</h1><p>Sem o consentimento, seus dados de avaliação não são registrados no aplicativo. Converse com seu professor se tiver dúvidas.</p></div>';renderWho()});
 }
 function sidebar(sel){
   const atras=DB.students.filter(s=>{const x=situacao(s);return x.c!=='ok'}).length;
@@ -734,7 +769,7 @@ function viewStudent(sid){
   if(adm){$('#ne').onclick=()=>location.hash='nova-'+sid;$('#es').onclick=()=>studentDialog(s);
     $('#xs').onclick=()=>confirmDlg(`Excluir ${s.name} e todas as avaliações? Use isto quando o aluno pedir a exclusão dos dados. Não há como desfazer.`,()=>act(async()=>{await API.deleteStudent(sid);await reload();location.hash='';go()}))}
   app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>confirmDlg('Excluir esta avaliação? Não há como desfazer.',()=>act(async()=>{await API.deleteEval(b.dataset.del);await reload();go()})));
-  if(!adm){$('#dl').onclick=()=>{const blob=new Blob([JSON.stringify({aluno:s,avaliacoes:ev.map(({notes,...x})=>x)},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meus-dados-avaliacao.json';document.body.append(a);a.click();a.remove();API.log('exportar_dados','alunos',sid)};
+  if(!adm){$('#dl').onclick=()=>act(async()=>{const [di,fo,pd,ma]=await Promise.all([API.diario(sid),API.fotos(sid),API.pdfs(sid),API.minhasAulas()]);const blob=new Blob([JSON.stringify({aluno:s,avaliacoes:ev.map(({notes,...x})=>x),saude_e_habitos:DB.pres.find(p=>p.studentId===sid)||null,diario:di,fotos:fo.map(f=>({data:f.data,posicao:f.posicao})),pdfs_enviados:pd.map(p=>({arquivo:p.nome,enviado:p.enviado,situacao:p.status})),presencas:ma.presencas},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='meus-dados-avaliacao.json';document.body.append(a);a.click();a.remove();API.log('exportar_dados','alunos',sid)});
     $('#rv').onclick=()=>confirmDlg('Retirar o consentimento? Seu professor não poderá registrar novas avaliações.',()=>act(async()=>{await API.revoke(sid);await reload();go()}))}
   if(!ev.length)return;
   mountChart('c1',(W,H)=>lineSVG(W,H,labels,[{n:'Peso',c:'var(--ink)',v:ev.map(e=>num(e.weight))},{n:'Massa livre de gordura',c:'var(--lean)',v:rs.map(r=>r.leanMass??null),imp:rs.map(r=>r.fatSrc==='imp')},{n:'Massa gorda',c:'var(--fat)',v:rs.map(r=>r.fatMass??null),imp:rs.map(r=>r.fatSrc==='imp')}],'kg'));
@@ -761,9 +796,9 @@ function studentDialog(s){
   <div><label for="gf">Meta de gordura corporal (%)</label><input id="gf" inputmode="decimal" value="${esc(s?.goals?.fat)}"></div>
   <div><label for="gw">Meta de peso (kg)</label><input id="gw" inputmode="decimal" value="${esc(s?.goals?.weight)}"></div>
   <div><label for="gc">Meta de cintura (cm)</label><input id="gc" inputmode="decimal" value="${esc(s?.goals?.waist)}"></div>
-  ${ok?'<p class="full small mut">Termo de consentimento registrado.</p>':`<label class="full row small" style="gap:8px;align-items:flex-start"><input type="checkbox" id="sk" style="width:22px;height:22px;min-height:0"> O aluno (ou, se for menor de 18 anos, o pai, a mãe ou o responsável legal) assinou o termo de consentimento em papel, e o original está arquivado.</label><label class="full row small" style="gap:8px;align-items:flex-start"><input type="checkbox" id="skf" style="width:22px;height:22px;min-height:0"> O termo em papel também autoriza fotos de acompanhamento.</label><p class="full small mut">Sem termo, o aluno pode aceitar ao entrar no app. Sem nenhum dos dois, não dá para salvar avaliações.</p>`}</div>
+  ${ok?'<p class="full small mut">Termo de consentimento registrado.</p>':`<label class="full row small" style="gap:8px;align-items:flex-start"><input type="checkbox" id="sk" style="width:22px;height:22px;min-height:0"> O aluno (ou, se for menor de 18 anos, o pai, a mãe ou o responsável legal) assinou o termo de consentimento em papel, e o original está arquivado.</label><label class="full row small" style="gap:8px;align-items:flex-start"><input type="checkbox" id="skf" disabled style="width:22px;height:22px;min-height:0"> O termo em papel também autoriza fotos de acompanhamento.</label><p class="full small mut">Sem termo, o aluno pode aceitar ao entrar no app. Sem nenhum dos dois, não dá para salvar avaliações.</p>`}</div>
   <div class="err" id="se"></div><div class="row" style="margin-top:24px"><button type="button" class="btn" id="sc">Cancelar</button><button class="btn pri">Salvar${ic('checkmark')}</button></div></form>`;
-  document.body.append(d);d.querySelector('#sx').value=s?.sex||'M';d.querySelector('#sr').value=String(s?.reval||90);d.querySelector('#sc').onclick=()=>d.remove();
+  document.body.append(d);d.querySelector('#sx').value=s?.sex||'M';d.querySelector('#sr').value=String(s?.reval||90);d.querySelector('#sc').onclick=()=>d.remove();const sk=d.querySelector('#sk'),skf=d.querySelector('#skf');if(sk&&skf)sk.onchange=()=>{skf.disabled=!sk.checked;if(!sk.checked)skf.checked=false};
   d.querySelector('form').onsubmit=ev=>{ev.preventDefault();const g=i=>d.querySelector(i).value.trim();
     if(g('#sd')>today()){d.querySelector('#se').textContent='A data de nascimento está no futuro.';return}
     const fn=g('#sf').replace(/\D/g,'');if(fn&&(fn.length<10||fn.length>13)){d.querySelector('#se').textContent='Confira o WhatsApp: use DDD e número, como (61) 99999-9999.';return}
@@ -889,7 +924,7 @@ function viewCompare(sid){
 function viewPre(){
   const s=stu(ME.studentId),pend=DB.pres.find(p=>p.studentId===ME.studentId),base=pend?.anam||evalsOf(s.id).at(-1)?.anam||{},bq=pend?.parq||{};
   app.innerHTML=`<div style="max-width:760px;margin:0 auto"><a class="btn ghost" href="#" style="margin:-8px 0 8px -12px">${ic('arrow--left')}Voltar</a><h1>Minha saúde e hábitos</h1><p class="mut" style="margin:-4px 0 24px">${pend?'Você já enviou estas respostas. Pode corrigir ou atualizar quando quiser; seu professor vê a versão mais recente.':'Responda com calma. Seu professor recebe as respostas e revisa com você. Leva uns 5 minutos.'}</p>
-  <form id="pf"><fieldset><legend>Sobre você e seus hábitos</legend><div class="fgrid">${ANAM.map(x=>anamCampo('pa',x,base[x[0]])).join('')}</div></fieldset>
+  <form id="pf"><fieldset><legend>Sobre você e seus hábitos</legend><div class="fgrid">${ANAM.map(x=>anamCampo('pa',x,base[x[0]],s.sex)).join('')}</div></fieldset>
   <fieldset class="parq"><legend>Questionário de prontidão (PAR-Q)</legend>${PARQ.map((q,i)=>`<label>${i+1}. ${q}<select data-g="parq" data-k="q${i}" required><option value="">Escolha</option><option ${bq['q'+i]==='Não'?'selected':''}>Não</option><option ${bq['q'+i]==='Sim'?'selected':''}>Sim</option></select></label>`).join('')}<p class="small mut" style="display:flex;gap:8px;margin-top:12px">${ic('information')}Se responder "Sim" a alguma pergunta, seu professor vai orientar sobre a liberação médica.</p></fieldset>
   <div class="err" id="pe"></div><div class="acoesform"><a class="btn" href="#">Cancelar</a><button class="btn pri">${pend?'Atualizar respostas':'Enviar ao professor'}${ic('arrow--right')}</button></div></form></div>`;
   $('#pf').onsubmit=ev=>{ev.preventDefault();const p={studentId:s.id,anam:{},parq:{}};app.querySelectorAll('#pf [data-g]').forEach(i=>{if(i.value.trim())p[i.dataset.g][i.dataset.k]=i.value.trim()});lerMulti($('#pf'),p.anam);
@@ -942,7 +977,7 @@ function viewForm(sid,eid){
    <div><label for="f_date">Data</label><input id="f_date" type="date" required value="${esc(base.date)}"></div>
    ${inp('top','evaluator','Avaliador',base.evaluator,'txt')}${inp('top','weight','Peso (kg)',base.weight)}${inp('top','height','Altura (cm)',base.height)}
    <div class="full"><span class="lbl">Protocolo de dobras para o % de gordura</span><div class="segp" role="radiogroup"><label><input type="radio" name="prot" value="jp7" ${base.protocol!=='jp3'?'checked':''}>Pollock 7 dobras</label><label><input type="radio" name="prot" value="jp3" ${base.protocol==='jp3'?'checked':''}>Pollock 3 dobras</label></div></div></div></fieldset>
-  <fieldset><legend>Anamnese</legend><div class="fgrid">${ANAM.map(x=>anamCampo('anam',x,base.anam?.[x[0]])).join('')}</div></fieldset>
+  <fieldset><legend>Anamnese</legend><div class="fgrid">${ANAM.map(x=>anamCampo('anam',x,base.anam?.[x[0]],s.sex)).join('')}</div></fieldset>
   <fieldset class="parq"><legend>Prontidão para atividade física (PAR-Q)</legend>${PARQ.map((q,i)=>`<label>${i+1}. ${q}<select data-g="parq" data-k="q${i}"><option value="">–</option><option ${base.parq?.['q'+i]==='Não'?'selected':''}>Não</option><option ${base.parq?.['q'+i]==='Sim'?'selected':''}>Sim</option></select></label>`).join('')}<p class="small mut" style="display:flex;gap:8px;margin-top:12px">${ic('information')}Qualquer “Sim” pede liberação médica antes de aumentar a intensidade.</p></fieldset>
   <fieldset><legend>Dobras cutâneas (mm)</legend><p class="small mut" style="margin-top:0">Três medidas por ponto, lado direito; o app usa a média. Os pontos em negrito entram no protocolo escolhido. Supraespinal e panturrilha medial servem ao somatotipo; tricipital, coxa e panturrilha medial também à massa muscular.</p><div class="fgrid" id="gdob">${FOLDS.map(([k,l])=>dob(k,l)).join('')}</div></fieldset>
   <fieldset><legend>Diâmetros ósseos (cm)</legend><p class="small mut" style="margin-top:0">Sem os dois diâmetros, o somatotipo não é calculado. O restante da avaliação não depende deles.</p><div class="fgrid">${inp('diam','um','Biepicondilar do úmero',base.diam?.um)}${inp('diam','fe','Bicondilar do fêmur',base.diam?.fe)}</div></fieldset>
@@ -992,7 +1027,7 @@ function viewReport(eid){
    <section>${S('Composição corporal')}
     ${lp!=null?`<div class="compo" role="img" aria-label="Massa livre de gordura ${fmt(r.leanMass)} kg e massa gorda ${fmt(r.fatMass)} kg"><div class="l" style="width:${lp}%">${fmt(r.leanMass)} kg livre de gordura</div><div class="g" style="width:${100-lp}%">${fmt(r.fatMass)} kg</div></div><div class="compoleg"><span>Massa livre de gordura · ${fmt(lp,0)}%</span><span>Massa gorda · ${fmt(100-lp,0)}%</span></div>`:'<p class="mut">Sem dobras suficientes para estimar a composição.</p>'}
     <div class="kpis"><div class="kpi"><span>Peso</span><b>${N(w,1,' kg')}</b>${delta(w,num(prev?.weight))}</div><div class="kpi"><span>IMC</span><b>${N(r.bmi)}</b>${delta(r.bmi,rp?.bmi)}</div><div class="kpi"><span>Massa livre de gordura</span><b>${N(r.leanMass,1,' kg')}</b>${delta(r.leanMass,rp?.leanMass,1,true)}</div><div class="kpi"><span>Cintura/quadril</span><b>${N(r.rcq,2)}</b>${delta(r.rcq,rp?.rcq,2)}</div>${r.mme!=null?`<div class="kpi"><span>Massa muscular estimada</span><b>${N(r.mme,1,' kg')}</b>${delta(r.mme,rp?.mme,1,true)}</div>`:''}</div></section>
-   ${(()=>{const c=corpoPerimetria(e,prev);return c?`<section>${S('Perimetria')}${c}</section>`:''})()}
+   ${(()=>{const c=corpoPerimetria(e,prev);return c?`<section>${S('Perimetria')}<div class="c3dwrap so-tela" hidden><div class="bar3d"><div class="tg" role="group" aria-label="Pose"><button type="button" data-pose="relaxado" aria-pressed="true">Relaxado</button><button type="button" data-pose="contraido" aria-pressed="false">Contraído</button></div><div class="tg" role="group" aria-label="Vista">${[['frente','Frente'],['tres_quartos','¾'],['lado','Lado'],['costas','Costas']].map(([k,t])=>`<button type="button" data-vista="${k}" aria-pressed="${k==='frente'}">${t}</button>`).join('')}</div>${prev?`<label class="row small" style="gap:8px"><input type="checkbox" id="cmp3d" checked style="width:20px;height:20px;min-height:0">Mostrar a avaliação anterior</label>`:''}</div><div class="c3d"></div><p class="small mut">Arraste para girar. Os anéis dourados marcam onde a fita passou${prev?'; ao lado de cada medida, a diferença desde a avaliação anterior, em verde quando diminuiu e em vermelho quando aumentou':''}. O corpo é uma ilustração montada com as suas medidas, não uma foto.</p></div><div class="c2d">${c}</div></section>`:''})()}
    ${(()=>{const m=metasHTML(s,ev.slice(0,i+1),ev.slice(0,i+1).map(x=>calc(x,s)));return m?`<section>${S('Suas metas')}${m.replace('<div class="card" style="margin-bottom:16px"><h3>Metas</h3>','<div>')}</section>`:''})()}
    ${adm&&al.length?`<section class="so-completo so-tela">${S('Pontos de atenção técnica')}<ul class="alerts">${al.map(a=>`<li>${ic('warning--alt',20)}<span>${esc(a)}</span></li>`).join('')}</ul></section>`:''}
    <section class="duas"><div>${S('Evolução')}<div class="leg"><span><i style="background:#161616"></i>Peso</span><span><i style="background:#1c4fd8"></i>Livre de gordura</span><span><i style="background:#9f1853"></i>Gorda</span></div><div class="fig" id="r1"><svg></svg></div></div>
@@ -1006,7 +1041,7 @@ function viewReport(eid){
   </article>`;
   const setV=v=>{ver=v;$('#mag').dataset.v=v;app.querySelectorAll('[data-ver]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.ver===v)));try{sessionStorage.setItem('setia_versao',v)}catch(_){}};
   app.querySelectorAll('[data-ver]').forEach(b=>b.onclick=()=>setV(b.dataset.ver));setV(ver);
-  contar(app);
+  contar(app);try{montarPerimetria3D(e,prev,s)}catch(_){}
   const sub=ev.slice(0,i+1),labels=sub.map(x=>fd(x.date).slice(0,5)),rs=sub.map(x=>calc(x,s));
   const pap=t=>t.replaceAll('var(--mut)','#525252').replaceAll('var(--line)','#e0e0e0').replaceAll('var(--layer)','#fff').replaceAll('var(--lean)','#1c4fd8').replaceAll('var(--goldk)','#8a6408').replaceAll('currentColor','#161616');
   mountChart('r1',(W,H)=>pap(lineSVG(W,H,labels,[{n:'Peso',c:'#161616',v:sub.map(x=>num(x.weight))},{n:'Livre de gordura',c:'#1c4fd8',v:rs.map(x=>x.leanMass??null),imp:rs.map(x=>x.fatSrc==='imp')},{n:'Gorda',c:'#9f1853',v:rs.map(x=>x.fatMass??null),imp:rs.map(x=>x.fatSrc==='imp')}],'kg')));
@@ -1032,9 +1067,9 @@ function viewReport(eid){
 
 
 /* ======== SAÚDE, DIÁRIO, PDFs, FOTOS E AGENDA ======== */
-const anamCampo=(pref,[k,l,t,o],v)=>t==='sel'?`<div><label for="${pref}_${k}">${l}</label><select id="${pref}_${k}" data-g="anam" data-k="${k}">${o.map(x=>`<option ${v===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`
+const anamCampo=(pref,[k,l,t,o],v,sexo)=>{if(t==='multi'&&sexo==='M')o=o.filter(x=>x!=='Gestante');return t==='sel'?`<div><label for="${pref}_${k}">${l}</label><select id="${pref}_${k}" data-g="anam" data-k="${k}">${o.map(x=>`<option ${v===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`
   :t==='multi'?`<div class="full"><span class="lbl">${l}</span><div class="chips" data-multi="${k}" role="group" aria-label="${esc(l)}">${o.map(x=>`<label class="chip"><input type="checkbox" value="${esc(x)}" ${Array.isArray(v)&&v.includes(x)?'checked':''}>${esc(x)}</label>`).join('')}</div></div>`
-  :`<div><label for="${pref}_${k}">${l}</label><input id="${pref}_${k}" data-g="anam" data-k="${k}" ${t==='num'?'inputmode="decimal"':''} value="${esc(v??'')}"></div>`;
+  :`<div><label for="${pref}_${k}">${l}</label><input id="${pref}_${k}" data-g="anam" data-k="${k}" ${t==='num'?'inputmode="decimal"':''} value="${esc(v??'')}"></div>`};
 const lerMulti=(root,obj)=>root.querySelectorAll('[data-multi]').forEach(d=>{const v=[...d.querySelectorAll('input:checked')].map(i=>i.value);if(v.length)obj[d.dataset.multi]=v;else delete obj[d.dataset.multi]});
 const valAnam=v=>Array.isArray(v)?v.join(', '):v;
 
@@ -1053,7 +1088,7 @@ async function comprimirFoto(file,max=1600,q=.82){
   const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('Não foi possível abrir esta imagem.'));i.src=URL.createObjectURL(file)});
   const r=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*r);c.height=Math.round(img.naturalHeight*r);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
-  return await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));
+  const bl=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));if(!bl)throw new Error('Não foi possível converter esta foto. Tente tirar a foto de novo ou use JPG.');return bl;
 }
 
 /* --- leitura de PDF (pdf.js carregado só quando precisa) --- */
@@ -1064,12 +1099,12 @@ function carregarPdfJs(){if(PDFJS)return PDFJS;PDFJS=(async()=>{
   const txt=await (await fetch(base+'pdf.worker.min.js',{integrity:'sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2',mode:'cors'})).text();
   window.pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([txt],{type:'text/javascript'}));
   return window.pdfjsLib})().catch(e=>{PDFJS=null;throw e});return PDFJS}
-async function lerPdf(buf){if(typeof lerAvaliacaoPdf!=='function')throw new Error('O leitor de PDF ainda não está disponível nesta versão.');const lib=await carregarPdfJs(),doc=await lib.getDocument({data:buf}).promise,pages=[];
+async function lerPdf(buf){if(typeof lerAvaliacaoPdf!=='function')throw new Error('O leitor de PDF ainda não está disponível nesta versão.');const lib=await carregarPdfJs(),doc=await lib.getDocument({data:buf,isEvalSupported:false}).promise,pages=[];
   for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i);pages.push((await p.getTextContent()).items)}
   return lerAvaliacaoPdf(linhasDoPdf(pages))}
 
 function importarDialog(sid,envio,res){
-  const s=stu(sid),ex=new Set(evalsOf(sid).map(e=>e.date)),A=(res.avaliacoes||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+  const s=stu(sid),ex=new Set(evalsOf(sid).map(e=>e.date)),A=(res.avaliacoes||[]).filter(a=>/^\d{4}-\d{2}-\d{2}$/.test(a.date||'')&&num(a.weight)!=null).sort((a,b)=>a.date<b.date?-1:1);
   const altBase=A.slice().reverse().find(a=>a.height)?.height||evalsOf(sid).at(-1)?.height||'';
   const d=document.createElement('div');d.className='dlg';
   d.innerHTML=`<div class="card" role="dialog" aria-modal="true" style="max-width:760px;width:100%;max-height:92vh;overflow:auto"><h2>Conferir dados do PDF</h2>
@@ -1108,14 +1143,14 @@ async function blocoDiario(sid,adm){
   if(adm){b.innerHTML=`<h3>${ic('chart--line')} Diário entre avaliações</h3><p class="small mut">Registrado pelo aluno no app.</p>${tab}`;return}
   const seg=(nome,op,v)=>`<div class="seg" role="radiogroup" aria-label="${nome}">${Object.entries(op).map(([k,t])=>`<label><input type="radio" name="d_${nome}" value="${k}" ${v===k?'checked':''}>${t}</label>`).join('')}</div>`;
   b.innerHTML=`<h3>${ic('chart--line')} Meu diário</h3><p class="small mut">Registre como você está entre uma avaliação e outra. Seu professor acompanha.</p>
-   <form id="df" class="fgrid"><div><label for="d_peso">Peso hoje (kg)</label><input id="d_peso" inputmode="decimal" value="${h.peso!=null?esc(fmt(+h.peso)):''}"></div><div><label for="d_dor">Dor (0 a 10)</label><input id="d_dor" type="range" min="0" max="10" step="1" value="${h.dor??0}"><output id="d_dorv" class="small">${h.dor??0}</output></div>
+   <form id="df" class="fgrid"><div><label for="d_peso">Peso hoje (kg)</label><input id="d_peso" inputmode="decimal" value="${h.peso!=null?esc(fmt(+h.peso)):''}"></div><div><label for="d_dor">Dor (0 a 10)</label><input id="d_dor" type="range" min="0" max="10" step="1" value="${h.dor??0}" aria-describedby="d_dorv"><output id="d_dorv" class="small">${h.dor!=null?h.dor:'não informada'}</output></div>
    <div class="full"><span class="lbl">Sono</span>${seg('sono',SONO,h.sono)}</div><div class="full"><span class="lbl">Cansaço</span>${seg('cansaco',CANS,h.cansaco)}</div><div class="full"><span class="lbl">Treino de hoje</span>${seg('treino',TREINO,h.treino)}</div>
    <div class="full"><span class="lbl">Onde dói (se doer)</span><div class="chips">${Object.entries(LOCAIS).map(([k,t])=>`<label class="chip"><input type="checkbox" value="${k}" ${h.dor_local?.includes(k)?'checked':''}>${t}</label>`).join('')}</div></div>
    <div class="full"><div class="err" id="dfe"></div><button class="btn pri">Salvar o dia${ic('checkmark')}</button></div></form><h3 style="margin-top:20px">Últimos registros</h3>${tab}`;
-  $('#d_dor').oninput=e=>$('#d_dorv').textContent=e.target.value;
+  let dorMexeu=h.dor!=null;$('#d_dor').oninput=e=>{dorMexeu=true;$('#d_dorv').textContent=e.target.value};
   $('#df').onsubmit=ev=>{ev.preventDefault();const p=num($('#d_peso').value);if(p!=null&&(p<25||p>300)){$('#dfe').textContent='Confira o peso em kg.';return}
-    const r=n=>b.querySelector(`input[name="d_${n}"]:checked`)?.value||null,dor=+$('#d_dor').value;
-    act(async()=>{await API.salvarDiario(sid,{data:hoje,peso:p,sono:r('sono'),cansaco:r('cansaco'),treino:r('treino'),dor,dor_local:dor>0?[...b.querySelectorAll('.chips input:checked')].map(i=>i.value):null});vib();toast('Diário salvo.');blocoDiario(sid,adm)},$('#dfe'))};
+    const r=n=>b.querySelector(`input[name="d_${n}"]:checked`)?.value||null,dor=dorMexeu?+$('#d_dor').value:null;
+    act(async()=>{await API.salvarDiario(sid,{data:hoje,peso:p,sono:r('sono'),cansaco:r('cansaco'),treino:r('treino'),dor,dor_local:dor?[...b.querySelectorAll('.chips input:checked')].map(i=>i.value):null});vib();toast('Diário salvo.');blocoDiario(sid,adm)},$('#dfe'))};
 }
 async function blocoAulas(sid,adm){
   const b=$('#bx-aulas');if(!b)return;
@@ -1131,14 +1166,15 @@ async function blocoAulas(sid,adm){
 }
 async function blocoFotos(sid,adm){
   const b=$('#bx-fotos');if(!b)return;const ok=!!DB.fotosOk[sid];
-  if(!ok){b.innerHTML=`<h3>${ic('user--avatar')} Fotos</h3>${adm?`<p class="small">O aluno ainda não autorizou fotos. Ele pode autorizar pelo app, ou você registra a autorização assinada em papel.</p><button class="btn sm" id="fpap">Registrar autorização em papel</button>`:`<p class="small">Fotos ajudam a ver mudanças que a balança não mostra. Só você e seus professores veem. Você pode retirar a autorização quando quiser.</p><button class="btn sm pri" id="faut">Autorizar fotos${ic('checkmark')}</button>`}`;
+  if(!ok){b.innerHTML=`<h3>${ic('user--avatar')} Fotos</h3>${adm?(DB.consents[sid]?`<p class="small">O aluno ainda não autorizou fotos. Ele pode autorizar pelo app, ou você registra a autorização assinada em papel.</p><button class="btn sm" id="fpap">Registrar autorização em papel</button>`:'<p class="small">Primeiro é preciso o termo de consentimento do aluno. Depois, a autorização de fotos.</p>'):(ageAt(stu(sid).dob,today())<18?'<p class="small">Para menores de 18 anos, a autorização de fotos é assinada em papel por um dos pais ou responsável. Peça ao seu professor.</p>':!DB.consents[sid]?'<p class="small">É preciso aceitar o termo de consentimento antes.</p>':`<p class="small">Fotos ajudam a ver mudanças que a balança não mostra. Só você e seus professores veem. Você pode retirar a autorização quando quiser.</p><button class="btn sm pri" id="faut">Autorizar fotos${ic('checkmark')}</button>`)}`;
     const pa=$('#fpap');if(pa)pa.onclick=()=>confirmDlg('Confirma que o aluno (ou o responsável legal) assinou em papel a autorização de fotos e que o original está arquivado?',()=>act(async()=>{await API.autorizarFotos(sid,'papel');await reload();go()}));
-    const au=$('#faut');if(au)au.onclick=()=>act(async()=>{await API.autorizarFotos(sid,'eletronico');await reload();go()});return}
-  const F=await API.fotos(sid);const grupos={};F.forEach(f=>(grupos[f.data]=grupos[f.data]||[]).push(f));
-  b.innerHTML=`<h3>${ic('user--avatar')} Fotos</h3>${adm?`<form id="ff" class="fgrid"><div><label for="fpos">Posição</label><select id="fpos">${Object.entries(POS).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div><div><label for="fdat">Data</label><input id="fdat" type="date" value="${today()}" max="${today()}"></div><div class="full"><label class="btn sm" for="farq" style="cursor:pointer">${ic('add')}Tirar ou escolher foto</label><input id="farq" type="file" accept="image/*" capture="environment" hidden><div class="err" id="ffe"></div></div></form>`:''}
+    const au=$('#faut');if(au)au.onclick=()=>{au.disabled=true;act(async()=>{await API.autorizarFotos(sid,'eletronico');await reload();go()}).finally(()=>{au.disabled=false})};return}
+  const F=await API.fotos(sid);if(F.length&&adm)API.log('ver_fotos','alunos',sid);const grupos={};F.forEach(f=>(grupos[f.data]=grupos[f.data]||[]).push(f));
+  b.innerHTML=`<h3>${ic('user--avatar')} Fotos</h3>${adm?`<form id="ff" class="fgrid"><div><label for="fpos">Posição</label><select id="fpos">${Object.entries(POS).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div><div><label for="fdat">Data</label><input id="fdat" type="date" value="${today()}" max="${today()}"></div><div class="full"><label class="btn sm" for="farq" style="cursor:pointer">${ic('add')}Tirar ou escolher foto</label><input id="farq" type="file" accept="image/*" hidden><div class="err" id="ffe"></div></div></form>`:''}
    ${F.length?Object.keys(grupos).sort().reverse().map(dt=>`<p class="lbl" style="margin:16px 0 6px">${fd(dt)}</p><div class="galeria">${grupos[dt].map(f=>`<figure><button class="thumb" data-v="${esc(f.id)}" aria-label="Ver foto ${POS[f.posicao]||''} de ${fd(dt)}"><img src="${esc(f.url||'')}" alt="" loading="lazy"></button><figcaption>${POS[f.posicao]||''}${adm?` <button class="btn sm ghost" data-xf="${esc(f.id)}" aria-label="Excluir foto">${ic('trash-can')}</button>`:''}</figcaption></figure>`).join('')}</div>`).join(''):'<p class="mut small">Nenhuma foto ainda.</p>'}
-   <p class="small mut" style="margin-top:12px">As fotos ficam guardadas em área privada e não entram no PDF do relatório.</p>`;
-  b.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{const f=F.find(y=>y.id===x.dataset.v),d=document.createElement('div');d.className='dlg';d.innerHTML=`<div class="card" role="dialog" aria-modal="true" style="max-width:720px;width:100%"><img src="${esc(f.url)}" alt="Foto ${POS[f.posicao]||''} de ${fd(f.data)}" style="width:100%;height:auto;display:block"><div class="row" style="margin-top:12px"><span class="mut small">${POS[f.posicao]||''} · ${fd(f.data)}</span><button class="btn" id="fx">Fechar</button></div></div>`;document.body.append(d);d.querySelector('#fx').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()}});
+   <p class="small mut" style="margin-top:12px">As fotos ficam guardadas em área privada e não entram no PDF do relatório.</p><button class="btn sm ghost" id="frev">${ic('close')}Retirar autorização de fotos</button>`;
+  $('#frev').onclick=()=>confirmDlg('Retirar a autorização de fotos? Todas as fotos deste aluno serão apagadas e não há como desfazer.',()=>act(async()=>{await API.revogarFotos(sid);await reload();go()}));
+  b.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{const f=F.find(y=>y.id===x.dataset.v),d=document.createElement('div');d.className='dlg';d.innerHTML=`<div class="card" role="dialog" aria-modal="true" aria-label="Foto" style="max-width:720px;width:100%"><img src="${esc(f.url)}" alt="Foto ${POS[f.posicao]||''} de ${fd(f.data)}" style="width:100%;height:auto;display:block"><div class="row" style="margin-top:12px"><span class="mut small">${POS[f.posicao]||''} · ${fd(f.data)}</span><button class="btn" id="fx">Fechar</button></div></div>`;document.body.append(d);const fecha=()=>{d.remove();document.removeEventListener('keydown',esc_);x.focus()},esc_=e=>{if(e.key==='Escape')fecha()};document.addEventListener('keydown',esc_);d.querySelector('#fx').onclick=fecha;d.onclick=e=>{if(e.target===d)fecha()};d.querySelector('#fx').focus()});
   b.querySelectorAll('[data-xf]').forEach(x=>x.onclick=()=>confirmDlg('Excluir esta foto? Não há como desfazer.',()=>act(async()=>{await API.excluirFoto(F.find(y=>y.id===x.dataset.xf));blocoFotos(sid,adm)})));
   const arq=$('#farq');if(arq)arq.onchange=()=>{const f=arq.files[0];if(!f)return;act(async()=>{if(!/^image\//.test(f.type))throw new Error('Escolha um arquivo de imagem.');$('#ffe').textContent='Enviando…';const bl=await comprimirFoto(f);await API.enviarFoto(sid,bl,$('#fpos').value,$('#fdat').value||today());toast('Foto salva.');blocoFotos(sid,adm)},$('#ffe'))};
 }
@@ -1148,8 +1184,8 @@ async function blocoPdfs(sid,adm){
   b.innerHTML=`<h3>${ic('report')} Avaliações anteriores em PDF</h3><p class="small mut">${adm?'PDFs de avaliações feitas em outros sistemas. O app lê os números e você confere antes de importar.':'Tem relatórios de avaliações feitas antes? Envie o PDF e seu professor coloca os dados na sua ficha.'}</p>
    ${ok?`<label class="btn sm" for="parq" style="cursor:pointer">${ic('add')}Enviar PDF</label><input id="parq" type="file" accept="application/pdf" hidden><div class="err" id="pfe"></div>`:'<p class="small">É preciso o termo de consentimento para enviar arquivos.</p>'}
    ${L.length?`<ul class="lista">${L.map(p=>`<li><div><b>${esc(p.nome)}</b><br><span class="small mut">${fd(p.enviado.slice(0,10))} · </span><span class="tag ${st[p.status][0]}">${st[p.status][1]}</span></div>${adm?`<div class="row"><button class="btn sm ghost" data-ab="${esc(p.id)}">${ic('document')}Abrir</button>${p.status==='pendente'?`<button class="btn sm pri" data-im="${esc(p.id)}">${ic('checkmark')}Ler e importar</button><button class="btn sm ghost" data-ds="${esc(p.id)}">${ic('close')}Descartar</button>`:''}</div>`:''}</li>`).join('')}</ul>`:''}`;
-  const pa=$('#parq');if(pa)pa.onchange=()=>{const f=pa.files[0];if(!f)return;act(async()=>{if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name))throw new Error('Escolha um arquivo PDF.');if(f.size>10485760)throw new Error('O PDF passa de 10 MB.');$('#pfe').textContent='Enviando…';await API.enviarPdf(sid,f);toast(adm?'PDF enviado.':'PDF enviado ao seu professor.');blocoPdfs(sid,adm)},$('#pfe'))};
-  b.querySelectorAll('[data-ab]').forEach(x=>x.onclick=()=>act(async()=>{const w=window.open('','_blank');const u=await API.urlPdf(L.find(p=>p.id===x.dataset.ab));if(w)w.location=u;else location.href=u}));
+  const pa=$('#parq');if(pa)pa.onchange=()=>{const f=pa.files[0];if(!f)return;act(async()=>{if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name))throw new Error('Escolha um arquivo PDF.');if(f.size>10485760)throw new Error('O PDF passa de 10 MB.');const cab=new TextDecoder().decode(await f.slice(0,5).arrayBuffer());if(cab!=='%PDF-')throw new Error('Este arquivo não é um PDF válido.');$('#pfe').textContent='Enviando…';await API.enviarPdf(sid,f);toast(adm?'PDF enviado.':'PDF enviado ao seu professor.');blocoPdfs(sid,adm)},$('#pfe'))};
+  b.querySelectorAll('[data-ab]').forEach(x=>x.onclick=()=>act(async()=>{const w=window.open('','_blank');try{const u=await API.urlPdf(L.find(p=>p.id===x.dataset.ab));API.log('ver_pdf','alunos',sid);if(w){w.opener=null;w.location=u}else location.href=u}catch(e){if(w)w.close();throw e}}));
   b.querySelectorAll('[data-ds]').forEach(x=>x.onclick=()=>confirmDlg('Descartar este PDF? Ele continua guardado, mas sai da lista de pendentes.',()=>act(async()=>{await API.pdfStatus(x.dataset.ds,'descartado');blocoPdfs(sid,adm)})));
   b.querySelectorAll('[data-im]').forEach(x=>x.onclick=()=>act(async()=>{const p=L.find(y=>y.id===x.dataset.im);x.disabled=true;x.lastChild.textContent='Lendo…';
     try{const buf=await API.baixarPdf(p),res=await lerPdf(buf);importarDialog(sid,p,res)}finally{x.disabled=false;x.lastChild.textContent='Ler e importar'}}));
@@ -1188,7 +1224,7 @@ function aulaDialog(a){
   d.querySelector('form').onsubmit=ev=>{ev.preventDefault();const g=i=>d.querySelector(i).value.trim();
     const ds=[...d.querySelectorAll('.chips input[value]:checked')].filter(i=>!i.dataset.al).map(i=>+i.value);if(!ds.length){d.querySelector('#aer').textContent='Escolha pelo menos um dia da semana.';return}
     if(g('#af')&&g('#af')<g('#ai')){d.querySelector('#aer').textContent='A data de término é anterior ao início.';return}
-    act(async()=>{await API.salvarAula({id:a?.id,titulo:g('#at'),dias:ds,hora:g('#ah'),duracao:+g('#ad')||60,local:g('#al')||null,inicio:g('#ai')||today(),fim:g('#af')||null,ativa:a?!!d.querySelector('#aat')?.checked:true,alunos:[...d.querySelectorAll('[data-al]:checked')].map(i=>i.dataset.al)});d.remove();viewAgenda()},d.querySelector('#aer'))};
+    const bs=d.querySelector('button.pri');bs.disabled=true;act(async()=>{await API.salvarAula({id:a?.id,titulo:g('#at'),dias:ds,hora:g('#ah'),duracao:+g('#ad')||60,local:g('#al')||null,inicio:g('#ai')||today(),fim:g('#af')||null,ativa:a?!!d.querySelector('#aat')?.checked:true,alunos:[...d.querySelectorAll('[data-al]:checked')].map(i=>i.dataset.al)});d.remove();viewAgenda()},d.querySelector('#aer')).finally(()=>{bs.disabled=false})};
 }
 function avisoDialog(a,data){
   const d=document.createElement('div');d.className='dlg';const txt=`Lembrete: ${a.titulo} ${diaLongo(data)} às ${hm(a.hora)}${a.local?`, ${a.local}`:''}.`;
@@ -1198,11 +1234,682 @@ function avisoDialog(a,data){
    <div id="avw" hidden><h3 style="margin-top:20px">Enviar pelo WhatsApp</h3><p class="small mut">Toque em cada aluno: o WhatsApp abre com a mensagem pronta.</p><ul class="lista">${a.alunos.map(id=>{const s=stu(id);return s?`<li><span>${esc(s.name)}</span>${s.phone?`<a class="btn sm" data-w target="_blank" rel="noopener" href="#">${ic('phone')}WhatsApp</a>`:'<span class="small mut">sem telefone</span>'}</li>`:''}).join('')}</ul></div></div>`;
   document.body.append(d);d.querySelector('#avc').onclick=()=>{d.remove();viewAgenda()};
   const ligar=()=>{const t=d.querySelector('#avt').value.trim();d.querySelectorAll('[data-w]').forEach((x,i)=>{const s=stu(a.alunos.filter(id=>stu(id)?.phone)[i]);if(s)x.href=`https://wa.me/${fone(s.phone)}?text=${encodeURIComponent(`Olá, ${s.name.split(' ')[0]}! ${t} Confirme sua presença pelo app: ${linkApp()}`)}`})};
-  d.querySelector('#avs').onclick=()=>act(async()=>{const t=d.querySelector('#avt').value.trim();if(!t)throw new Error('Escreva a mensagem.');await API.publicarAviso(a.id,data,t);d.querySelector('#avs').disabled=true;d.querySelector('#avs').textContent='Publicado no app';d.querySelector('#avw').hidden=false;ligar()},d.querySelector('#ave'));
+  d.querySelector('#avs').onclick=()=>{const bt=d.querySelector('#avs');if(bt.disabled)return;bt.disabled=true;act(async()=>{const t=d.querySelector('#avt').value.trim();if(!t){bt.disabled=false;throw new Error('Escreva a mensagem.')}await API.publicarAviso(a.id,data,t);d.querySelector('#avs').disabled=true;d.querySelector('#avs').textContent='Publicado no app';d.querySelector('#avw').hidden=false;ligar()},d.querySelector('#ave')).then(()=>{if(bt.textContent!=='Publicado no app')bt.disabled=false})};
+}
+
+/*!
+ * corpo3d.js — figura humana 3D a partir de perímetros (fita métrica).
+ * Requer o global THREE (three@0.159.0, build/three.min.js). ES2019, sem imports.
+ * API: montarCorpo3D(container, opts) -> { atualizar(opts), vista(nome), destruir(), imagem() }
+ * Unidades: 1 unidade de cena = 1 cm. Eixo Y para cima, frente do corpo em +Z,
+ * lado direito do avaliado em -X.
+ */
+(function (global) {
+  'use strict';
+
+  var DEG = Math.PI / 180;
+  var TAU = Math.PI * 2;
+
+  // ------------------------------------------------------------------ utilidades
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function num(v) { return (typeof v === 'number' && isFinite(v) && v > 0) ? v : null; }
+  function smooth(e0, e1, x) { var t = clamp((x - e0) / (e1 - e0), 0, 1); return t * t * (3 - 2 * t); }
+
+  // Ramanujan: P = pi * a * [3(1+k) - sqrt((3+k)(1+3k))], com k = b/a
+  function semieixos(perimetro, k) {
+    var f = 3 * (1 + k) - Math.sqrt((3 + k) * (1 + 3 * k));
+    var a = perimetro / (Math.PI * f);
+    return { a: a, b: a * k };
+  }
+
+  // Interpolação cúbica monótona (Fritsch–Carlson): sem overshoot, sem picos.
+  function monotona(xs, ys) {
+    var n = xs.length, i, d = [], m = new Array(n);
+    for (i = 0; i < n - 1; i++) d.push((ys[i + 1] - ys[i]) / (xs[i + 1] - xs[i]));
+    m[0] = d[0]; m[n - 1] = d[n - 2];
+    for (i = 1; i < n - 1; i++) m[i] = (d[i - 1] * d[i] <= 0) ? 0 : (d[i - 1] + d[i]) / 2;
+    for (i = 0; i < n - 1; i++) {
+      if (d[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+      var al = m[i] / d[i], be = m[i + 1] / d[i], h = al * al + be * be;
+      if (h > 9) { var t = 3 / Math.sqrt(h); m[i] = t * al * d[i]; m[i + 1] = t * be * d[i]; }
+    }
+    return function (x) {
+      if (x <= xs[0]) return ys[0];
+      if (x >= xs[n - 1]) return ys[n - 1];
+      var lo = 0, hi = n - 1;
+      while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (xs[mid] > x) hi = mid; else lo = mid; }
+      var hh = xs[hi] - xs[lo], t = (x - xs[lo]) / hh, t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * ys[lo] + (t3 - 2 * t2 + t) * hh * m[lo] +
+             (-2 * t3 + 3 * t2) * ys[hi] + (t3 - t2) * hh * m[hi];
+    };
+  }
+
+  function fmtNum(v) {
+    var r = Math.round(v * 10) / 10;
+    var s = (Math.abs(r - Math.round(r)) < 1e-9) ? String(Math.round(r)) : r.toFixed(1);
+    return s.replace('.', ',');
+  }
+  function fmtDelta(d) {
+    var r = Math.round(d * 10) / 10;
+    if (Math.abs(r) < 1e-9) return '0';
+    return (r > 0 ? '+' : '−') + fmtNum(Math.abs(r));
+  }
+
+  // ------------------------------------------------------------------ estimativas
+  var REF = {
+    M: { H: 175, IMC: 24.5, pescoco: 39, ombro: 113, torax: 99, cintura: 86, abdomen: 89, quadril: 99,
+         braco: 31.5, bracoC: 33.5, anteb: 27.5, coxa: 57, coxaM: 51, pant: 37.5 },
+    F: { H: 162, IMC: 23.5, pescoco: 32.5, ombro: 100, torax: 90, cintura: 73, abdomen: 82, quadril: 100,
+         braco: 28.5, bracoC: 29.5, anteb: 23.5, coxa: 58, coxaM: 51, pant: 35.5 }
+  };
+  var CHAVE_REF = { ombro: 'ombro', torax: 'torax', cintura: 'cintura', abdomen: 'abdomen', quadril: 'quadril',
+    bracoDR: 'braco', bracoER: 'braco', bracoDC: 'bracoC', bracoEC: 'bracoC', antebD: 'anteb', antebE: 'anteb',
+    coxaD: 'coxa', coxaE: 'coxa', coxaM: 'coxaM', pantD: 'pant', pantE: 'pant' };
+
+  function estimar(sexo, altura, peso, perim) {
+    var R = REF[sexo === 'F' ? 'F' : 'M'];
+    var H = altura, imc = peso / Math.pow(H / 100, 2);
+    var kGeral = Math.sqrt((imc * H) / (R.IMC * R.H));
+    var kCint = Math.pow(imc / R.IMC, 0.85) * Math.sqrt(H / R.H);
+    function base(ref) { return R[ref] * ((ref === 'cintura' || ref === 'abdomen') ? kCint : kGeral); }
+    var p = {}, k, razoes = [];
+    for (k in CHAVE_REF) { var v = num(perim && perim[k]); if (v) { p[k] = v; razoes.push(v / base(CHAVE_REF[k])); } }
+    razoes.sort(function (x, y) { return x - y; });
+    var g = razoes.length ? clamp(razoes[razoes.length >> 1], 0.75, 1.35) : 1;
+    function par(a, b) { if (!p[a] && p[b]) p[a] = p[b]; if (!p[b] && p[a]) p[b] = p[a]; }
+    par('bracoDR', 'bracoER'); par('bracoDC', 'bracoEC'); par('antebD', 'antebE');
+    par('coxaD', 'coxaE'); par('pantD', 'pantE');
+    if (!p.bracoDC && p.bracoDR) p.bracoDC = p.bracoDR * 1.05;
+    if (!p.bracoEC && p.bracoER) p.bracoEC = p.bracoER * 1.05;
+    if (!p.bracoDR && p.bracoDC) p.bracoDR = p.bracoDC / 1.05;
+    if (!p.bracoER && p.bracoEC) p.bracoER = p.bracoEC / 1.05;
+    if (!p.coxaM && p.coxaD) p.coxaM = p.coxaD * 0.89;
+    if (!p.coxaD && p.coxaM) { p.coxaD = p.coxaM / 0.89; if (!p.coxaE) p.coxaE = p.coxaD; }
+    if (!p.abdomen && p.cintura) p.abdomen = p.cintura * (R.abdomen / R.cintura);
+    if (!p.cintura && p.abdomen) p.cintura = p.abdomen * (R.cintura / R.abdomen);
+    for (k in CHAVE_REF) if (!p[k]) p[k] = base(CHAVE_REF[k]) * g;
+    // derivados (não medidos)
+    p.coxaME = p.coxaM * (p.coxaE / p.coxaD);
+    p.pescoco = base('pescoco') * Math.sqrt(g);
+    p.ombro = Math.max(p.ombro, p.torax * 1.02);
+    return p;
+  }
+
+  // ------------------------------------------------------------------ tubo de elipses
+  // keys: [{s,a,b,cx,cz}] em coordenadas locais (centro em (cx,-s,cz), elipse a em X, b em Z).
+  function tubo(keys, nAneis, seg, deform) {
+    keys = keys.slice().sort(function (x, y) { return x.s - y.s; });
+    var xs = keys.map(function (k) { return k.s; });
+    function canal(nome, def) { return monotona(xs, keys.map(function (k) { return k[nome] == null ? def : k[nome]; })); }
+    var fa = canal('a', 0), fb = canal('b', 0), fx = canal('cx', 0), fz = canal('cz', 0);
+    var s0 = xs[0], s1 = xs[xs.length - 1];
+    var pos = new Float32Array((nAneis * seg + 2) * 3), idx = [], v = new THREE.Vector3();
+    var cosT = [], sinT = [], i, j;
+    for (j = 0; j < seg; j++) { cosT.push(Math.cos(j / seg * TAU)); sinT.push(Math.sin(j / seg * TAU)); }
+    for (i = 0; i < nAneis; i++) {
+      // amostragem mais densa nas extremidades (cúpulas)
+      var u = i / (nAneis - 1), uu = 0.5 - 0.5 * Math.cos(Math.PI * u);
+      var t = 0.55 * u + 0.45 * uu, s = s0 + (s1 - s0) * t;
+      var a = Math.max(fa(s), 0.02), b = Math.max(fb(s), 0.02), cx = fx(s), cz = fz(s);
+      for (j = 0; j < seg; j++) {
+        v.set(cx + a * cosT[j], -s, cz + b * sinT[j]);
+        if (deform) deform(v, s);
+        var o = (i * seg + j) * 3; pos[o] = v.x; pos[o + 1] = v.y; pos[o + 2] = v.z;
+      }
+    }
+    // polos
+    var p0 = nAneis * seg, p1 = p0 + 1;
+    v.set(fx(s0), -s0, fz(s0)); if (deform) deform(v, s0); pos[p0 * 3] = v.x; pos[p0 * 3 + 1] = v.y; pos[p0 * 3 + 2] = v.z;
+    v.set(fx(s1), -s1, fz(s1)); if (deform) deform(v, s1); pos[p1 * 3] = v.x; pos[p1 * 3 + 1] = v.y; pos[p1 * 3 + 2] = v.z;
+    for (i = 0; i < nAneis - 1; i++) for (j = 0; j < seg; j++) {
+      var A = i * seg + j, B = i * seg + (j + 1) % seg, C = A + seg, D = B + seg;
+      idx.push(A, C, B, B, C, D);
+    }
+    for (j = 0; j < seg; j++) {
+      idx.push(p0, j, (j + 1) % seg);
+      var L = (nAneis - 1) * seg;
+      idx.push(p1, L + (j + 1) % seg, L + j);
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    // garante normais para fora (o sentido depende do espelhamento do membro)
+    g.computeBoundingSphere();
+    var n = g.getAttribute('normal'), c = g.boundingSphere.center, dot = 0;
+    for (i = 0; i < nAneis * seg; i += 7) {
+      dot += (pos[i * 3] - c.x) * n.getX(i) + (pos[i * 3 + 1] - c.y) * n.getY(i) + (pos[i * 3 + 2] - c.z) * n.getZ(i);
+    }
+    if (dot < 0) {
+      for (i = 0; i < idx.length; i += 3) { var tmp = idx[i + 1]; idx[i + 1] = idx[i + 2]; idx[i + 2] = tmp; }
+      g.setIndex(idx); g.computeVertexNormals();
+    }
+    return g;
+  }
+
+  function cupula(keys, sBorda, a, b, cx, cz, comp, dir) {
+    [0.3, 0.55, 0.75, 0.88, 0.96, 1].forEach(function (u) {
+      var f = u >= 1 ? 0.004 : Math.sqrt(1 - u * u);
+      keys.push({ s: sBorda + dir * comp * u, a: a * f, b: b * f, cx: cx, cz: cz });
+    });
+  }
+
+  // matriz que leva o eixo local -Y para d1 e +Z local para a direção de flexão
+  function baseMembro(d1, flex, origem) {
+    var Y = d1.clone().negate().normalize();
+    var Z = flex.clone().sub(Y.clone().multiplyScalar(flex.dot(Y))).normalize();
+    var X = new THREE.Vector3().crossVectors(Y, Z);
+    var m = new THREE.Matrix4().makeBasis(X, Y, Z);
+    m.setPosition(origem);
+    return m;
+  }
+
+  // ------------------------------------------------------------------ construção do corpo
+  function construirCorpo(o, perimFonte, comAneis) {
+    var H = o.altura, q = H / 173, F = o.sexo === 'F';
+    var p = estimar(o.sexo, H, o.peso, perimFonte);
+    var contraido = o.pose === 'contraido';
+    var partes = [], aneis = [];
+    function y(fr) { return fr * H; }
+
+    // --- tronco (cintura escapular a pelve) + pescoço + cabeça, num só tubo
+    var ch = semieixos(p.torax, F ? 0.80 : 0.77);
+    // elipse do ombro (inclui deltoides): profundidade ~ a do tronco nesse nível
+    var tbOmbro = ch.b * 0.86, kO = 0.5, sh;
+    for (var it = 0; it < 30; it++) { sh = semieixos(p.ombro, kO); kO = clamp(kO * tbOmbro / sh.b, 0.3, 0.9); }
+    sh = semieixos(p.ombro, kO);
+    var gBrMax = Math.max(p.bracoDR, p.bracoER, contraido ? Math.max(p.bracoDC, p.bracoEC) : 0);
+    var rDelt = (gBrMax / TAU) * 1.2;
+    var yOmbro = y(0.818) - rDelt * 0.9;
+    var wa = semieixos(p.cintura, F ? 0.76 : 0.77);
+    var ab = semieixos(p.abdomen, F ? 0.80 : 0.80);
+    var hp = semieixos(p.quadril, F ? 0.76 : 0.72);
+    var nk = semieixos(p.pescoco, 0.92);
+    var zCh = F ? 1.6 : 0.9;
+    var T = [];
+    function tk(fr, a, b, cz, med) { var k = { s: -y(fr), a: a, b: b, cx: 0, cz: cz }; T.push(k); if (med) k.med = med; return k; }
+    // pelve / virilha (cúpula para baixo, escondida entre as coxas)
+    tk(0.520, hp.a, hp.b, -1.4, 'quadril');
+    tk(0.497, hp.a * 0.90, hp.b * 0.92, -1.2);
+    tk(0.478, hp.a * 0.62, hp.b * 0.78, -0.8);
+    cupula(T, -y(0.478), hp.a * 0.62, hp.b * 0.78, 0, -0.8, y(0.022), 1);
+    tk(0.558, (ab.a + hp.a) / 2 * 0.99, (ab.b + hp.b) / 2, -0.2);
+    tk(0.588, ab.a, ab.b, 0.7, 'abdomen');
+    tk(0.625, wa.a, wa.b, 0.2, 'cintura');
+    tk(0.675, (wa.a + ch.a) / 2 * 1.01, (wa.b + ch.b) / 2, 0.5);
+    tk(0.722, ch.a, ch.b, zCh, 'torax');
+    tk(0.765, ch.a * 1.0, ch.b * 0.97, 0.4);
+    var kO2 = tk(yOmbro / H, Math.max(sh.a - rDelt * 0.85, ch.a * 0.96), sh.b, -0.9);
+    T.push({ s: kO2.s, a: sh.a, b: sh.b, cx: 0, cz: -0.9, med: 'ombro', soAnel: true });
+    tk(0.818, Math.max(sh.a - rDelt * 1.1, nk.a * 2.2), sh.b * 0.95, -1.2);
+    tk(0.829, nk.a * 2.0, sh.b * 0.86, -1.5);
+    tk(0.840, nk.a * 1.45, nk.b * 1.2, -1.5);
+    tk(0.851, nk.a * 1.08, nk.b * 1.05, -1.0);
+    tk(0.866, nk.a, nk.b, -0.3);
+    // cabeça
+    var hq = q * (F ? 0.95 : 1);
+    tk(0.880, 5.7 * hq, 7.3 * hq, 1.3 * hq);
+    tk(0.900, 6.6 * hq, 9.0 * hq, 1.1 * hq);
+    tk(0.928, 7.4 * hq, 9.8 * hq, 0.7 * hq);
+    tk(0.955, 7.8 * hq, 10.0 * hq, 0.5 * hq);
+    var topo = tk(0.974, 7.4 * hq, 9.4 * hq, 0.3 * hq);
+    cupula(T, topo.s, topo.a, topo.b, 0, topo.cz, y(1) + topo.s, -1);
+    var TT = T.filter(function (k) { return !k.soAnel; });
+    partes.push(tubo(TT, 230, 56, null));
+    if (comAneis) T.forEach(function (k) {
+      if (k.med) aneis.push({ chave: k.med, valor: p[k.med], tipo: 'tronco', pts: elipsePts(k, null) });
+    });
+
+    // --- pernas
+    var hx = Math.max(hp.a - semieixos(Math.max(p.coxaD, p.coxaE), 0.96).a * 1.04, 6 * q);
+    [-1, 1].forEach(function (lado) {
+      var D = lado < 0;
+      var cxp = semieixos(D ? p.coxaD : p.coxaE, 0.96);
+      var cxm = semieixos(D ? p.coxaM : p.coxaME, 0.98);
+      var pt = semieixos(D ? p.pantD : p.pantE, 1.04);
+      var joelho = semieixos(Math.max(p.pantD, p.pantE) * 0.98, 0.92);
+      var torn = semieixos((D ? p.pantD : p.pantE) * 0.6, 0.78);
+      var hipY = y(0.515), ankY = y(0.047);
+      var quadril = new THREE.Vector3(lado * hx, hipY, -0.6);
+      var tornoz = new THREE.Vector3(lado * (hx + 1.2 * q), ankY, -1.2);
+      var d1 = tornoz.clone().sub(quadril), L = d1.length(); d1.normalize();
+      function sl(fr) { return hipY - y(fr); } // fração de altura -> s ao longo da perna (≈)
+      var K = [];
+      var topA = cxp.a * 1.0;
+      K.push({ s: 0, a: topA, b: cxp.b * 1.02, cx: 0, cz: -0.4 });
+      cupula(K, 0, topA, cxp.b * 1.02, 0, -0.4, y(0.035), -1);
+      K.push({ s: sl(0.455), a: cxp.a, b: cxp.b, cx: 0, cz: 0, med: D ? 'coxaD' : 'coxaE' });
+      K.push({ s: sl(0.375), a: cxm.a, b: cxm.b, cx: 0, cz: 0.3, med: D ? 'coxaM' : null });
+      K.push({ s: sl(0.318), a: (cxm.a + joelho.a) / 2 * 0.95, b: (cxm.b + joelho.b) / 2 * 0.95, cx: 0, cz: 0.5 });
+      K.push({ s: sl(0.282), a: joelho.a, b: joelho.b, cx: 0, cz: 0.3 });
+      K.push({ s: sl(0.245), a: pt.a * 0.86, b: pt.b * 0.84, cx: 0, cz: -0.4 });
+      K.push({ s: sl(0.200), a: pt.a, b: pt.b, cx: 0, cz: -0.9, med: D ? 'pantD' : 'pantE' });
+      K.push({ s: sl(0.135), a: pt.a * 0.74, b: pt.b * 0.72, cx: 0, cz: -0.6 });
+      K.push({ s: sl(0.075), a: torn.a * 1.02, b: torn.b * 1.05, cx: 0, cz: -0.2 });
+      K.push({ s: L, a: torn.a, b: torn.b, cx: 0, cz: 0 });
+      cupula(K, L, torn.a, torn.b, 0, 0, y(0.03), 1);
+      var M = baseMembro(d1, new THREE.Vector3(0, 0, 1), quadril);
+      var def = function (v) { v.applyMatrix4(M); };
+      partes.push(tubo(K, 170, 44, def));
+      if (comAneis) K.forEach(function (k) {
+        if (k.med) aneis.push({ chave: k.med, valor: p[k.med], tipo: 'membro', lado: lado, pts: elipsePts(k, def) });
+      });
+      // pé: eixo local -Y -> +Z do mundo
+      var fl = y(0.152), fw = y(0.056) / 2;
+      var calc = tornoz.z - fl * 0.24;
+      var FK = [];
+      FK.push({ s: fl * 0.10, a: fw * 0.68, b: 3.4 * q, cx: 0, cz: 3.7 * q });
+      cupula(FK, fl * 0.10, fw * 0.68, 3.4 * q, 0, 3.7 * q, fl * 0.10, -1);
+      FK.push({ s: fl * 0.26, a: fw * 0.80, b: 4.0 * q, cx: 0, cz: 4.3 * q });
+      FK.push({ s: fl * 0.50, a: fw * 0.90, b: 2.9 * q, cx: lado * 0.2, cz: 3.1 * q });
+      FK.push({ s: fl * 0.72, a: fw * 1.0, b: 2.0 * q, cx: -lado * 0.3, cz: 2.1 * q });
+      FK.push({ s: fl * 0.88, a: fw * 0.92, b: 1.5 * q, cx: -lado * 0.5, cz: 1.6 * q });
+      cupula(FK, fl * 0.88, fw * 0.92, 1.5 * q, -lado * 0.5, 1.6 * q, fl * 0.12, 1);
+      var MF = new THREE.Matrix4().makeBasis(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, 1, 0));
+      MF.setPosition(new THREE.Vector3(tornoz.x, 0, calc));
+      partes.push(tubo(FK, 90, 40, function (v) { v.applyMatrix4(MF); }));
+    });
+
+    // --- braços
+    var Lu = y(0.180), Lf = y(0.146), Lh = y(0.108);
+    [-1, 1].forEach(function (lado) {
+      var D = lado < 0;
+      var gBr = contraido ? (D ? p.bracoDC : p.bracoEC) : (D ? p.bracoDR : p.bracoER);
+      var gAnt = D ? p.antebD : p.antebE;
+      var br = semieixos(gBr, contraido ? 1.2 : 1.0);
+            var rD = rDelt;
+      var ombroJ = new THREE.Vector3(lado * Math.max(sh.a - rD, ch.a * 0.7), yOmbro, -0.9);
+      var ant = semieixos(gAnt, 0.86);
+      var cot = semieixos(gAnt * 0.90, 0.82);
+      var pun = semieixos(gAnt * 0.62, 0.68);
+      var K = [];
+      K.push({ s: 0, a: rD, b: rD * 0.97, cx: 0, cz: 0 });
+      cupula(K, 0, rD, rD * 0.97, 0, 0, rD * 0.95, -1);
+      K.push({ s: Lu * 0.24, a: rD * 0.93, b: rD * 0.90, cx: 0, cz: 0 });
+      K.push({ s: Lu * 0.50, a: br.a, b: br.b, cx: 0, cz: contraido ? 1.2 * q : 0.15, med: D ? (contraido ? 'bracoDC' : 'bracoDR') : (contraido ? 'bracoEC' : 'bracoER') });
+      K.push({ s: Lu * 0.80, a: br.a * 0.86, b: br.b * (contraido ? 0.80 : 0.83), cx: 0, cz: contraido ? 0.5 * q : 0.1 });
+      K.push({ s: Lu, a: cot.a, b: cot.b, cx: 0, cz: -0.2 });
+      K.push({ s: Lu + Lf * 0.24, a: ant.a, b: ant.b, cx: 0, cz: 0.2, med: D ? 'antebD' : 'antebE' });
+      K.push({ s: Lu + Lf * 0.70, a: ant.a * 0.76, b: ant.b * 0.74, cx: 0, cz: 0 });
+      K.push({ s: Lu + Lf, a: pun.a, b: pun.b, cx: 0, cz: 0 });
+      var sMao = Lu + Lf;
+      if (contraido) { // punho fechado
+        K.push({ s: sMao + Lh * 0.22, a: 4.3 * q, b: 3.6 * q, cx: 0, cz: 0.5 * q });
+        K.push({ s: sMao + Lh * 0.40, a: 4.4 * q, b: 3.9 * q, cx: 0, cz: 0.8 * q });
+        cupula(K, sMao + Lh * 0.40, 4.4 * q, 3.9 * q, 0, 0.8 * q, Lh * 0.25, 1);
+      } else { // mão aberta, palma voltada para a coxa
+        K.push({ s: sMao + Lh * 0.30, a: 1.7 * q, b: 4.3 * q, cx: 0, cz: 0 });
+        K.push({ s: sMao + Lh * 0.60, a: 1.45 * q, b: 4.0 * q, cx: 0, cz: 0.2 });
+        cupula(K, sMao + Lh * 0.60, 1.45 * q, 4.0 * q, 0, 0.2, Lh * 0.40, 1);
+      }
+      var d1, dir2, flex;
+      if (contraido) {
+        d1 = new THREE.Vector3(lado, 0.10, 0.16).normalize();
+        dir2 = new THREE.Vector3(-lado * 0.16, 1, 0.30).normalize();
+        flex = Math.acos(clamp(d1.dot(dir2), -1, 1));
+      } else {
+        d1 = new THREE.Vector3(lado * Math.sin(16 * DEG), -Math.cos(16 * DEG), -0.03).normalize();
+        dir2 = new THREE.Vector3(0, 0, 1);
+        flex = 14 * DEG;
+      }
+      var M = baseMembro(d1, dir2, ombroJ);
+      var kb = cot.a * (contraido ? 1.15 : 0.9), piv = -0.25 * cot.b;
+      var def = function (v, s) {
+        var w = smooth(Lu - kb, Lu + kb, s);
+        if (w > 0) {
+          var al = -flex * w, c = Math.cos(al), sn = Math.sin(al);
+          var yy = v.y + Lu, zz = v.z - piv;
+          v.y = yy * c - zz * sn - Lu; v.z = yy * sn + zz * c + piv;
+        }
+        v.applyMatrix4(M);
+      };
+      partes.push(tubo(K, 190, 44, def));
+      if (comAneis) K.forEach(function (k) {
+        if (k.med) aneis.push({ chave: k.med, valor: p[k.med], tipo: 'membro', lado: lado, pts: elipsePts(k, def) });
+      });
+    });
+
+    return { partes: partes, aneis: aneis, perim: p };
+  }
+
+  function elipsePts(k, def) {
+    var pts = [], n = 72, off = 0.45;
+    for (var j = 0; j < n; j++) {
+      var t = j / n * TAU;
+      var v = new THREE.Vector3(k.cx + (k.a + off) * Math.cos(t), -k.s, k.cz + (k.b + off) * Math.sin(t));
+      if (def) def(v, k.s);
+      pts.push(v);
+    }
+    return pts;
+  }
+
+  // ------------------------------------------------------------------ componente
+  function montarCorpo3D(container, opts) {
+    if (typeof THREE === 'undefined') throw new Error('corpo3d: THREE não encontrado');
+    if (!container) throw new Error('corpo3d: container inválido');
+    var teste = document.createElement('canvas');
+    var gl = null;
+    try { gl = teste.getContext('webgl2') || teste.getContext('webgl') || teste.getContext('experimental-webgl'); } catch (e) { gl = null; }
+    if (!gl) throw new Error('corpo3d: WebGL indisponível');
+    var lose = gl.getExtension && gl.getExtension('WEBGL_lose_context'); if (lose) lose.loseContext();
+
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+    } catch (e) { throw new Error('corpo3d: WebGL indisponível (' + e.message + ')'); }
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+
+    if (getComputedStyle(container).position === 'static') container.style.position = 'relative';
+    var cv = renderer.domElement;
+    cv.style.cssText = 'display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline:none;';
+    cv.setAttribute('role', 'img');
+    cv.setAttribute('aria-label', 'Figura 3D do corpo construída a partir dos perímetros. Arraste para girar.');
+    container.appendChild(cv);
+    var over = document.createElement('div');
+    over.style.cssText = 'position:absolute;inset:0;pointer-events:none;overflow:hidden;font:500 12px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;';
+    var svgNS = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(svgNS, 'svg');
+    svg.setAttribute('style', 'position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible');
+    over.appendChild(svg);
+    container.appendChild(over);
+
+    var scene = new THREE.Scene();
+    var camera = new THREE.PerspectiveCamera(24, 1, 10, 5000);
+    scene.add(new THREE.HemisphereLight(0xf4f7ff, 0x5a6070, 1.25));
+    var key = new THREE.DirectionalLight(0xffffff, 2.3); key.position.set(-120, 260, 300); scene.add(key);
+    var fill = new THREE.DirectionalLight(0xdfe8ff, 0.7); fill.position.set(220, 80, 160); scene.add(fill);
+    var rim = new THREE.DirectionalLight(0xffffff, 1.1); rim.position.set(60, 200, -300); scene.add(rim);
+
+    var modelo = new THREE.Group(); scene.add(modelo);
+    var matCorpo = new THREE.MeshStandardMaterial({ color: 0xcfd8e8, roughness: 0.62, metalness: 0.0 });
+    var matFant = new THREE.MeshStandardMaterial({ color: 0x8fa6cc, roughness: 0.5, metalness: 0, transparent: true, opacity: 0.26, depthWrite: false });
+    var matAnel = new THREE.MeshStandardMaterial({ color: 0xc9a227, roughness: 0.35, metalness: 0.45, emissive: 0x3a2c00, emissiveIntensity: 0.35 });
+
+    // sombra de contato
+    var sc = document.createElement('canvas'); sc.width = sc.height = 128;
+    var sx = sc.getContext('2d'), gr = sx.createRadialGradient(64, 64, 4, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(30,40,60,0.42)'); gr.addColorStop(0.55, 'rgba(30,40,60,0.16)'); gr.addColorStop(1, 'rgba(30,40,60,0)');
+    sx.fillStyle = gr; sx.fillRect(0, 0, 128, 128);
+    var texSombra = new THREE.CanvasTexture(sc);
+    var sombra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: texSombra, transparent: true, depthWrite: false }));
+    sombra.rotation.x = -Math.PI / 2; sombra.position.y = 0.05; modelo.add(sombra);
+
+    var st = {
+      sexo: 'M', altura: 170, peso: 70, perim: {}, perimAnterior: null, pose: 'relaxado',
+      mostrarMedidas: true, comparar: true
+    };
+    var objs = [], aneis = [], rotY = 0, raioXZ = 40, topoY = 170, altura = 170, rafId = 0, animando = null, destruido = false;
+    var rotulos = [];
+    var reduzMov = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+
+    function limpar() {
+      objs.forEach(function (m) { modelo.remove(m); m.geometry.dispose(); });
+      objs = []; aneis = [];
+      rotulos.forEach(function (r) { if (r.el.parentNode) r.el.parentNode.removeChild(r.el); if (r.ln.parentNode) r.ln.parentNode.removeChild(r.ln); });
+      rotulos = [];
+    }
+
+    function construir() {
+      limpar();
+      var o = { sexo: st.sexo === 'F' ? 'F' : 'M', altura: num(st.altura) || 170, peso: num(st.peso) || 70, pose: st.pose === 'contraido' ? 'contraido' : 'relaxado' };
+      altura = o.altura;
+      var atual = construirCorpo(o, st.perim || {}, true);
+      atual.partes.forEach(function (g) { var m = new THREE.Mesh(g, matCorpo); modelo.add(m); objs.push(m); });
+      raioXZ = 0; topoY = altura;
+      atual.partes.forEach(function (g) {
+        var a = g.getAttribute('position');
+        for (var i = 0; i < a.count; i += 5) { raioXZ = Math.max(raioXZ, Math.hypot(a.getX(i), a.getZ(i))); topoY = Math.max(topoY, a.getY(i)); }
+      });
+      var anterior = null;
+      if (st.comparar && st.perimAnterior) {
+        anterior = construirCorpo(o, st.perimAnterior, false);
+        anterior.partes.forEach(function (g) { var m = new THREE.Mesh(g, matFant); m.renderOrder = 2; modelo.add(m); objs.push(m); });
+      }
+      var prev = st.perimAnterior || null;
+      atual.aneis.forEach(function (r) {
+        if (!num(st.perim && st.perim[r.chave])) return; // anéis só nos locais medidos
+        var curva = new THREE.CatmullRomCurve3(r.pts, true);
+        var m = new THREE.Mesh(new THREE.TubeGeometry(curva, 96, 0.32 * altura / 173, 8, true), matAnel);
+        m.visible = !!st.mostrarMedidas;
+        modelo.add(m); objs.push(m);
+        var c = new THREE.Vector3(); r.pts.forEach(function (pp) { c.add(pp); }); c.multiplyScalar(1 / r.pts.length);
+        r.centro = c;
+        aneis.push(r);
+        var medido = num(st.perim[r.chave]);
+        var el = document.createElement('div');
+        el.style.cssText = 'position:absolute;left:0;top:0;white-space:nowrap;padding:1px 5px;border-radius:9px;background:rgba(255,255,255,0.86);color:#1d2430;box-shadow:0 0 0 1px rgba(201,162,39,0.55);will-change:transform;';
+        var txt = fmtNum(medido) + ' cm';
+        var html = '<span>' + txt + '</span>';
+        var pv = prev ? num(prev[r.chave]) : null;
+        if (pv && st.comparar !== false) {
+          var d = Math.round((medido - pv) * 10) / 10;
+          var cor = d < 0 ? '#24a148' : (d > 0 ? '#da1e28' : '#6f6f6f');
+          html += ' <span style="color:' + cor + ';font-weight:600">' + fmtDelta(d) + '</span>';
+        }
+        el.innerHTML = html;
+        el.setAttribute('aria-hidden', 'true');
+        var ln = document.createElementNS(svgNS, 'polyline');
+        ln.setAttribute('fill', 'none'); ln.setAttribute('stroke', 'rgba(160,128,20,0.8)'); ln.setAttribute('stroke-width', '1');
+        svg.appendChild(ln); over.appendChild(el);
+        rotulos.push({ anel: r, el: el, ln: ln, w: 0, h: 0 });
+      });
+      sombra.scale.set(raioXZ * 1.3, raioXZ * 0.9 + 12, 1);
+      enquadrar();
+    }
+
+    var W = 1, Hc = 1;
+    function enquadrar() {
+      var tan = Math.tan(camera.fov * DEG / 2), asp = W / Hc;
+      var V = topoY * 1.06 + raioXZ * 0.15;
+      var margem = st.mostrarMedidas ? Math.min(78, W * 0.2) : 8;
+      var larg = 2 * raioXZ * 1.04;
+      var dist = Math.max(V / (2 * tan), larg * W / Math.max(W - 2 * margem, 40) / (2 * tan * asp));
+      camera.aspect = asp;
+      camera.position.set(0, topoY * 0.53, dist);
+      camera.lookAt(0, topoY * 0.5, 0);
+      camera.near = dist * 0.3; camera.far = dist * 3;
+      camera.updateProjectionMatrix();
+    }
+
+    function redimensionar() {
+      var r = container.getBoundingClientRect();
+      W = Math.max(1, Math.round(r.width)); Hc = Math.max(1, Math.round(r.height));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(W, Hc, false);
+      enquadrar();
+      pedirRender();
+    }
+
+    // --- rótulos
+    var vt = new THREE.Vector3();
+    function proj(v) { vt.copy(v).applyMatrix4(modelo.matrixWorld).project(camera); return { x: (vt.x + 1) / 2 * W, y: (1 - vt.y) / 2 * Hc }; }
+    var LADO_TRONCO = { ombro: 1, torax: -1, cintura: 1, abdomen: -1, quadril: 1 };
+    function atualizarRotulos() {
+      if (!st.mostrarMedidas || !rotulos.length) { over.style.display = 'none'; return; }
+      over.style.display = '';
+      var cr = Math.cos(rotY), sr = Math.sin(rotY);
+      var col = { '-1': [], '1': [] };
+      rotulos.forEach(function (r) {
+        var a = r.anel, visivel = true, lado;
+        if (a.tipo === 'membro') {
+          var ox = a.centro.x, oz = a.centro.z;
+          var zr = -sr * ox + cr * oz; // z após rotação do modelo (para a câmera = +z)
+          var mag = Math.hypot(ox, oz);
+          if (zr < -0.8 * mag) visivel = false;
+          var xr = cr * ox + sr * oz;
+          lado = Math.abs(xr) > 4 ? (xr > 0 ? 1 : -1) : a.lado;
+        } else lado = LADO_TRONCO[a.chave] || 1;
+        if (!visivel) { r.el.style.display = 'none'; r.ln.style.display = 'none'; return; }
+        // ponto mais externo do anel na tela, do lado escolhido
+        var melhor = null;
+        for (var i = 0; i < a.pts.length; i += 2) {
+          var pp = proj(a.pts[i]);
+          if (!melhor || (lado > 0 ? pp.x > melhor.x : pp.x < melhor.x)) melhor = pp;
+        }
+        r.el.style.display = ''; r.ln.style.display = '';
+        if (!r.w) { r.w = r.el.offsetWidth; r.h = r.el.offsetHeight; }
+        r.ax = melhor.x; r.ay = melhor.y; r.lado = lado;
+        col[lado].push(r);
+      });
+      [-1, 1].forEach(function (lado) {
+        var lista = col[lado]; if (!lista.length) return;
+        lista.sort(function (u, v) { return u.ay - v.ay; });
+        var ext = lado > 0 ? -1e9 : 1e9;
+        lista.forEach(function (r) { ext = lado > 0 ? Math.max(ext, r.ax) : Math.min(ext, r.ax); });
+        var gap = 2, ultimo = -1e9;
+        lista.forEach(function (r) { r.ly = Math.max(r.ay - r.h / 2, ultimo + gap); ultimo = r.ly + r.h; });
+        var exced = ultimo - (Hc - 2);
+        if (exced > 0) for (var i = lista.length - 1; i >= 0; i--) {
+          var lim = i === lista.length - 1 ? Hc - 2 - lista[i].h : lista[i + 1].ly - gap - lista[i].h;
+          if (lista[i].ly > lim) lista[i].ly = lim;
+        }
+        lista.forEach(function (r) {
+          var x;
+          if (lado > 0) x = Math.min(ext + 12, W - r.w - 2); else x = Math.max(ext - 12 - r.w, 2);
+          r.el.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(r.ly) + 'px)';
+          var ex = lado > 0 ? x : x + r.w, ey = r.ly + r.h / 2;
+          var mx = lado > 0 ? Math.min(r.ax + 5, ex) : Math.max(r.ax - 5, ex);
+          r.ln.setAttribute('points', r.ax.toFixed(1) + ',' + r.ay.toFixed(1) + ' ' + mx.toFixed(1) + ',' + ey.toFixed(1) + ' ' + ex.toFixed(1) + ',' + ey.toFixed(1));
+        });
+      });
+    }
+
+    function render() {
+      rafId = 0;
+      if (destruido) return;
+      modelo.rotation.y = rotY;
+      modelo.updateMatrixWorld(true);
+      renderer.render(scene, camera);
+      atualizarRotulos();
+    }
+    function pedirRender() { if (!rafId && !destruido) rafId = requestAnimationFrame(render); }
+
+    // --- interação
+    var arr = null;
+    function onDown(e) {
+      if (e.button != null && e.button !== 0) return;
+      arr = { id: e.pointerId, x: e.clientX, r: rotY };
+      animando = null;
+      try { cv.setPointerCapture(e.pointerId); } catch (er) { /* */ }
+      cv.style.cursor = 'grabbing';
+    }
+    function onMove(e) {
+      if (!arr || e.pointerId !== arr.id) return;
+      rotY = arr.r + (e.clientX - arr.x) * 0.012;
+      pedirRender();
+    }
+    function onUp(e) {
+      if (!arr || (e && e.pointerId !== arr.id)) return;
+      arr = null; cv.style.cursor = 'grab';
+    }
+    cv.addEventListener('pointerdown', onDown);
+    cv.addEventListener('pointermove', onMove);
+    cv.addEventListener('pointerup', onUp);
+    cv.addEventListener('pointercancel', onUp);
+    cv.addEventListener('lostpointercapture', onUp);
+    var ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(redimensionar) : null;
+    if (ro) ro.observe(container); else window.addEventListener('resize', redimensionar);
+
+    var VISTAS = { frente: 0, tres_quartos: -Math.PI / 4, lado: -Math.PI / 2, costas: Math.PI };
+    function vista(nome) {
+      if (!(nome in VISTAS)) throw new Error('corpo3d: vista desconhecida "' + nome + '"');
+      var alvo = VISTAS[nome];
+      // menor caminho angular
+      var atual = ((rotY % TAU) + TAU) % TAU; rotY = atual > Math.PI ? atual - TAU : atual;
+      var d = alvo - rotY; if (d > Math.PI) d -= TAU; if (d < -Math.PI) d += TAU;
+      if (reduzMov.matches || Math.abs(d) < 1e-4) { rotY = rotY + d; animando = null; pedirRender(); return; }
+      var ini = performance.now(), de = rotY, dur = 450 + 250 * Math.abs(d) / Math.PI;
+      var anim = { };
+      animando = anim;
+      (function passo() {
+        if (animando !== anim || destruido) return;
+        var t = clamp((performance.now() - ini) / dur, 0, 1), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        rotY = de + d * e; render();
+        if (t < 1) requestAnimationFrame(passo); else animando = null;
+      })();
+    }
+
+    function atualizar(novo) {
+      if (destruido) return;
+      novo = novo || {};
+      var geom = false;
+      ['sexo', 'altura', 'peso', 'perim', 'perimAnterior', 'pose', 'comparar'].forEach(function (k) {
+        if (k in novo && novo[k] !== st[k]) { st[k] = novo[k]; geom = true; }
+      });
+      if ('mostrarMedidas' in novo) st.mostrarMedidas = !!novo.mostrarMedidas;
+      if (geom) construir();
+      else {
+        objs.forEach(function (m) { if (m.material === matAnel) m.visible = !!st.mostrarMedidas; });
+        enquadrar();
+      }
+      pedirRender();
+    }
+
+    function imagem() {
+      if (destruido) return null;
+      modelo.rotation.y = rotY; modelo.updateMatrixWorld(true);
+      renderer.render(scene, camera);
+      return cv.toDataURL('image/png');
+    }
+
+    function destruir() {
+      if (destruido) return;
+      destruido = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      if (ro) ro.disconnect(); else window.removeEventListener('resize', redimensionar);
+      cv.removeEventListener('pointerdown', onDown);
+      cv.removeEventListener('pointermove', onMove);
+      cv.removeEventListener('pointerup', onUp);
+      cv.removeEventListener('pointercancel', onUp);
+      cv.removeEventListener('lostpointercapture', onUp);
+      limpar();
+      sombra.geometry.dispose(); sombra.material.dispose(); texSombra.dispose();
+      matCorpo.dispose(); matFant.dispose(); matAnel.dispose();
+      renderer.dispose();
+      if (renderer.forceContextLoss) renderer.forceContextLoss();
+      if (cv.parentNode) cv.parentNode.removeChild(cv);
+      if (over.parentNode) over.parentNode.removeChild(over);
+    }
+
+    // estado inicial
+    opts = opts || {};
+    for (var k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) st[k] = opts[k];
+    if (opts.mostrarMedidas == null) st.mostrarMedidas = true;
+    if (opts.comparar == null) st.comparar = true;
+    construir();
+    redimensionar();
+    render();
+
+    return { atualizar: atualizar, vista: vista, destruir: destruir, imagem: imagem };
+  }
+
+  global.montarCorpo3D = montarCorpo3D;
+  // exposto para testes
+  global.montarCorpo3D._interno = { semieixos: semieixos, estimar: estimar, fmtNum: fmtNum, fmtDelta: fmtDelta };
+})(typeof window !== 'undefined' ? window : this);
+
+
+/* --- corpo 3D da perimetria (three.js carregado só quando precisa) --- */
+let THREEP=null,C3D=null;
+function carregarThree(){if(window.THREE)return Promise.resolve();if(THREEP)return THREEP;THREEP=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/three@0.159.0/build/three.min.js';sc.integrity='sha384-Lwojr+0fOVR25P8bdL6E0T2dv0q0ZT4Yy2Ia1dGOz6b5jLSzWZkdqlw0cKTQYKzT';sc.crossOrigin='anonymous';sc.onload=ok;sc.onerror=()=>{THREEP=null;ko(new Error('three'))};document.head.append(sc)});return THREEP}
+async function montarPerimetria3D(e,prev,s){
+  const w=app.querySelector('.c3dwrap'),box=w?.querySelector('.c3d');if(!w||!box)return;
+  try{await carregarThree();if(!app.contains(box))return;
+    const op={sexo:s.sex,altura:num(e.height),peso:num(e.weight),perim:e.perim||{},perimAnterior:prev?.perim||null,pose:'relaxado',mostrarMedidas:true,comparar:!!prev};
+    w.hidden=false;if(C3D){try{C3D.destruir()}catch(_){}}C3D=montarCorpo3D(box,op);app.querySelector('.c2d')?.classList.add('so-papel');
+    const marca=(sel,b)=>{w.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};
+    w.querySelectorAll('[data-pose]').forEach(b=>b.onclick=()=>{op.pose=b.dataset.pose;marca('[data-pose]',b);C3D.atualizar(op)});
+    w.querySelectorAll('[data-vista]').forEach(b=>b.onclick=()=>{marca('[data-vista]',b);C3D.vista(b.dataset.vista)});
+    const cb=w.querySelector('#cmp3d');if(cb)cb.onchange=()=>{op.comparar=cb.checked;C3D.atualizar(op)};
+  }catch(_){w.hidden=true;app.querySelector('.c2d')?.classList.remove('so-papel')}
 }
 
 /*PDFPARSER*/
 function go(){
+  if(C3D){try{C3D.destruir()}catch(_){}C3D=null}
   renderWho();ro.disconnect();charts.length=0;
   if(MODE==='erro'){app.innerHTML='<div class="login card"><h1>Sem conexão</h1><p>Não foi possível carregar a biblioteca do banco de dados. Verifique a internet e recarregue a página.</p></div>';return}
   if(RECOVERY)return viewNewPw();
@@ -1210,6 +1917,7 @@ function go(){
   if(ME.admin&&location.hash==='#plataforma')return viewAdmin();
   if(ME.role==='novo')return ME.admin?viewAdmin():viewOnboard();
   if(ME.role==='aluno'&&!DB.consents[ME.studentId])return viewConsent();
+  if(ME.role==='aluno'&&DB.termoVer&&DB.termoVer[ME.studentId]&&DB.termoVer[ME.studentId]!==TERMO_VERSAO&&!viewConsent.adiado&&stu(ME.studentId)&&ageAt(stu(ME.studentId).dob,today())>=18)return viewConsent(true);
   const h=location.hash.slice(1);
   if(ME.role==='aluno'){if(h.startsWith('rel-'))return viewReport(h.slice(4));if(h==='pre')return viewPre();return viewStudent(ME.studentId)}
   if(h==='painel'||!h)return viewPainel();

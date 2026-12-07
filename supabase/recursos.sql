@@ -1,30 +1,64 @@
 -- =====================================================================
--- PDFs enviados pelos alunos, fotos e agenda de aulas.
+-- PDFs enviados pelos alunos, fotos, agenda de aulas e diário do aluno.
 -- Pode rodar mais de uma vez. Já está incluído no fim do schema.sql.
--- Os arquivos ficam no Storage do Supabase, no bucket privado "avaliacao",
--- no caminho <id do aluno>/pdf/<arquivo> ou <id do aluno>/foto/<arquivo>.
+-- Arquivos no Storage do Supabase, bucket privado "avaliacao", com nomes
+-- fixos: <id do aluno>/pdf/<uuid>.pdf e <id do aluno>/foto/<uuid>.jpg.
+-- O registro na tabela vem antes do arquivo: o Storage só aceita um
+-- arquivo que já tenha a linha correspondente em envios_pdf ou fotos.
 -- =====================================================================
 
 -- ---------- Auxiliares ----------
+create or replace function public.hoje_br() returns date
+language sql stable set search_path = public, pg_temp as $$
+  select (now() at time zone 'America/Sao_Paulo')::date
+$$;
+
 create or replace function public.uuid_ou_nulo(t text) returns uuid
 language sql immutable set search_path = public, pg_temp as $$
-  select case when t ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then t::uuid end
+  select case when t ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' then t::uuid end
+$$;
+
+create or replace function public.posso_ver_aluno(a uuid) returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select gerencio_aluno(a) or sou_o_aluno(a)
 $$;
 
 create or replace function public.org_do_aluno(a uuid) returns uuid
 language sql stable security definer set search_path = public, pg_temp as $$
-  select org_id from alunos where id = a
+  select org_id from alunos where id = a and posso_ver_aluno(a)
 $$;
 
--- ---------- Consentimento para fotos ----------
-alter table public.consentimentos add column if not exists fotos boolean not null default false;
+-- Versão anterior deste arquivo guardava a autorização de fotos dentro de consentimentos
+alter table public.consentimentos drop column if exists fotos;
+
+-- ---------- Autorização de fotos (separada do termo geral) ----------
+create table if not exists public.consentimentos_fotos (
+  id             uuid primary key default gen_random_uuid(),
+  aluno_id       uuid not null references public.alunos(id) on delete cascade,
+  meio           text not null check (meio in ('eletronico','papel')),
+  aceito_em      timestamptz not null default now(),
+  registrado_por uuid not null default auth.uid() references auth.users(id),
+  revogado_em    timestamptz
+);
 
 create or replace function public.tem_consentimento_fotos(a uuid) returns boolean
 language sql stable security definer set search_path = public, pg_temp as $$
-  select exists(select 1 from consentimentos where aluno_id = a and revogado_em is null and fotos)
+  select posso_ver_aluno(a) and tem_consentimento(a)
+     and exists(select 1 from consentimentos_fotos where aluno_id = a and revogado_em is null)
 $$;
 
--- ---------- PDFs enviados pelo aluno ----------
+create or replace function public.carimbar_cons_fotos() returns trigger
+language plpgsql security invoker set search_path = public, pg_temp as $$
+begin
+  if current_user in ('authenticated','anon') then
+    new.registrado_por := auth.uid(); new.aceito_em := now(); new.revogado_em := null;
+  end if;
+  return new;
+end $$;
+drop trigger if exists trg_carimbar_cons_fotos on public.consentimentos_fotos;
+create trigger trg_carimbar_cons_fotos before insert on public.consentimentos_fotos for each row execute function public.carimbar_cons_fotos();
+
+-- ---------- PDFs enviados ----------
 create table if not exists public.envios_pdf (
   id           uuid primary key default gen_random_uuid(),
   org_id       uuid not null references public.organizacoes(id) on delete cascade,
@@ -41,7 +75,7 @@ create index if not exists envios_pdf_aluno on public.envios_pdf (aluno_id, envi
 
 create or replace function public.pdfs_pendentes(a uuid) returns int
 language sql stable security definer set search_path = public, pg_temp as $$
-  select count(*)::int from envios_pdf where aluno_id = a and status = 'pendente'
+  select case when posso_ver_aluno(a) then (select count(*)::int from envios_pdf where aluno_id = a and status = 'pendente') end
 $$;
 
 create or replace function public.carimbar_envio() returns trigger
@@ -60,6 +94,19 @@ end $$;
 drop trigger if exists trg_carimbar_envio on public.envios_pdf;
 create trigger trg_carimbar_envio before insert or update on public.envios_pdf for each row execute function public.carimbar_envio();
 
+-- Limite de 10 pendentes por aluno, com trava contra envios simultâneos e em lote
+create or replace function public.limitar_envios() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  perform pg_advisory_xact_lock(hashtext('envios_pdf:' || new.aluno_id::text));
+  if (select count(*) from envios_pdf where aluno_id = new.aluno_id and status = 'pendente') >= 10 then
+    raise exception 'limite de PDFs pendentes';
+  end if;
+  return new;
+end $$;
+drop trigger if exists trg_limitar_envios on public.envios_pdf;
+create trigger trg_limitar_envios before insert on public.envios_pdf for each row execute function public.limitar_envios();
+
 -- ---------- Fotos ----------
 create table if not exists public.fotos (
   id         uuid primary key default gen_random_uuid(),
@@ -67,7 +114,7 @@ create table if not exists public.fotos (
   aluno_id   uuid not null references public.alunos(id) on delete cascade,
   caminho    text not null unique,
   posicao    text not null default 'frente' check (posicao in ('frente','costas','lado_d','lado_e','outra')),
-  data       date not null default current_date check (data <= current_date + 1),
+  data       date not null default current_date check (data >= '2000-01-01' and data <= current_date + 1),
   criado_em  timestamptz not null default now(),
   criado_por uuid default auth.uid()
 );
@@ -77,7 +124,7 @@ create index if not exists fotos_aluno on public.fotos (aluno_id, data desc);
 create table if not exists public.aulas (
   id           uuid primary key default gen_random_uuid(),
   org_id       uuid not null references public.organizacoes(id) on delete cascade,
-  professor_id uuid not null references public.membros(id) on delete cascade,
+  professor_id uuid not null references public.membros(id) on delete restrict,
   titulo       text not null check (length(trim(titulo)) between 2 and 80),
   dias_semana  smallint[] not null check (array_length(dias_semana,1) between 1 and 7 and dias_semana <@ array[0,1,2,3,4,5,6]::smallint[]),
   hora         time not null,
@@ -127,21 +174,9 @@ $$;
 
 create or replace function public.aula_ocorre(a uuid, d date) returns boolean
 language sql stable security definer set search_path = public, pg_temp as $$
-  select exists(select 1 from aulas where id = a and ativa and d >= inicio and (fim is null or d <= fim)
+  select (gerencio_aula(a) or participo_aula(a)) and exists(select 1 from aulas where id = a and ativa and d >= inicio and (fim is null or d <= fim)
                 and extract(dow from d)::smallint = any(dias_semana))
 $$;
-
-create or replace function public.carimbar_presenca() returns trigger
-language plpgsql security invoker set search_path = public, pg_temp as $$
-begin
-  if current_user in ('authenticated','anon') then
-    new.respondido_em := now();
-    if tg_op = 'UPDATE' then new.aula_id := old.aula_id; new.aluno_id := old.aluno_id; new.data := old.data; end if;
-  end if;
-  return new;
-end $$;
-drop trigger if exists trg_carimbar_presenca on public.presencas;
-create trigger trg_carimbar_presenca before insert or update on public.presencas for each row execute function public.carimbar_presenca();
 
 create or replace function public.carimbar_aviso() returns trigger
 language plpgsql security invoker set search_path = public, pg_temp as $$
@@ -152,35 +187,163 @@ end $$;
 drop trigger if exists trg_carimbar_aviso on public.avisos_aula;
 create trigger trg_carimbar_aviso before insert on public.avisos_aula for each row execute function public.carimbar_aviso();
 
+-- Professor da aula precisa ser do mesmo estúdio
 create or replace function public.proteger_aula() returns trigger
 language plpgsql security invoker set search_path = public, pg_temp as $$
 begin
-  if current_user in ('authenticated','anon') and tg_op = 'UPDATE' then
-    new.org_id := old.org_id; new.criado_em := old.criado_em;
+  if current_user in ('authenticated','anon') then
+    if tg_op = 'UPDATE' then new.org_id := old.org_id; new.criado_em := old.criado_em; end if;
+    if not exists(select 1 from membros where id = new.professor_id and org_id = new.org_id) then
+      raise exception 'professor de outro estúdio';
+    end if;
   end if;
   return new;
 end $$;
 drop trigger if exists trg_proteger_aula on public.aulas;
-create trigger trg_proteger_aula before update on public.aulas for each row execute function public.proteger_aula();
+create trigger trg_proteger_aula before insert or update on public.aulas for each row execute function public.proteger_aula();
+
+-- Presença: o aluno responde por esta função (insere ou troca a resposta)
+create or replace function public.responder_presenca(p_aula uuid, p_data date, p_resposta text)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare a uuid;
+begin
+  select aa.aluno_id into a from aula_alunos aa join alunos al on al.id = aa.aluno_id
+  where aa.aula_id = p_aula and al.user_id = auth.uid() limit 1;
+  if a is null or p_resposta not in ('vou','nao_vou') then raise exception 'sem permissão'; end if;
+  if p_data < hoje_br() or p_data > hoje_br() + 60 or not aula_ocorre(p_aula, p_data) then raise exception 'data fora da agenda'; end if;
+  insert into presencas(aula_id, aluno_id, data, resposta) values (p_aula, a, p_data, p_resposta)
+  on conflict (aula_id, aluno_id, data) do update set resposta = excluded.resposta, respondido_em = now();
+end $$;
+
+-- ---------- Diário do aluno ----------
+create table if not exists public.diario_aluno (
+  id        uuid primary key default gen_random_uuid(),
+  org_id    uuid not null references public.organizacoes(id) on delete cascade,
+  aluno_id  uuid not null references public.alunos(id) on delete cascade,
+  data      date not null default current_date,
+  peso      numeric(5,2) check (peso is null or peso between 25 and 300),
+  sono      text check (sono is null or sono in ('bom','regular','ruim')),
+  dor       smallint check (dor is null or dor between 0 and 10),
+  dor_local text[] check (dor_local is null or dor_local <@ array['ombro','cotovelo','punho','coluna_cervical','coluna_lombar','quadril','joelho','tornozelo','outro']),
+  cansaco   text check (cansaco is null or cansaco in ('baixo','moderado','alto')),
+  treino    text check (treino is null or treino in ('nao','leve','moderado','intenso')),
+  criado_em timestamptz not null default now(),
+  unique (aluno_id, data)
+);
+
+create or replace function public.salvar_diario(p_aluno uuid, p_peso numeric, p_sono text, p_dor smallint, p_dor_local text[], p_cansaco text, p_treino text)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if not (sou_o_aluno(p_aluno) and tem_consentimento(p_aluno)) then raise exception 'sem permissão'; end if;
+  insert into diario_aluno(org_id, aluno_id, data, peso, sono, dor, dor_local, cansaco, treino)
+  values ((select org_id from alunos where id = p_aluno), p_aluno, hoje_br(), p_peso, p_sono, p_dor, p_dor_local, p_cansaco, p_treino)
+  on conflict (aluno_id, data) do update set peso = excluded.peso, sono = excluded.sono, dor = excluded.dor,
+    dor_local = excluded.dor_local, cansaco = excluded.cansaco, treino = excluded.treino;
+end $$;
+
+-- ---------- Anamnese que o aluno atualiza quando quiser ----------
+drop function if exists public.atualizar_pre(jsonb, jsonb);
+create or replace function public.atualizar_pre(p_aluno uuid, p_anamnese jsonb, p_parq jsonb)
+returns uuid language plpgsql security definer set search_path = public, pg_temp as $$
+declare o uuid; r uuid; an jsonb; pq jsonb;
+  chaves text[] := array['nivel','tabSit','tabCig','tabTempo','tabParou','afAtual','refeicoes','alimObs','riscoPes','riscoFam','sono','estresse','objetivo','afPret','tempo','sessoes','intens','condicoes','dores','cirurgia','medic'];
+begin
+  if not (sou_o_aluno(p_aluno) and tem_consentimento(p_aluno)) then raise exception 'sem permissão'; end if;
+  select org_id into o from alunos where id = p_aluno;
+  select coalesce(jsonb_object_agg(key, value), '{}') into an from jsonb_each(coalesce(p_anamnese,'{}'))
+    where key = any(chaves) and ((jsonb_typeof(value) = 'string' and length(value #>> '{}') <= 300)
+                                 or (jsonb_typeof(value) = 'array' and jsonb_array_length(value) <= 15));
+  select coalesce(jsonb_object_agg(key, value), '{}') into pq from jsonb_each(coalesce(p_parq,'{}'))
+    where key ~ '^q[0-6]$' and value #>> '{}' in ('Sim','Não');
+  update pre_avaliacoes set anamnese = an, parq = pq, criado_em = now()
+  where aluno_id = p_aluno and usada_em is null returning id into r;
+  if r is null then
+    insert into pre_avaliacoes(aluno_id, org_id, anamnese, parq) values (p_aluno, o, an, pq) returning id into r;
+  end if;
+  return r;
+end $$;
+
+-- ---------- Revogação: termo geral e fotos ----------
+-- O app apaga os arquivos do Storage antes de chamar estas funções.
+create or replace function public.revogar_fotos(a uuid)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  if not (sou_o_aluno(a) or gerencio_aluno(a)) then raise exception 'sem permissão'; end if;
+  update consentimentos_fotos set revogado_em = now() where aluno_id = a and revogado_em is null;
+  delete from fotos where aluno_id = a;
+  insert into log_acesso(org_id, user_id, acao, tabela, registro) values ((select org_id from alunos where id = a), auth.uid(), 'revogar_fotos', 'alunos', a);
+end $$;
+
+create or replace function public.revogar_consentimento(a uuid)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare o uuid;
+begin
+  if not (sou_o_aluno(a) or gerencio_aluno(a)) then raise exception 'sem permissão'; end if;
+  update consentimentos set revogado_em = now() where aluno_id = a and revogado_em is null;
+  update consentimentos_fotos set revogado_em = now() where aluno_id = a and revogado_em is null;
+  delete from pre_avaliacoes where aluno_id = a and usada_em is null;
+  delete from fotos where aluno_id = a;
+  delete from envios_pdf where aluno_id = a;
+  select org_id into o from alunos where id = a;
+  insert into log_acesso(org_id, user_id, acao, tabela, registro) values (o, auth.uid(), 'revogar_consentimento', 'alunos', a);
+end $$;
+
+-- Registro de visualização de fotos e PDFs
+create or replace function public.registrar_acesso(p_acao text, p_tabela text, p_registro uuid)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare o uuid; a uuid;
+begin
+  if p_acao not in ('ver_relatorio','ver_aluno','exportar_dados','ver_fotos','ver_pdf') or p_tabela not in ('avaliacoes','alunos') then return; end if;
+  if p_tabela = 'avaliacoes' then select org_id, aluno_id into o, a from avaliacoes where id = p_registro;
+  else select org_id, id into o, a from alunos where id = p_registro; end if;
+  if a is null or not (gerencio_aluno(a) or sou_o_aluno(a)) then return; end if;
+  insert into log_acesso(org_id, user_id, acao, tabela, registro) values (o, auth.uid(), p_acao, p_tabela, p_registro);
+end $$;
+
+-- ---------- Auditoria das tabelas novas ----------
+create or replace function public.auditar_simples() returns trigger
+language plpgsql security definer set search_path = public, pg_temp as $$
+begin
+  insert into log_acesso(org_id, user_id, acao, tabela, registro)
+  values (coalesce(new.org_id, old.org_id), auth.uid(), lower(tg_op), tg_table_name, coalesce(new.id, old.id));
+  return coalesce(new, old);
+end $$;
+drop trigger if exists trg_aud_fotos on public.fotos;
+create trigger trg_aud_fotos after insert or update or delete on public.fotos for each row execute function public.auditar_simples();
+drop trigger if exists trg_aud_envios on public.envios_pdf;
+create trigger trg_aud_envios after insert or update or delete on public.envios_pdf for each row execute function public.auditar_simples();
+drop trigger if exists trg_aud_aulas on public.aulas;
+create trigger trg_aud_aulas after insert or update or delete on public.aulas for each row execute function public.auditar_simples();
+drop trigger if exists trg_aud_diario on public.diario_aluno;
+create trigger trg_aud_diario after insert or update or delete on public.diario_aluno for each row execute function public.auditar_simples();
 
 -- ---------- Regras de acesso ----------
-alter table public.envios_pdf  enable row level security;
-alter table public.fotos       enable row level security;
-alter table public.aulas       enable row level security;
-alter table public.aula_alunos enable row level security;
-alter table public.avisos_aula enable row level security;
-alter table public.presencas   enable row level security;
+alter table public.consentimentos_fotos enable row level security;
+alter table public.envios_pdf   enable row level security;
+alter table public.fotos        enable row level security;
+alter table public.aulas        enable row level security;
+alter table public.aula_alunos  enable row level security;
+alter table public.avisos_aula  enable row level security;
+alter table public.presencas    enable row level security;
+alter table public.diario_aluno enable row level security;
+
+drop policy if exists cf_ler on public.consentimentos_fotos;
+drop policy if exists cf_incluir on public.consentimentos_fotos;
+create policy cf_ler on public.consentimentos_fotos for select using (gerencio_aluno(aluno_id) or sou_o_aluno(aluno_id));
+create policy cf_incluir on public.consentimentos_fotos for insert with check (
+  registrado_por = auth.uid() and tem_consentimento(aluno_id) and (
+    (meio = 'eletronico' and sou_o_aluno(aluno_id) and maior_de_idade(aluno_id)) or (meio = 'papel' and gerencio_aluno(aluno_id))));
 
 drop policy if exists pdf_ler on public.envios_pdf;
 drop policy if exists pdf_incluir on public.envios_pdf;
 drop policy if exists pdf_alterar on public.envios_pdf;
 drop policy if exists pdf_remover on public.envios_pdf;
-create policy pdf_ler on public.envios_pdf for select using (gerencio_aluno(aluno_id) or sou_o_aluno(aluno_id));
+create policy pdf_ler on public.envios_pdf for select using ((gerencio_aluno(aluno_id) and tem_consentimento(aluno_id)) or sou_o_aluno(aluno_id));
 create policy pdf_incluir on public.envios_pdf for insert with check (
-  org_id = org_do_aluno(aluno_id) and caminho like aluno_id::text || '/pdf/%' and pdfs_pendentes(aluno_id) < 10
-  and ((sou_o_aluno(aluno_id) and tem_consentimento(aluno_id)) or gerencio_aluno(aluno_id)));
-create policy pdf_alterar on public.envios_pdf for update using (gerencio_aluno(aluno_id)) with check (gerencio_aluno(aluno_id));
-create policy pdf_remover on public.envios_pdf for delete using (gerencio_aluno(aluno_id));
+  org_id = org_do_aluno(aluno_id) and tem_consentimento(aluno_id) and (sou_o_aluno(aluno_id) or gerencio_aluno(aluno_id))
+  and caminho ~ ('^' || aluno_id::text || '/pdf/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.pdf$'));
+create policy pdf_alterar on public.envios_pdf for update using (gerencio_aluno(aluno_id) and tem_consentimento(aluno_id)) with check (gerencio_aluno(aluno_id));
+create policy pdf_remover on public.envios_pdf for delete using (gerencio_aluno(aluno_id) or (sou_o_aluno(aluno_id) and status = 'pendente'));
 
 drop policy if exists foto_ler on public.fotos;
 drop policy if exists foto_incluir on public.fotos;
@@ -188,10 +351,10 @@ drop policy if exists foto_alterar on public.fotos;
 drop policy if exists foto_remover on public.fotos;
 create policy foto_ler on public.fotos for select using ((gerencio_aluno(aluno_id) and tem_consentimento_fotos(aluno_id)) or sou_o_aluno(aluno_id));
 create policy foto_incluir on public.fotos for insert with check (
-  org_id = org_do_aluno(aluno_id) and caminho like aluno_id::text || '/foto/%'
-  and gerencio_aluno(aluno_id) and tem_consentimento_fotos(aluno_id));
+  org_id = org_do_aluno(aluno_id) and gerencio_aluno(aluno_id) and tem_consentimento_fotos(aluno_id)
+  and caminho ~ ('^' || aluno_id::text || '/foto/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$'));
 create policy foto_alterar on public.fotos for update using (gerencio_aluno(aluno_id) and tem_consentimento_fotos(aluno_id)) with check (gerencio_aluno(aluno_id));
-create policy foto_remover on public.fotos for delete using (gerencio_aluno(aluno_id));
+create policy foto_remover on public.fotos for delete using (gerencio_aluno(aluno_id) or sou_o_aluno(aluno_id));
 
 drop policy if exists aula_ler on public.aulas;
 drop policy if exists aula_incluir on public.aulas;
@@ -222,14 +385,20 @@ drop policy if exists pr_ler on public.presencas;
 drop policy if exists pr_incluir on public.presencas;
 drop policy if exists pr_alterar on public.presencas;
 create policy pr_ler on public.presencas for select using (gerencio_aula(aula_id) or sou_o_aluno(aluno_id));
-create policy pr_incluir on public.presencas for insert with check (
-  sou_o_aluno(aluno_id) and exists(select 1 from public.aula_alunos aa where aa.aula_id = presencas.aula_id and aa.aluno_id = presencas.aluno_id)
-  and data between current_date and current_date + 60 and aula_ocorre(aula_id, data));
-create policy pr_alterar on public.presencas for update using (sou_o_aluno(aluno_id) and data >= current_date)
-  with check (sou_o_aluno(aluno_id) and data >= current_date);
+-- escrita só pela função responder_presenca
+
+drop policy if exists di_ler on public.diario_aluno;
+drop policy if exists di_incluir on public.diario_aluno;
+drop policy if exists di_alterar on public.diario_aluno;
+drop policy if exists di_remover on public.diario_aluno;
+create policy di_ler on public.diario_aluno for select using ((gerencio_aluno(aluno_id) and tem_consentimento(aluno_id)) or sou_o_aluno(aluno_id));
+create policy di_remover on public.diario_aluno for delete using (sou_o_aluno(aluno_id));
+-- escrita só pela função salvar_diario
 
 -- ---------- Permissões das tabelas ----------
-revoke all on public.envios_pdf, public.fotos, public.aulas, public.aula_alunos, public.avisos_aula, public.presencas from anon;
+revoke all on public.consentimentos_fotos, public.envios_pdf, public.fotos, public.aulas, public.aula_alunos,
+  public.avisos_aula, public.presencas, public.diario_aluno from anon, authenticated;
+grant select, insert on public.consentimentos_fotos to authenticated;
 grant select, insert, delete on public.envios_pdf to authenticated;
 grant update (status) on public.envios_pdf to authenticated;
 grant select, insert, delete on public.fotos to authenticated;
@@ -237,87 +406,48 @@ grant update (posicao, data) on public.fotos to authenticated;
 grant select, insert, update, delete on public.aulas to authenticated;
 grant select, insert, delete on public.aula_alunos to authenticated;
 grant select, insert, delete on public.avisos_aula to authenticated;
-grant select, insert on public.presencas to authenticated;
-grant update (resposta) on public.presencas to authenticated;
+grant select on public.presencas to authenticated;
+grant select, delete on public.diario_aluno to authenticated;
 
 do $$ declare f text; begin
   for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-           where n.nspname = 'public' and p.proname in ('org_do_aluno','tem_consentimento_fotos','pdfs_pendentes','gerencio_aula','participo_aula','aula_ocorre')
+           where n.nspname = 'public' and p.proname in ('hoje_br','posso_ver_aluno','org_do_aluno','tem_consentimento_fotos','pdfs_pendentes','gerencio_aula','participo_aula','aula_ocorre','responder_presenca','salvar_diario','atualizar_pre','revogar_fotos','revogar_consentimento')
   loop execute format('revoke all on function %s from public, anon', f); execute format('grant execute on function %s to authenticated', f); end loop;
   for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-           where n.nspname = 'public' and p.proname in ('carimbar_envio','carimbar_presenca','carimbar_aviso','proteger_aula')
+           where n.nspname = 'public' and p.proname in ('carimbar_envio','carimbar_aviso','proteger_aula','carimbar_cons_fotos','limitar_envios','auditar_simples')
   loop execute format('revoke all on function %s from public, anon, authenticated', f); end loop;
 end $$;
 
-
--- ---------- Diário do aluno e anamnese atualizável ----------
-create table if not exists public.diario_aluno (
-  id        uuid primary key default gen_random_uuid(),
-  org_id    uuid not null references public.organizacoes(id) on delete cascade,
-  aluno_id  uuid not null references public.alunos(id) on delete cascade,
-  data      date not null default current_date,
-  peso      numeric(5,2) check (peso is null or peso between 25 and 300),
-  sono      text check (sono is null or sono in ('bom','regular','ruim')),
-  dor       smallint check (dor is null or dor between 0 and 10),
-  dor_local text[] check (dor_local is null or dor_local <@ array['ombro','cotovelo','punho','coluna_cervical','coluna_lombar','quadril','joelho','tornozelo','outro']),
-  cansaco   text check (cansaco is null or cansaco in ('baixo','moderado','alto')),
-  treino    text check (treino is null or treino in ('nao','leve','moderado','intenso')),
-  criado_em timestamptz not null default now(),
-  unique (aluno_id, data)
-);
-alter table public.diario_aluno enable row level security;
-drop policy if exists di_ler on public.diario_aluno;
-drop policy if exists di_incluir on public.diario_aluno;
-drop policy if exists di_alterar on public.diario_aluno;
-drop policy if exists di_remover on public.diario_aluno;
-create policy di_ler on public.diario_aluno for select using (gerencio_aluno(aluno_id) or sou_o_aluno(aluno_id));
-create policy di_incluir on public.diario_aluno for insert with check (
-  sou_o_aluno(aluno_id) and tem_consentimento(aluno_id) and org_id = org_do_aluno(aluno_id)
-  and data between current_date - 7 and current_date);
-create policy di_alterar on public.diario_aluno for update using (sou_o_aluno(aluno_id) and data >= current_date - 7)
-  with check (sou_o_aluno(aluno_id) and tem_consentimento(aluno_id) and data between current_date - 7 and current_date);
-create policy di_remover on public.diario_aluno for delete using (sou_o_aluno(aluno_id));
-revoke all on public.diario_aluno from anon;
-grant select, insert, delete on public.diario_aluno to authenticated;
-grant update (peso, sono, dor, dor_local, cansaco, treino) on public.diario_aluno to authenticated;
-
--- O aluno atualiza a própria anamnese quando quiser (substitui o envio pendente)
-create or replace function public.atualizar_pre(p_anamnese jsonb, p_parq jsonb)
-returns uuid language plpgsql security definer set search_path = public, pg_temp as $$
-declare a uuid; o uuid; r uuid;
-begin
-  select id, org_id into a, o from alunos where user_id = auth.uid() order by criado_em limit 1;
-  if a is null then raise exception 'sem permissão'; end if;
-  if not tem_consentimento(a) then raise exception 'sem permissão'; end if;
-  update pre_avaliacoes set anamnese = coalesce(p_anamnese,'{}'), parq = coalesce(p_parq,'{}'), criado_em = now()
-  where aluno_id = a and usada_em is null returning id into r;
-  if r is null then
-    insert into pre_avaliacoes(aluno_id, org_id, anamnese, parq) values (a, o, coalesce(p_anamnese,'{}'), coalesce(p_parq,'{}')) returning id into r;
-  end if;
-  return r;
-end $$;
-revoke all on function public.atualizar_pre(jsonb, jsonb) from public, anon;
-grant execute on function public.atualizar_pre(jsonb, jsonb) to authenticated;
-
 -- ---------- Storage: bucket privado e regras dos arquivos ----------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('avaliacao', 'avaliacao', false, 10485760, array['application/pdf','image/jpeg','image/png','image/webp'])
+values ('avaliacao', 'avaliacao', false, 10485760, array['application/pdf','image/jpeg'])
 on conflict (id) do update set public = false, file_size_limit = excluded.file_size_limit, allowed_mime_types = excluded.allowed_mime_types;
+
+-- O arquivo só entra se a linha correspondente já existe e o nome segue o padrão
+create or replace function public.arquivo_registrado(nome text) returns boolean
+language sql stable security definer set search_path = public, pg_temp as $$
+  select case
+    when nome ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/pdf/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.pdf$'
+      then exists(select 1 from envios_pdf e where e.caminho = nome and e.status = 'pendente'
+                  and (sou_o_aluno(e.aluno_id) or gerencio_aluno(e.aluno_id)) and tem_consentimento(e.aluno_id))
+    when nome ~ '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/foto/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$'
+      then exists(select 1 from fotos f where f.caminho = nome and gerencio_aluno(f.aluno_id) and tem_consentimento_fotos(f.aluno_id))
+    else false end
+$$;
+revoke all on function public.arquivo_registrado(text) from public, anon;
+grant execute on function public.arquivo_registrado(text) to authenticated;
 
 drop policy if exists setia_arq_ler on storage.objects;
 drop policy if exists setia_arq_incluir on storage.objects;
 drop policy if exists setia_arq_remover on storage.objects;
 create policy setia_arq_ler on storage.objects for select to authenticated using (
   bucket_id = 'avaliacao' and (
-    ((storage.foldername(name))[2] = 'pdf' and (gerencio_aluno(public.uuid_ou_nulo((storage.foldername(name))[1])) or sou_o_aluno(public.uuid_ou_nulo((storage.foldername(name))[1]))))
-    or ((storage.foldername(name))[2] = 'foto' and ((gerencio_aluno(public.uuid_ou_nulo((storage.foldername(name))[1])) and tem_consentimento_fotos(public.uuid_ou_nulo((storage.foldername(name))[1])))
+    ((storage.foldername(name))[2] = 'pdf' and ((gerencio_aluno(public.uuid_ou_nulo((storage.foldername(name))[1])) and tem_consentimento(public.uuid_ou_nulo((storage.foldername(name))[1])))
+                                                  or sou_o_aluno(public.uuid_ou_nulo((storage.foldername(name))[1]))))
+    or ((storage.foldername(name))[2] = 'foto' and (tem_consentimento_fotos(public.uuid_ou_nulo((storage.foldername(name))[1]))
                                                      or sou_o_aluno(public.uuid_ou_nulo((storage.foldername(name))[1]))))));
 create policy setia_arq_incluir on storage.objects for insert to authenticated with check (
-  bucket_id = 'avaliacao' and (
-    ((storage.foldername(name))[2] = 'pdf' and lower(name) like '%.pdf'
-      and ((sou_o_aluno(public.uuid_ou_nulo((storage.foldername(name))[1])) and tem_consentimento(public.uuid_ou_nulo((storage.foldername(name))[1])))
-           or gerencio_aluno(public.uuid_ou_nulo((storage.foldername(name))[1]))))
-    or ((storage.foldername(name))[2] = 'foto' and gerencio_aluno(public.uuid_ou_nulo((storage.foldername(name))[1]))
-        and tem_consentimento_fotos(public.uuid_ou_nulo((storage.foldername(name))[1])))));
+  bucket_id = 'avaliacao' and public.arquivo_registrado(name));
 create policy setia_arq_remover on storage.objects for delete to authenticated using (
-  bucket_id = 'avaliacao' and gerencio_aluno(public.uuid_ou_nulo((storage.foldername(name))[1])));
+  bucket_id = 'avaliacao' and (gerencio_aluno(public.uuid_ou_nulo((storage.foldername(name))[1]))
+                               or sou_o_aluno(public.uuid_ou_nulo((storage.foldername(name))[1]))));

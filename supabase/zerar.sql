@@ -5,7 +5,7 @@
 -- =====================================================================
 drop trigger if exists trg_vincular_conta on auth.users;
 
-drop table if exists public.diario_aluno, public.presencas, public.avisos_aula, public.aula_alunos, public.aulas, public.fotos, public.envios_pdf, public.solicitacoes, public.admins_plataforma, public.pre_avaliacoes, public.notas_avaliacao, public.log_acesso,
+drop table if exists public.consentimentos_fotos, public.diario_aluno, public.presencas, public.avisos_aula, public.aula_alunos, public.aulas, public.fotos, public.envios_pdf, public.solicitacoes, public.admins_plataforma, public.pre_avaliacoes, public.notas_avaliacao, public.log_acesso,
   public.avaliacoes, public.consentimentos, public.alunos, public.membros,
   public.organizacoes cascade;
 
@@ -19,7 +19,7 @@ do $$ declare f record; begin
       'registrar_acesso','revogar_consentimento','marcar_pre_usada',
       'excluir_aluno_definitivo','auditar','proteger_aluno','proteger_membro',
       'carimbar_consentimento','carimbar_avaliacao','proteger_org','carimbar_pre',
-      'checar_limite','sou_admin','solicitar_estudio','aprovar_solicitacao','recusar_solicitacao','admin_estudios','admin_alterar_estudio','validar_avaliacao','uuid_ou_nulo','org_do_aluno','tem_consentimento_fotos','pdfs_pendentes','carimbar_envio','gerencio_aula','participo_aula','aula_ocorre','carimbar_presenca','carimbar_aviso','proteger_aula','atualizar_pre')
+      'checar_limite','sou_admin','solicitar_estudio','aprovar_solicitacao','recusar_solicitacao','admin_estudios','admin_alterar_estudio','validar_avaliacao','uuid_ou_nulo','org_do_aluno','tem_consentimento_fotos','pdfs_pendentes','carimbar_envio','gerencio_aula','participo_aula','aula_ocorre','carimbar_presenca','carimbar_aviso','proteger_aula','atualizar_pre','hoje_br','posso_ver_aluno','carimbar_cons_fotos','limitar_envios','responder_presenca','salvar_diario','revogar_fotos','auditar_simples','arquivo_registrado')
   loop
     execute 'drop function ' || f.assinatura || ' cascade';
   end loop;
