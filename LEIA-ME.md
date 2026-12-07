@@ -97,3 +97,14 @@ Só quem você aprova abre estúdio. Depois de rodar o `schema.sql` (ou, num ban
 3. Ao entrar, aparece a tela **Plataforma SETia**: pedidos de acesso (aprovar com plano e limite de alunos, ou recusar) e a lista de estúdios.
 
 O professor que cria conta vê o formulário "Pedir acesso". Depois da aprovação, ele toca em "Verificar de novo" e entra no estúdio dele. A administração vê só contagens, nunca os dados dos alunos.
+
+## PDFs, fotos, agenda e diário
+
+Num banco que já existia, rode `supabase/recursos.sql` no SQL Editor (o `schema.sql` novo já inclui). Ele cria:
+
+- o bucket privado **avaliacao** no Storage (PDFs e fotos, até 10 MB por arquivo);
+- as tabelas de PDFs enviados, fotos, aulas, avisos, presença e diário do aluno, com as regras de acesso;
+- a autorização de fotos dentro do consentimento.
+
+Limites do plano gratuito do Supabase: 1 GB de arquivos. As fotos são reduzidas no celular antes do envio (cerca de 200 a 400 KB cada).
+

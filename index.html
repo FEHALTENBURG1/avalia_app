@@ -55,7 +55,9 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .drawn polyline{stroke-dasharray:1;animation:draw .9s var(--ease) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
-figure.corpoper{margin:8px 0 0;max-width:620px}figure.corpoper svg{width:100%;height:auto;display:block}.corpoper .corpo{fill:var(--sil)}.corpoper .pm{fill:none;stroke:var(--lean);stroke-width:1.6}.corpoper .lider{stroke:var(--strong);stroke-width:.8;fill:none}.corpoper .pv{font:600 12px 'IBM Plex Sans',sans-serif;fill:var(--ink)}.corpoper .pn{font:11px 'IBM Plex Sans',sans-serif;fill:var(--mut)}.corpoper .pd{font-weight:400;fill:var(--mut2)}
+label.btn{display:inline-flex!important;align-items:center;gap:8px;width:auto!important}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}.chips label.chip{position:relative;display:inline-flex!important;align-items:center;gap:6px;min-height:36px;margin:0!important;padding:4px 14px;border:1px solid var(--line);border-radius:18px;background:var(--layer2);cursor:pointer;font-size:14px;color:var(--ink);line-height:1.2}.chips .chip input[type=checkbox]{position:absolute;opacity:0;width:1px!important;height:1px!important;min-height:0!important;pointer-events:none}.chips label.chip:has(input:checked){background:var(--int);border-color:var(--int);color:#fff}.chips label.chip:has(input:checked)::before{content:'✓';font-weight:600}.chips label.chip:has(input:focus-visible){outline:2px solid var(--int);outline-offset:2px}.seg{display:flex;flex-wrap:wrap;gap:1px;margin-top:6px}.seg label{position:relative;display:inline-flex;align-items:center;min-height:36px;padding:4px 14px;background:var(--layer2);cursor:pointer;font-size:14px}.seg input{position:absolute;opacity:0;pointer-events:none}.seg label:has(input:checked){background:var(--int);color:#fff}.seg label:has(input:focus-visible){outline:2px solid var(--int);outline-offset:2px}ul.lista,ul.aulas{list-style:none;margin:8px 0;padding:0}ul.lista li,ul.aulas li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}.galeria figure{margin:0}.galeria .thumb{display:block;width:100%;aspect-ratio:3/4;padding:0;border:0;background:var(--layer2);cursor:zoom-in;overflow:hidden}.galeria img{width:100%;height:100%;object-fit:cover;display:block}.galeria figcaption{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mut)}.aulacard{margin-bottom:12px}#d_dor{width:100%}
+figure.corpoper{margin:8px 0 0;max-width:640px}figure.corpoper svg{width:100%;height:auto;display:block}.corpoper .corpo{fill:var(--sil)}.corpoper .fita{fill:none;stroke:var(--goldk);stroke-width:2.2;stroke-linecap:round}.corpoper .fita.tras{stroke-width:1.2;stroke-dasharray:2 2;opacity:.55}.corpoper .lider{stroke:var(--strong);stroke-width:.8;fill:none}.corpoper .ponta{fill:var(--goldk)}.corpoper .pv{font:600 13px 'IBM Plex Sans',sans-serif;fill:var(--ink)}.corpoper .pn{font:11.5px 'IBM Plex Sans',sans-serif;fill:var(--mut)}.corpoper .pd{font-weight:600;fill:var(--mut2)}.corpoper .pd.perdeu{fill:var(--okc)}.corpoper .pd.ganhou{fill:var(--err)}.corpoper b.perdeu{color:var(--okc)}.corpoper b.ganhou{color:var(--err)}
 input.inval{outline:2px solid var(--err);outline-offset:-2px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -304,7 +306,11 @@ window.__calc=calc;/*CALC_END*/
 const PER=[['ombro','Ombro'],['torax','Tórax'],['cintura','Cintura'],['abdomen','Abdômen'],['quadril','Quadril'],['bracoDR','Braço D relaxado'],['bracoDC','Braço D contraído'],['antebD','Antebraço D'],['bracoER','Braço E relaxado'],['bracoEC','Braço E contraído'],['antebE','Antebraço E'],['coxaD','Coxa proximal D'],['coxaM','Coxa média D'],['pantD','Panturrilha D'],['coxaE','Coxa proximal E'],['pantE','Panturrilha E']];
 const FOLDS=[['pe','Peitoral'],['ax','Axilar média'],['tr','Tricipital'],['se','Subescapular'],['ab','Abdominal'],['si','Suprailíaca (JP7)'],['cx','Coxa'],['sp','Supraespinal (somatotipo)'],['pm','Panturrilha medial (somatotipo)']];
 const PARQ=['Algum médico já disse que você tem problema cardíaco ou pressão alta?','Sente dor no peito em repouso, nas atividades do dia a dia ou ao se exercitar?','Perdeu o equilíbrio por tontura ou perdeu a consciência nos últimos 12 meses?','Tem diagnóstico de outra doença crônica além de cardíaca ou pressão alta?','Usa atualmente medicamento prescrito para doença crônica?','Tem problema ósseo, articular ou muscular que pode piorar com atividade física?','Algum médico disse que você só deve fazer atividade física com supervisão médica?'];
-const ANAM=[['nivel','Nível de atividade','sel',['','Sedentário','Irregularmente ativo','Ativo','Muito ativo']],['tabSit','Tabagismo','sel',['','Não classificado','Nunca fumou','Fumante','Ex-fumante']],['tabCig','Cigarros por dia','num'],['tabTempo','Tempo que fuma ou fumou (anos)','num'],['tabParou','Tempo que parou (anos)','num'],['afAtual','Atividade física atual','txt'],['refeicoes','Refeições por dia','num'],['alimObs','Observação sobre alimentação','txt'],['riscoPes','Fatores de risco pessoais','txt'],['riscoFam','Fatores de risco familiares','txt'],['sono','Qualidade do sono','sel',['','Boa','Regular','Ruim']],['estresse','Nível de estresse','sel',['','Baixo','Moderado','Alto']],['objetivo','Objetivo','txt'],['afPret','Atividade física pretendida','txt'],['tempo','Tempo de prática pretendido','txt'],['sessoes','Sessões por semana','num'],['intens','Intensidade','sel',['','Leve','Moderada','Vigorosa']]];
+const ANAM=[['nivel','Nível de atividade','sel',['','Sedentário','Irregularmente ativo','Ativo','Muito ativo']],['tabSit','Tabagismo','sel',['','Não classificado','Nunca fumou','Fumante','Ex-fumante']],['tabCig','Cigarros por dia','num'],['tabTempo','Tempo que fuma ou fumou (anos)','num'],['tabParou','Tempo que parou (anos)','num'],['afAtual','Atividade física atual','txt'],['refeicoes','Refeições por dia','num'],['alimObs','Observação sobre alimentação','txt'],['riscoPes','Fatores de risco pessoais','txt'],['riscoFam','Fatores de risco familiares','txt'],['sono','Qualidade do sono','sel',['','Boa','Regular','Ruim']],['estresse','Nível de estresse','sel',['','Baixo','Moderado','Alto']],['objetivo','Objetivo','txt'],['afPret','Atividade física pretendida','txt'],['tempo','Tempo de prática pretendido','txt'],['sessoes','Sessões por semana','num'],['intens','Intensidade','sel',['','Leve','Moderada','Vigorosa']],
+ ['condicoes','Condições de saúde','multi',['Pressão alta','Diabetes','Colesterol alto','Doença cardíaca','Asma ou doença pulmonar','Osteoporose','Artrose','Hérnia de disco','Labirintite ou tontura','Gestante','Outra']],
+ ['dores','Dores ou lesões atuais','multi',['Ombro','Cotovelo','Punho ou mão','Pescoço','Lombar','Quadril','Joelho','Tornozelo ou pé','Outra']],
+ ['cirurgia','Cirurgia nos últimos 12 meses','sel',['','Não','Sim']],
+ ['medic','Medicamentos de uso contínuo','multi',['Para pressão','Para diabetes','Anticoagulante','Para colesterol','Para tireoide','Antidepressivo ou ansiolítico','Anti-inflamatório frequente','Outro']]];
 
 const P4={ombro:[120.4,118.5,117.8,118],torax:[107,105.8,104.8,106],cintura:[99,97.8,98.4,99.3],abdomen:[102.6,101.5,97.3,101],quadril:[105.5,104.7,103.4,106.5],bracoDR:[35.8,35.4,33.8,35],bracoDC:[36,35.8,35.3,36],antebD:[29,29,28.8,26],bracoER:[35,34.9,32.5,35],bracoEC:[35.4,35.3,34.8,35],antebE:[28.8,28.4,28.4,28.8],coxaD:[64.5,63.4,62.4,65],pantD:[40.8,40,39.8,40.8],coxaE:[63.5,63.9,61.5,63.5],pantE:[40.3,40,39.9,40]};
 function seed(){
@@ -318,11 +324,13 @@ function seed(){
 const TERMO_VERSAO='v1-2026-12';
 const TERMO=org=>`<p><b>Controlador dos dados:</b> ${esc(org||'o estúdio em que você treina')}, por meio do responsável técnico. <b>Operadora:</b> SETia, que hospeda o aplicativo em servidor no Brasil (São Paulo).</p>
 <p>Para acompanhar sua evolução, seu professor registra neste aplicativo dados pessoais e de saúde: nome, data de nascimento, sexo, respostas da anamnese e do PAR-Q, peso, altura, dobras cutâneas, diâmetros ósseos e perímetros.</p>
+<p><b>Fotos (opcional).</b> Só com a sua autorização à parte, o professor pode guardar fotos de acompanhamento. Elas ficam em área privada, só você e seus professores veem, e não entram no relatório em PDF. Você pode retirar essa autorização a qualquer momento.</p>
+<p><b>Arquivos e diário.</b> Você pode enviar PDFs de avaliações anteriores e registrar um diário (peso, sono, dor, cansaço, treino). Seu professor usa essas informações só para o seu acompanhamento.</p>
 <p><b>Finalidade.</b> Os dados servem só para avaliar sua composição corporal, planejar seu treino e mostrar sua evolução. Não são vendidos nem usados para publicidade.</p>
 <p><b>Quem acessa.</b> Você e os professores responsáveis pelo seu acompanhamento. Cada acesso e cada alteração ficam registrados.</p>
 <p><b>Guarda.</b> Os dados ficam enquanto você for aluno e por até 12 meses depois, salvo se você pedir a exclusão antes.</p>
 <p><b>Seus direitos (LGPD, art. 18).</b> Você pode ver, corrigir e pedir a exclusão dos seus dados, e retirar este consentimento a qualquer momento, pelo botão Retirar consentimento no app ou falando com seu professor. Você também pode baixar seus dados pelo app. Sem o consentimento, novas avaliações não podem ser registradas.</p>`;
-let DB={students:[],evals:[],members:[],consents:{},org:{},pres:[]},ME=null,RECOVERY=/type=recovery/.test(location.hash);
+let DB={students:[],evals:[],members:[],consents:{},fotosOk:{},org:{},pres:[]},ME=null,RECOVERY=/type=recovery/.test(location.hash);
 const mapS=r=>({id:r.id,name:r.nome,sex:r.sexo,dob:r.nascimento,mat:r.matricula||'',email:r.email||'',profId:r.professor_id,orgId:r.org_id,phone:r.telefone||'',goals:r.metas||{},reval:r.reaval_dias||90});
 const mapE=r=>({id:r.id,studentId:r.aluno_id,date:r.data,evaluator:r.avaliador_nome,weight:+r.peso,height:+r.altura,anam:r.anamnese||{},parq:r.parq||{},folds:r.dobras||{},diam:r.diametros||{},perim:r.perimetros||{},imported:r.importado,protocol:r.protocolo||'jp7',foldsRaw:r.dobras_medidas||{},notes:''});
 const ERROS=[[/Invalid login/i,'E-mail ou senha incorretos.'],[/Email not confirmed/i,'Confirme seu e-mail pelo link que enviamos antes de entrar.'],[/row-level security|sem permiss/i,'Sem permissão para esta ação. Se for uma avaliação, confira se o aluno deu o consentimento.'],[/duplicate key|already registered/i,'Já existe um cadastro com este e-mail.'],[/limite de alunos/i,'O limite de alunos do seu plano foi atingido.'],[/Password should be/i,'A senha precisa ter pelo menos 6 caracteres.'],[/Failed to fetch|NetworkError/i,'Sem conexão com o servidor. Verifique a internet e tente de novo.']];
@@ -340,14 +348,14 @@ function demoAPI(){
     async session(){let e=null;try{e=sessionStorage.getItem('setia_me')}catch(_){}return who(D.users.find(x=>x.email===e))},
     async login(email,pass){const u=D.users.find(x=>x.email===email.trim().toLowerCase()&&x.pass===pass);if(!u)throw new Error('E-mail ou senha incorretos.');try{sessionStorage.setItem('setia_me',u.email)}catch(_){}return who(u)},
     async logout(){try{sessionStorage.removeItem('setia_me')}catch(_){}},
-    async load(){const priv=ME.role!=='admin';DB.students=D.students.filter(s=>ME.role==='aluno'?s.id===ME.studentId:(ME.papel==='dono'||s.profId===ME.memberId)).sort((a,b)=>a.name.localeCompare(b.name));DB.evals=D.evals.filter(e=>DB.students.some(s=>s.id===e.studentId)).map(e=>priv?{...e,notes:''}:e);DB.members=ME.role==='admin'?D.members:[];DB.consents=Object.fromEntries(D.consents.map(c=>[c,true]));DB.org={...D.org};DB.pres=D.pres.filter(p=>!p.usedAt&&DB.students.some(s=>s.id===p.studentId))},
-    async saveStudent(t,paper){let id=t.id;if(id)Object.assign(D.students.find(x=>x.id===id),t);else{id=uid('s');D.students.push({...t,id,profId:ME.memberId})}
+    async load(){const priv=ME.role!=='admin';DB.students=D.students.filter(s=>ME.role==='aluno'?s.id===ME.studentId:(ME.papel==='dono'||s.profId===ME.memberId)).sort((a,b)=>a.name.localeCompare(b.name));DB.evals=D.evals.filter(e=>DB.students.some(s=>s.id===e.studentId)).map(e=>priv?{...e,notes:''}:e);DB.members=ME.role==='admin'?D.members:[];DB.consents=Object.fromEntries(D.consents.map(c=>[c,true]));DB.fotosOk=Object.fromEntries((D.fotosOk||[]).map(c=>[c,true]));DB.org={...D.org};DB.pres=D.pres.filter(p=>!p.usedAt&&DB.students.some(s=>s.id===p.studentId))},
+    async saveStudent(t,paper,fotosPapel){let id=t.id;if(id)Object.assign(D.students.find(x=>x.id===id),t);else{id=uid('s');D.students.push({...t,id,profId:ME.memberId})}
       if(t.email&&!D.users.some(u=>u.email===t.email))D.users.push({email:t.email,pass:'1234',role:'aluno',name:t.name,studentId:id});
-      if(paper&&!D.consents.includes(id))D.consents.push(id);save();return id},
+      if(paper&&!D.consents.includes(id)){D.consents.push(id);if(fotosPapel){D.fotosOk=D.fotosOk||[];D.fotosOk.push(id)}}save();return id},
     async deleteStudent(id){D.students=D.students.filter(x=>x.id!==id);D.evals=D.evals.filter(x=>x.studentId!==id);D.consents=D.consents.filter(x=>x!==id);D.users=D.users.filter(x=>x.studentId!==id);save()},
     async saveEval(e){if(!e.id){e.id=uid('e');D.evals.push(e)}else{const i=D.evals.findIndex(x=>x.id===e.id);D.evals[i]=e}save();return e.id},
     async deleteEval(id){D.evals=D.evals.filter(x=>x.id!==id);save()},
-    async consent(sid){if(!D.consents.includes(sid))D.consents.push(sid);save()},
+    async consent(sid,fotos){if(!D.consents.includes(sid))D.consents.push(sid);if(fotos){D.fotosOk=D.fotosOk||[];if(!D.fotosOk.includes(sid))D.fotosOk.push(sid)}save()},
     async adminData(){const m={id:'o1',nome:D.org.name||'Estúdio demonstração',...D.plat.main,criado_em:'2026-01-01',dono_email:'professor@demo.setia',professores:D.members.length,alunos:D.students.length,avaliacoes:D.evals.length};return {reqs:D.plat.reqs.filter(r=>r.status==='pendente'),orgs:[m,...D.plat.orgs]}},
     async approve(id,plano,lim){const r=D.plat.reqs.find(x=>x.id===id&&x.status==='pendente');if(!r)throw new Error('Pedido não encontrado ou já decidido.');r.status='aprovada';D.plat.orgs.unshift({id:uid('o'),nome:r.nome_estudio,plano,limite_alunos:lim,criado_em:new Date().toISOString(),dono_email:r.email,professores:1,alunos:0,avaliacoes:0});save()},
     async reject(id){const r=D.plat.reqs.find(x=>x.id===id&&x.status==='pendente');if(!r)throw new Error('Pedido não encontrado ou já decidido.');r.status='recusada';save()},
@@ -358,7 +366,27 @@ function demoAPI(){
     async savePre(p){D.pres=D.pres.filter(x=>!(x.studentId===p.studentId&&!x.usedAt));D.pres.push({...p,id:uid('p'),createdAt:today()});save()},
     async usePre(id){const p=D.pres.find(x=>x.id===id);if(p){p.usedAt=today();save()}},
     async revoke(sid){D.consents=D.consents.filter(x=>x!==sid);save()},
-    async reset(){D=seed();save()}
+    async reset(){D=seed();save()},
+    async diario(sid){return (D.diario||[]).filter(x=>x.aluno_id===sid).sort((a,b)=>a.data<b.data?1:-1)},
+    async salvarDiario(sid,x){D.diario=(D.diario||[]).filter(y=>!(y.aluno_id===sid&&y.data===x.data));D.diario.push({...x,aluno_id:sid,id:uid('d')});save()},
+    async aulas(){return (D.aulas||[]).map(a=>({...a,alunos:(D.aa||[]).filter(x=>x.aula_id===a.id).map(x=>x.aluno_id)})).filter(a=>ME.role!=='aluno'||a.alunos.includes(ME.studentId))},
+    async minhasAulas(){const A=await this.aulas(),ids=A.map(a=>a.id);return {aulas:A,avisos:(D.avisos||[]).filter(v=>ids.includes(v.aula_id)).sort((a,b)=>a.criado_em<b.criado_em?1:-1),presencas:(D.presencas||[]).filter(p=>p.aluno_id===ME.studentId)}},
+    async salvarAula(a){D.aulas=D.aulas||[];D.aa=D.aa||[];const id=a.id||uid('a'),{alunos,...r}=a;D.aulas=D.aulas.filter(x=>x.id!==id);D.aulas.push({...r,id});D.aa=D.aa.filter(x=>x.aula_id!==id).concat(alunos.map(al=>({aula_id:id,aluno_id:al})));save()},
+    async excluirAula(id){D.aulas=(D.aulas||[]).filter(x=>x.id!==id);D.aa=(D.aa||[]).filter(x=>x.aula_id!==id);D.avisos=(D.avisos||[]).filter(x=>x.aula_id!==id);D.presencas=(D.presencas||[]).filter(x=>x.aula_id!==id);save()},
+    async avisos(){return (D.avisos||[]).slice().sort((a,b)=>a.criado_em<b.criado_em?1:-1)},
+    async publicarAviso(aula,data,texto){D.avisos=D.avisos||[];D.avisos.push({id:uid('v'),aula_id:aula,data,texto,criado_em:new Date().toISOString()});save()},
+    async presencasProf(i,f){return (D.presencas||[]).filter(p=>p.data>=i&&p.data<=f)},
+    async presenca(aula,sid,data,resp){D.presencas=(D.presencas||[]).filter(p=>!(p.aula_id===aula&&p.aluno_id===sid&&p.data===data));D.presencas.push({aula_id:aula,aluno_id:sid,data,resposta:resp});save()},
+    async fotos(sid){return (D.fotos||[]).filter(f=>f.aluno_id===sid).sort((a,b)=>a.data<b.data?1:-1)},
+    async enviarFoto(sid,blob,posicao,data){const url=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(blob)});D.fotos=D.fotos||[];D.fotos.push({id:uid('f'),aluno_id:sid,posicao,data,url});save()},
+    async excluirFoto(f){D.fotos=(D.fotos||[]).filter(x=>x.id!==f.id);save()},
+    async autorizarFotos(sid){D.fotosOk=D.fotosOk||[];if(!D.fotosOk.includes(sid))D.fotosOk.push(sid);if(!D.consents.includes(sid))D.consents.push(sid);save()},
+    async pdfs(sid){return (D.pdfs||[]).filter(p=>p.aluno_id===sid).sort((a,b)=>a.enviado<b.enviado?1:-1)},
+    async enviarPdf(sid,file){if(file.size>3e6)throw new Error('No modo demonstração, use PDFs de até 3 MB.');const url=await new Promise(ok=>{const r=new FileReader();r.onload=()=>ok(r.result);r.readAsDataURL(file)});D.pdfs=D.pdfs||[];D.pdfs.push({id:uid('q'),aluno_id:sid,nome:file.name,enviado:new Date().toISOString(),status:'pendente',url});save()},
+    async urlPdf(p){return p.url},
+    async baixarPdf(p){return await (await fetch(p.url)).arrayBuffer()},
+    async pdfStatus(id,st){const p=(D.pdfs||[]).find(x=>x.id===id);if(p){p.status=st;save()}},
+    async updatePre(p){return this.savePre(p)}
   };
 }
 
@@ -392,20 +420,20 @@ function supaAPI(){
     async setPlan(org,plano,lim){ck(await sb.rpc('admin_alterar_estudio',{p_org:org,p_plano:plano,p_limite:lim}))},
     async load(){
       const qa=sb.from('alunos').select('*').order('nome'),qe=sb.from('avaliacoes').select('*').order('data');
-      const [s,e,c]=await Promise.all([ME.role==='admin'?qa.eq('org_id',ME.orgId):qa.eq('id',ME.studentId),ME.role==='admin'?qe.eq('org_id',ME.orgId):qe.eq('aluno_id',ME.studentId),sb.from('consentimentos').select('aluno_id').is('revogado_em',null)]);
+      const [s,e,c]=await Promise.all([ME.role==='admin'?qa.eq('org_id',ME.orgId):qa.eq('id',ME.studentId),ME.role==='admin'?qe.eq('org_id',ME.orgId):qe.eq('aluno_id',ME.studentId),sb.from('consentimentos').select('aluno_id,fotos').is('revogado_em',null)]);
       DB.students=ck(s).map(mapS);DB.evals=ck(e).map(mapE);
-      if(ME.role==='admin'){const nt=ck(await sb.from('notas_avaliacao').select('avaliacao_id,texto'));const m=Object.fromEntries(nt.map(x=>[x.avaliacao_id,x.texto]));DB.evals.forEach(x=>x.notes=m[x.id]||'')}DB.consents=Object.fromEntries(ck(c).map(x=>[x.aluno_id,true]));
+      if(ME.role==='admin'){const nt=ck(await sb.from('notas_avaliacao').select('avaliacao_id,texto'));const m=Object.fromEntries(nt.map(x=>[x.avaliacao_id,x.texto]));DB.evals.forEach(x=>x.notes=m[x.id]||'')}{const cc=ck(c);DB.consents=Object.fromEntries(cc.map(x=>[x.aluno_id,true]));DB.fotosOk=Object.fromEntries(cc.filter(x=>x.fotos).map(x=>[x.aluno_id,true]))}
       const oid=ME.orgId||DB.students[0]?.orgId;if(oid){const o=ck(await sb.from('organizacoes').select('nome,logo').eq('id',oid));DB.org=o[0]?{name:o[0].nome,logo:o[0].logo||''}:{}}
       DB.pres=ck(await sb.from('pre_avaliacoes').select('*').is('usada_em',null).order('criado_em')).map(p=>({id:p.id,studentId:p.aluno_id,anam:p.anamnese||{},parq:p.parq||{},createdAt:p.criado_em.slice(0,10)}));
       DB.members=ME.role==='admin'?ck(await sb.from('membros').select('id,nome,email,papel,user_id').eq('org_id',ME.orgId).order('nome')).map(m=>({id:m.id,name:m.nome,email:m.email,papel:m.papel,linked:!!m.user_id})):[];
     },
-    async saveStudent(t,paper){
+    async saveStudent(t,paper,fotosPapel){
       const row={nome:t.name,sexo:t.sex,nascimento:t.dob,matricula:t.mat||null,email:t.email||null,telefone:t.phone||null,metas:t.goals||{},reaval_dias:+t.reval||90};let id=t.id;
       if(id)one(await sb.from('alunos').update(row).eq('id',id).select('id'));
       else id=one(await sb.from('alunos').insert({...row,org_id:ME.orgId,professor_id:ME.memberId}).select('id')).id;
-      if(paper&&!DB.consents[id])ck(await sb.from('consentimentos').insert({aluno_id:id,versao_termo:TERMO_VERSAO,meio:'papel'}));
+      if(paper&&!DB.consents[id])ck(await sb.from('consentimentos').insert({aluno_id:id,versao_termo:TERMO_VERSAO,meio:'papel',fotos:!!fotosPapel}));
       return id},
-    async deleteStudent(id){ck(await sb.rpc('excluir_aluno_definitivo',{a:id}))},
+    async deleteStudent(id){const arqs=[...ck(await sb.from('fotos').select('caminho').eq('aluno_id',id)),...ck(await sb.from('envios_pdf').select('caminho').eq('aluno_id',id))].map(x=>x.caminho);if(arqs.length)await sb.storage.from('avaliacao').remove(arqs);ck(await sb.rpc('excluir_aluno_definitivo',{a:id}))},
     async saveEval(e){
       const s=stu(e.studentId),row={aluno_id:e.studentId,org_id:s.orgId,data:e.date,avaliador_nome:e.evaluator||ME.name,peso:e.weight,altura:e.height,anamnese:e.anam,parq:e.parq,dobras:e.folds,diametros:e.diam,perimetros:e.perim,importado:e.imported||null,protocolo:e.protocol||'jp7',dobras_medidas:e.foldsRaw||{}};
       let id=e.id;
@@ -414,13 +442,41 @@ function supaAPI(){
       ck(await sb.from('notas_avaliacao').upsert({avaliacao_id:id,org_id:s.orgId,texto:e.notes||''}));
       return id},
     async deleteEval(id){one(await sb.from('avaliacoes').delete().eq('id',id).select('id'))},
-    async consent(sid){ck(await sb.from('consentimentos').insert({aluno_id:sid,versao_termo:TERMO_VERSAO,meio:'eletronico'}))},
+    async consent(sid,fotos){ck(await sb.from('consentimentos').insert({aluno_id:sid,versao_termo:TERMO_VERSAO,meio:'eletronico',fotos:!!fotos}))},
     async addMember(email,name){ck(await sb.from('membros').insert({org_id:ME.orgId,email:email.trim().toLowerCase(),nome:name,papel:'professor'}))},
     async revoke(sid){ck(await sb.rpc('revogar_consentimento',{a:sid}))},
     async saveOrg(o){one(await sb.from('organizacoes').update({logo:o.logo||null}).eq('id',ME.orgId).select('id'))},
     async savePre(p){const s=stu(p.studentId);ck(await sb.from('pre_avaliacoes').insert({aluno_id:p.studentId,org_id:s.orgId,anamnese:p.anam,parq:p.parq}))},
     async usePre(id){ck(await sb.rpc('marcar_pre_usada',{p:id}))},
-    async log(acao,tabela,id){try{await sb.rpc('registrar_acesso',{p_acao:acao,p_tabela:tabela,p_registro:id})}catch(_){}}
+    async log(acao,tabela,id){try{await sb.rpc('registrar_acesso',{p_acao:acao,p_tabela:tabela,p_registro:id})}catch(_){}},
+    async diario(sid){return ck(await sb.from('diario_aluno').select('*').eq('aluno_id',sid).order('data',{ascending:false}).limit(60))},
+    async salvarDiario(sid,x){const ex=ck(await sb.from('diario_aluno').select('id').eq('aluno_id',sid).eq('data',x.data));const {data,...v}=x;
+      if(ex.length)one(await sb.from('diario_aluno').update(v).eq('id',ex[0].id).select('id'));else ck(await sb.from('diario_aluno').insert({...x,aluno_id:sid,org_id:stu(sid).orgId}))},
+    async aulas(){return ck(await sb.from('aulas').select('*,aula_alunos(aluno_id)').order('hora')).map(a=>({id:a.id,titulo:a.titulo,dias:a.dias_semana,hora:a.hora,duracao:a.duracao_min,local:a.local,inicio:a.inicio,fim:a.fim,ativa:a.ativa,alunos:(a.aula_alunos||[]).map(x=>x.aluno_id)}))},
+    async minhasAulas(){const [A,V,P]=await Promise.all([this.aulas(),sb.from('avisos_aula').select('*').order('criado_em',{ascending:false}).limit(30),sb.from('presencas').select('*').eq('aluno_id',ME.studentId).gte('data',today())]);return {aulas:A,avisos:ck(V),presencas:ck(P)}},
+    async salvarAula(a){const row={titulo:a.titulo,dias_semana:a.dias,hora:a.hora,duracao_min:a.duracao,local:a.local,inicio:a.inicio,fim:a.fim,ativa:a.ativa};let id=a.id;
+      if(id)one(await sb.from('aulas').update(row).eq('id',id).select('id'));else id=one(await sb.from('aulas').insert({...row,org_id:ME.orgId,professor_id:ME.memberId}).select('id')).id;
+      const atuais=ck(await sb.from('aula_alunos').select('aluno_id').eq('aula_id',id)).map(x=>x.aluno_id),sai=atuais.filter(x=>!a.alunos.includes(x)),entra=a.alunos.filter(x=>!atuais.includes(x));
+      if(sai.length)ck(await sb.from('aula_alunos').delete().eq('aula_id',id).in('aluno_id',sai));if(entra.length)ck(await sb.from('aula_alunos').insert(entra.map(x=>({aula_id:id,aluno_id:x}))))},
+    async excluirAula(id){one(await sb.from('aulas').delete().eq('id',id).select('id'))},
+    async avisos(){return ck(await sb.from('avisos_aula').select('*').order('criado_em',{ascending:false}).limit(200))},
+    async publicarAviso(aula,data,texto){ck(await sb.from('avisos_aula').insert({aula_id:aula,data,texto}))},
+    async presencasProf(i,f){return ck(await sb.from('presencas').select('*').gte('data',i).lte('data',f))},
+    async presenca(aula,sid,data,resp){const ex=ck(await sb.from('presencas').select('resposta').eq('aula_id',aula).eq('aluno_id',sid).eq('data',data));
+      if(ex.length)ck(await sb.from('presencas').update({resposta:resp}).eq('aula_id',aula).eq('aluno_id',sid).eq('data',data));else ck(await sb.from('presencas').insert({aula_id:aula,aluno_id:sid,data,resposta:resp}))},
+    async fotos(sid){const F=ck(await sb.from('fotos').select('*').eq('aluno_id',sid).order('data',{ascending:false}));if(!F.length)return [];
+      const u=ck(await sb.storage.from('avaliacao').createSignedUrls(F.map(f=>f.caminho),3600));const m=Object.fromEntries(u.map(x=>[x.path,x.signedUrl]));return F.map(f=>({...f,url:m[f.caminho]}))},
+    async enviarFoto(sid,blob,posicao,data){const cam=`${sid}/foto/${novoId()}.jpg`;ck(await sb.storage.from('avaliacao').upload(cam,blob,{contentType:'image/jpeg',upsert:false}));
+      try{ck(await sb.from('fotos').insert({org_id:stu(sid).orgId,aluno_id:sid,caminho:cam,posicao,data}))}catch(e){await sb.storage.from('avaliacao').remove([cam]);throw e}},
+    async excluirFoto(f){one(await sb.from('fotos').delete().eq('id',f.id).select('id'));await sb.storage.from('avaliacao').remove([f.caminho])},
+    async autorizarFotos(sid,meio){ck(await sb.from('consentimentos').insert({aluno_id:sid,versao_termo:TERMO_VERSAO,meio,fotos:true}))},
+    async pdfs(sid){return ck(await sb.from('envios_pdf').select('*').eq('aluno_id',sid).order('enviado_em',{ascending:false})).map(p=>({id:p.id,nome:p.nome_arquivo,enviado:p.enviado_em,status:p.status,caminho:p.caminho}))},
+    async enviarPdf(sid,file){const cam=`${sid}/pdf/${novoId()}.pdf`;ck(await sb.storage.from('avaliacao').upload(cam,file,{contentType:'application/pdf',upsert:false}));
+      try{ck(await sb.from('envios_pdf').insert({org_id:stu(sid).orgId,aluno_id:sid,caminho:cam,nome_arquivo:file.name.slice(0,200),tamanho:file.size}))}catch(e){if(ME.role==='admin')await sb.storage.from('avaliacao').remove([cam]);throw e}},
+    async urlPdf(p){return ck(await sb.storage.from('avaliacao').createSignedUrl(p.caminho,600)).signedUrl},
+    async baixarPdf(p){const b=ck(await sb.storage.from('avaliacao').download(p.caminho));return await b.arrayBuffer()},
+    async pdfStatus(id,st){one(await sb.from('envios_pdf').update({status:st}).eq('id',id).select('id'))},
+    async updatePre(p){ck(await sb.rpc('atualizar_pre',{p_anamnese:p.anam,p_parq:p.parq}))}
   };
 }
 const API=MODE==='supa'?supaAPI():demoAPI();
@@ -432,11 +488,12 @@ const ic=(n,px=16,lab)=>`<svg class="ic" viewBox="0 0 32 32" width="${px}" heigh
 /* ======== UTILIDADES ======== */
 const $=s=>document.querySelector(s),app=$('#app');
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=(v,d=1)=>v==null||!isFinite(v)?'–':v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmt=(v,d=1)=>{if(v==null||!isFinite(v))return '–';const r=Math.round(v*10**d)/10**d,i=Number.isInteger(r);return r.toLocaleString('pt-BR',{minimumFractionDigits:i?0:d,maximumFractionDigits:d})};
 const fd=s=>{const [y,m,d]=s.split('-');return d+'/'+m+'/'+y};
 const today=()=>{const t=new Date();return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
 const evalsOf=sid=>DB.evals.filter(e=>e.studentId===sid).sort((a,b)=>a.date<b.date?-1:1);
 const stu=id=>DB.students.find(s=>s.id===id);
+const novoId=()=>window.crypto?.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2);
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';t.setAttribute('role','status');document.body.append(t)}t.innerHTML=ic('information',20)+'<span>'+esc(m)+'</span>';t.className='on';clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',6000)}
 async function act(fn,errEl){try{await fn()}catch(err){const m=traduz(err.message||String(err));if(errEl)errEl.textContent=m;else toast(m)}}
@@ -546,7 +603,7 @@ function somatoSVG(W,H,pts){
 }
 
 /* ======== TELAS ======== */
-function renderWho(){const w=$('#who');w.innerHTML=ME?`<span class="nome">${esc(ME.name)} · ${ME.role==='admin'?(ME.papel==='dono'?'Responsável':'Professor'):ME.role==='aluno'?'Aluno':ME.admin?'Administração':'Nova conta'}</span><button class="acao" id="out" title="Sair" aria-label="Sair">${ic('logout',20)}</button>`:'';if(ME)$('#out').onclick=()=>act(async()=>{await API.logout();ME=null;DB={students:[],evals:[],members:[],consents:{}};location.hash='';go()})}
+function renderWho(){const w=$('#who');w.innerHTML=ME?`<span class="nome">${esc(ME.name)} · ${ME.role==='admin'?(ME.papel==='dono'?'Responsável':'Professor'):ME.role==='aluno'?'Aluno':ME.admin?'Administração':'Nova conta'}</span><button class="acao" id="out" title="Sair" aria-label="Sair">${ic('logout',20)}</button>`:'';if(ME)$('#out').onclick=()=>act(async()=>{await API.logout();ME=null;DB={students:[],evals:[],members:[],consents:{},fotosOk:{},org:{},pres:[]};location.hash='';go()})}
 function viewLogin(mode='in'){
   const supa=MODE==='supa',t={in:'Entrar',up:'Criar conta',pw:'Recuperar senha'}[mode];
   app.innerHTML=`<div class="login card"><h1>${t}</h1><p class="mut">Avaliação física e acompanhamento</p>
@@ -603,13 +660,13 @@ async function viewAdmin(){
 }
 function viewConsent(){
   const s=stu(ME.studentId);if(s&&ageAt(s.dob,today())<18){app.innerHTML='<div class="login card"><h1>Termo de consentimento</h1><p>Para menores de 18 anos, o termo precisa ser assinado em papel por um dos pais ou responsável legal (LGPD, art. 14). Peça o termo ao seu professor.</p></div>';return}
-  app.innerHTML=`<div class="login card" style="max-width:640px"><h1>Termo de consentimento</h1>${TERMO(ME.orgName)}<p class="small mut">Versão ${TERMO_VERSAO}</p><div class="err" id="ce"></div><div class="row" style="gap:1px;margin-top:16px"><button class="btn" id="cn">Não concordo</button><button class="btn pri" id="ca">Li e concordo${ic('checkmark')}</button></div></div>`;
-  $('#ca').onclick=()=>act(async()=>{await API.consent(ME.studentId);await reload();go()},$('#ce'));
+  app.innerHTML=`<div class="login card" style="max-width:640px"><h1>Termo de consentimento</h1>${TERMO(ME.orgName)}<label class="row small" style="gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="cfo" style="width:22px;height:22px;min-height:0"> Também autorizo fotos de acompanhamento (opcional). Posso retirar esta autorização quando quiser.</label><p class="small mut">Versão ${TERMO_VERSAO}</p><div class="err" id="ce"></div><div class="row" style="gap:1px;margin-top:16px"><button class="btn" id="cn">Não concordo</button><button class="btn pri" id="ca">Li e concordo${ic('checkmark')}</button></div></div>`;
+  $('#ca').onclick=()=>act(async()=>{await API.consent(ME.studentId,$('#cfo').checked);await reload();go()},$('#ce'));
   $('#cn').onclick=()=>act(async()=>{await API.logout();ME=null;app.innerHTML='<div class="login card"><h1>Tudo bem</h1><p>Sem o consentimento, seus dados de avaliação não são registrados no aplicativo. Converse com seu professor se tiver dúvidas.</p></div>';renderWho()});
 }
 function sidebar(sel){
   const atras=DB.students.filter(s=>{const x=situacao(s);return x.c!=='ok'}).length;
-  return `<aside class="card"><nav class="slist" style="border-bottom:1px solid var(--line)"><a href="#painel" class="${sel==='painel'?'on':''}">Painel de reavaliações<small>${atras?`${atras} aluno(s) para avaliar`:'Tudo em dia'}${DB.pres.length?` · ${DB.pres.length} pré-avaliação(ões)`:''}</small></a></nav>
+  return `<aside class="card"><nav class="slist" style="border-bottom:1px solid var(--line)"><a href="#painel" class="${sel==='painel'?'on':''}">Painel de reavaliações<small>${atras?`${atras} aluno(s) para avaliar`:'Tudo em dia'}${DB.pres.length?` · ${DB.pres.length} pré-avaliação(ões)`:''}</small></a><a href="#agenda" class="${sel==='agenda'?'on':''}">Agenda<small>Aulas, avisos e presença</small></a></nav>
   <div class="cab"><h3>Alunos <span class="tag">${DB.students.length}</span></h3><button class="btn sm ghost" id="ns" title="Novo aluno">${ic('add')}Novo</button></div><nav class="slist">${DB.students.map(s=>{const ev=evalsOf(s.id);return `<a href="#aluno-${esc(s.id)}" class="${s.id===sel?'on':''}">${esc(s.name)}<small>${ev.length} avaliação(ões)${DB.consents[s.id]?'':' · sem termo'}</small></a>`}).join('')||'<p class="small mut" style="padding:0 16px">Nenhum aluno ainda.</p>'}</nav>
   <div class="rod">${ME.papel==='dono'?`<button class="btn" id="cfg">Logo e estúdio${ic('identification')}</button><button class="btn" id="eq">Equipe de professores${ic('user--multiple')}</button>`:''}${ME.admin?`<a class="btn" href="#plataforma">Plataforma SETia${ic('locked')}</a>`:''}${MODE==='demo'?`<button class="btn" id="rs">Restaurar exemplo${ic('undo')}</button>`:''}</div></aside>`;
 }
@@ -638,7 +695,7 @@ function viewStudent(sid){
    ${adm?`<div class="row" style="gap:1px">${ev.length>1?`<a class="btn ghost" href="#comparar-${esc(sid)}">${ic('chart--line')}Comparar</a>`:''}<button class="btn ghost" id="es">${ic('edit')}Editar cadastro</button><button class="btn dan" id="xs">${ic('trash-can')}Excluir</button><button class="btn pri" id="ne">Nova avaliação${ic('add')}</button></div>`:''}</div>
    ${(()=>{const p=proxima(s),x=situacao(s),pre=DB.pres.find(q=>q.studentId===sid);
       if(adm)return pre?`<div class="aviso">${ic('information',20)}<div><b>Pré-avaliação enviada pelo aluno em ${fd(pre.createdAt)}.</b> A anamnese e o PAR-Q dela entram preenchidos na próxima avaliação.</div></div>`:(p?`<div class="aviso">${ic('information',20)}<div>Próxima avaliação prevista para <b>${fd(p.iso)}</b> · <span class="tag ${x.c}">${x.t}</span></div></div>`:'');
-      return `<div class="aviso">${ic('information',20)}<div>${p?`Sua próxima avaliação está prevista para <b>${fd(p.iso)}</b>.`:'Sua primeira avaliação ainda não foi registrada.'} ${pre?`Você enviou a anamnese e o questionário de saúde em ${fd(pre.createdAt)}. Obrigado!`:'Você pode adiantar a anamnese e o questionário de saúde, para a avaliação ser mais rápida.'}<br>${pre?'':`<a class="btn sm pri" href="#pre">Preencher antes da avaliação${ic('arrow--right')}</a>`}</div></div>`})()}
+      return `<div class="aviso">${ic('information',20)}<div>${p?`Sua próxima avaliação está prevista para <b>${fd(p.iso)}</b>.`:'Sua primeira avaliação ainda não foi registrada.'} ${pre?`Você enviou a anamnese e o questionário de saúde em ${fd(pre.createdAt)}. Obrigado!`:'Você pode adiantar a anamnese e o questionário de saúde, para a avaliação ser mais rápida.'}<br><a class="btn sm pri" href="#pre">${pre?'Atualizar minha saúde e hábitos':'Preencher minha saúde e hábitos'}${ic('arrow--right')}</a></div></div>`})()}
    ${adm&&!DB.consents[sid]?`<ul class="alerts"><li>${ic('warning--alt',20)}<span>Este aluno ainda não deu o consentimento para o uso dos dados (LGPD). Ele pode aceitar o termo ao entrar no app, ou você registra o termo assinado em papel em Editar cadastro. Sem isso, não é possível salvar avaliações.</span></li></ul>`:''}
    ${ev.length?`<div class="kpis">
      <div class="kpi"><span>Peso</span><b>${N(ev[L].weight,1,' kg')}</b>${delta(ev[L].weight,ev[L-1]?.weight)}</div>
@@ -653,10 +710,10 @@ function viewStudent(sid){
      <div class="card"><h3>Somatocarta</h3><p class="small mut" style="margin:0">${last.som?.src==='calc'?`Última: endomorfia ${fmt(last.som.endo,2)} · mesomorfia ${fmt(last.som.meso,2)} · ectomorfia ${fmt(last.som.ecto,2)}`:'Pontos mais claros são avaliações anteriores.'}</p><div class="fig" id="c3"><svg></svg></div></div>
      <div class="card"><h3>Avaliações</h3><div class="scroll"><table class="stack"><thead><tr><th>Data</th><th class="n">Peso</th><th class="n">% gordura</th><th></th></tr></thead><tbody>
      ${ev.slice().reverse().map(e=>{const r=calc(e,s);return `<tr><td>${fd(e.date)}</td><td class="n">${fmt(num(e.weight))} kg</td><td class="n">${fmt(r.fatPct)}%</td><td><div class="row"><a class="btn sm ghost" href="#rel-${esc(e.id)}">${ic('report')}Relatório</a>${adm?`<a class="btn sm ghost" href="#edit-${esc(e.id)}" title="Editar" aria-label="Editar">${ic('edit')}</a><button class="btn sm dan" data-del="${esc(e.id)}" title="Excluir" aria-label="Excluir">${ic('trash-can')}</button>`:''}</div></td></tr>`}).join('')}
-     </tbody></table></div></div></div>`:`<p class="card">Nenhuma avaliação registrada ainda.</p>`}</section>`;
+     </tbody></table></div></div></div>`:`<p class="card">Nenhuma avaliação registrada ainda.</p>`}${blocosAluno(sid,adm)}</section>`;
   const own=!adm?`<div class="row noprint" style="margin-top:20px"><button class="btn ghost" id="dl">${ic('download')}Baixar meus dados</button><button class="btn dan" id="rv">${ic('close')}Retirar consentimento</button></div><p class="small mut">Ao retirar o consentimento, novas avaliações deixam de ser registradas. Para apagar tudo, peça a exclusão ao seu professor.</p>`:'';
   app.innerHTML=adm?`<div class="layout">${sidebar(sid)}${body}</div>`:body+own;
-  bindSide();contar(app);
+  bindSide();contar(app);ligarBlocos(sid,adm);
   if(adm){$('#ne').onclick=()=>location.hash='nova-'+sid;$('#es').onclick=()=>studentDialog(s);
     $('#xs').onclick=()=>confirmDlg(`Excluir ${s.name} e todas as avaliações? Use isto quando o aluno pedir a exclusão dos dados. Não há como desfazer.`,()=>act(async()=>{await API.deleteStudent(sid);await reload();location.hash='';go()}))}
   app.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>confirmDlg('Excluir esta avaliação? Não há como desfazer.',()=>act(async()=>{await API.deleteEval(b.dataset.del);await reload();go()})));
@@ -687,14 +744,14 @@ function studentDialog(s){
   <div><label for="gf">Meta de gordura corporal (%)</label><input id="gf" inputmode="decimal" value="${esc(s?.goals?.fat)}"></div>
   <div><label for="gw">Meta de peso (kg)</label><input id="gw" inputmode="decimal" value="${esc(s?.goals?.weight)}"></div>
   <div><label for="gc">Meta de cintura (cm)</label><input id="gc" inputmode="decimal" value="${esc(s?.goals?.waist)}"></div>
-  ${ok?'<p class="full small mut">Termo de consentimento registrado.</p>':`<label class="full row small" style="gap:8px;align-items:flex-start"><input type="checkbox" id="sk" style="width:22px;height:22px;min-height:0"> O aluno (ou, se for menor de 18 anos, o pai, a mãe ou o responsável legal) assinou o termo de consentimento em papel, e o original está arquivado.</label><p class="full small mut">Sem termo, o aluno pode aceitar ao entrar no app. Sem nenhum dos dois, não dá para salvar avaliações.</p>`}</div>
+  ${ok?'<p class="full small mut">Termo de consentimento registrado.</p>':`<label class="full row small" style="gap:8px;align-items:flex-start"><input type="checkbox" id="sk" style="width:22px;height:22px;min-height:0"> O aluno (ou, se for menor de 18 anos, o pai, a mãe ou o responsável legal) assinou o termo de consentimento em papel, e o original está arquivado.</label><label class="full row small" style="gap:8px;align-items:flex-start"><input type="checkbox" id="skf" style="width:22px;height:22px;min-height:0"> O termo em papel também autoriza fotos de acompanhamento.</label><p class="full small mut">Sem termo, o aluno pode aceitar ao entrar no app. Sem nenhum dos dois, não dá para salvar avaliações.</p>`}</div>
   <div class="err" id="se"></div><div class="row" style="margin-top:24px"><button type="button" class="btn" id="sc">Cancelar</button><button class="btn pri">Salvar${ic('checkmark')}</button></div></form>`;
   document.body.append(d);d.querySelector('#sx').value=s?.sex||'M';d.querySelector('#sr').value=String(s?.reval||90);d.querySelector('#sc').onclick=()=>d.remove();
   d.querySelector('form').onsubmit=ev=>{ev.preventDefault();const g=i=>d.querySelector(i).value.trim();
     if(g('#sd')>today()){d.querySelector('#se').textContent='A data de nascimento está no futuro.';return}
     const fn=g('#sf').replace(/\D/g,'');if(fn&&(fn.length<10||fn.length>13)){d.querySelector('#se').textContent='Confira o WhatsApp: use DDD e número, como (61) 99999-9999.';return}
     const goals={};[['fat','#gf'],['weight','#gw'],['waist','#gc']].forEach(([k,i])=>{const v=num(g(i));if(v!=null)goals[k]=v});
-    act(async()=>{const id=await API.saveStudent({id:s?.id,name:g('#sn'),mat:g('#sm'),sex:g('#sx'),dob:g('#sd'),email:g('#se2').toLowerCase(),phone:g('#sf'),reval:+g('#sr'),goals},!!d.querySelector('#sk')?.checked);
+    act(async()=>{const id=await API.saveStudent({id:s?.id,name:g('#sn'),mat:g('#sm'),sex:g('#sx'),dob:g('#sd'),email:g('#se2').toLowerCase(),phone:g('#sf'),reval:+g('#sr'),goals},!!d.querySelector('#sk')?.checked,!!d.querySelector('#skf')?.checked);
       await reload();d.remove();location.hash='aluno-'+id;go()},d.querySelector('#se'))};
 }
 function teamDialog(){
@@ -739,29 +796,32 @@ const SITIO={
  perim_pantD:['Panturrilha direita','Na maior circunferência da panturrilha. É o perímetro usado no somatotipo.'],
  perim_pantE:['Panturrilha esquerda','Na maior circunferência da panturrilha.']};
 /* [campo, tipo, x, y, raio horizontal] — frente em x 0–200, costas em x 220–420 (lado direito do aluno à direita do desenho) */
-const PTS=[['perim_ombro','per',100,86,47],['perim_torax','per',100,116,41],['perim_cintura','per',100,178,33],['perim_abdomen','per',100,198,34],['perim_quadril','per',100,232,38],
- ['perim_bracoDR','per',45,132,9],['perim_bracoDC','per',45,132,9],['perim_antebD','per',37,196,7],['perim_bracoER','per',155,132,9],['perim_bracoEC','per',155,132,9],['perim_antebE','per',163,196,7],
- ['perim_coxaD','per',83,254,17],['perim_coxaM','per',84,284,14],['perim_coxaE','per',117,254,17],['perim_pantD','per',85,345,10],['perim_pantE','per',115,345,10],
- ['folds_pe','dob',78,104],['folds_ax','dob',59,140],['folds_ab','dob',91,199],['folds_sp','dob',77,214],['folds_si','dob',66,226],['folds_cx','dob',84,288],['folds_pm','dob',95,338],['diam_fe','dia',84,318],
- ['folds_tr','dob',376,140],['folds_se','dob',344,128],['diam_um','dia',383,180]];
+const PTS=[['perim_ombro','per',100,84,52],['perim_torax','per',100,112,40],['perim_cintura','per',100,170,28],['perim_abdomen','per',100,190,30],['perim_quadril','per',100,228,38],
+ ['perim_bracoDR','per',51.5,130,6.5],['perim_bracoDC','per',51.5,130,6.5],['perim_antebD','per',46.5,200,6],['perim_bracoER','per',148.5,130,6.5],['perim_bracoEC','per',148.5,130,6.5],['perim_antebE','per',153.5,200,6],
+ ['perim_coxaD','per',79.5,262,16.5],['perim_coxaM','per',80.5,290,13.5],['perim_coxaE','per',120.5,262,16.5],['perim_pantD','per',82.5,350,9.5],['perim_pantE','per',117.5,350,9.5],
+ ['folds_pe','dob',80,102],['folds_ax','dob',67,140],['folds_ab','dob',91,198],['folds_sp','dob',76,212],['folds_si','dob',69,226],['folds_cx','dob',80,286],['folds_pm','dob',91,345],['diam_fe','dia',83,322],
+ ['folds_tr','dob',368,138],['folds_se','dob',344,126],['diam_um','dia',376,172]];
 function corpoPerimetria(e,prev){
   const pe=e.perim||{},pp=prev?.perim||{},PX=130;
   const pos=Object.fromEntries(PTS.filter(x=>x[1]==='per').map(([f,,x,y,rx])=>[f.slice(6),{x:x+PX,y,rx}]));
   const lado={ombro:'e',cintura:'e',quadril:'e',bracoDR:'e',bracoDC:'e',antebD:'e',coxaD:'e',coxaM:'e',pantD:'e',torax:'d',abdomen:'d',bracoER:'d',bracoEC:'d',antebE:'d',coxaE:'d',pantE:'d'};
-  const nome={ombro:'Ombro',torax:'Tórax',cintura:'Cintura',abdomen:'Abdômen',quadril:'Quadril',bracoDR:'Braço D relaxado',bracoDC:'Braço D contraído',antebD:'Antebraço D',bracoER:'Braço E relaxado',bracoEC:'Braço E contraído',antebE:'Antebraço E',coxaD:'Coxa proximal D',coxaM:'Coxa média D',pantD:'Panturrilha D',coxaE:'Coxa proximal E',pantE:'Panturrilha E'};
+  const nome={ombro:'Ombro',torax:'Tórax',cintura:'Cintura',abdomen:'Abdômen',quadril:'Quadril',bracoDR:'Braço relaxado',bracoDC:'Braço contraído',antebD:'Antebraço',bracoER:'Braço relaxado',bracoEC:'Braço contraído',antebE:'Antebraço',coxaD:'Coxa proximal',coxaM:'Coxa média',pantD:'Panturrilha',coxaE:'Coxa proximal',pantE:'Panturrilha'};
   const itens=Object.keys(nome).filter(k=>num(pe[k])!=null&&pos[k]);if(!itens.length)return '';
-  let out='',marcas='';
+  let txt='',fitas='',feitas=new Set();
   for(const L of ['e','d']){
     const col=itens.filter(k=>lado[k]===L).sort((a,b)=>pos[a].y-pos[b].y);let ultimo=-99;
-    col.forEach(k=>{const p=pos[k];let y=Math.max(p.y,ultimo+30);ultimo=y;
-      const v=num(pe[k]),a=num(pp[k]),d=a!=null?v-a:null,ax=L==='e'?p.x-p.rx:p.x+p.rx,tx=L==='e'?118:342,an=L==='e'?'end':'start';
-      out+=`<path d="M${ax},${p.y} L${L==='e'?tx+6:tx-6},${y}" class="lider"/><text x="${tx}" y="${y-3}" text-anchor="${an}" class="pv">${fmt(v)} cm${d!=null&&Math.abs(d)>=0.1?`<tspan class="pd"> ${d>0?'+':'−'}${fmt(Math.abs(d))}</tspan>`:''}</text><text x="${tx}" y="${y+11}" text-anchor="${an}" class="pn">${esc(nome[k])}</text>`;
-      if(!marcas.includes(`cx="${p.x}" cy="${p.y}"`))marcas+=`<ellipse class="pm" cx="${p.x}" cy="${p.y}" rx="${p.rx}" ry="${Math.max(3,p.rx*.22)}"/>`});
+    col.forEach(k=>{const p=pos[k],y=Math.max(p.y,ultimo+32);ultimo=y;
+      const v=num(pe[k]),a=num(pp[k]),d=a!=null?Math.round((v-a)*10)/10:null,ax=L==='e'?p.x-p.rx:p.x+p.rx,tx=L==='e'?112:348,an=L==='e'?'end':'start',kx=L==='e'?tx+8:tx-8;
+      const cls=d==null||d===0?'':d<0?' perdeu':' ganhou';
+      txt+=`<path class="lider" d="M${ax},${p.y} L${(ax+kx)/2},${p.y} L${kx},${y}"/><circle class="ponta" cx="${ax}" cy="${p.y}" r="2.2"/>`
+        +`<text x="${tx}" y="${y-2}" text-anchor="${an}" class="pv">${fmt(v)} cm${d?`<tspan class="pd${cls}" dx="5">${d>0?'+':'−'}${fmt(Math.abs(d))}</tspan>`:''}</text><text x="${tx}" y="${y+12}" text-anchor="${an}" class="pn">${esc(nome[k])}</text>`;
+      const ch=`${p.x},${p.y}`;if(!feitas.has(ch)){feitas.add(ch);const ry=Math.max(2.5,p.rx*.2);
+        fitas+=`<path class="fita tras" d="M${p.x-p.rx},${p.y} A${p.rx},${ry} 0 0 1 ${p.x+p.rx},${p.y}"/><path class="fita" d="M${p.x-p.rx},${p.y} A${p.rx},${ry} 0 0 0 ${p.x+p.rx},${p.y}"/>`}});
   }
-  const alt=Math.max(430,...itens.map(k=>pos[k].y+60));
-  return `<figure class="corpoper"><svg viewBox="0 0 460 ${alt}" role="img" aria-label="Perímetros desenhados no corpo: ${itens.map(k=>`${nome[k]} ${fmt(num(pe[k]))} centímetros`).join(', ')}"><g transform="translate(${PX},0)" class="corpo">${CORPO}</g>${marcas}${out}</svg>${prev?`<figcaption class="small mut">Ao lado de cada medida, a diferença em relação à avaliação anterior.</figcaption>`:''}</figure>`;
+  const alt=Math.max(440,...itens.map(k=>pos[k].y+50));
+  return `<figure class="corpoper"><svg viewBox="0 0 460 ${alt}" role="img" aria-label="Perímetros desenhados no corpo: ${itens.map(k=>`${nome[k]} ${lado[k]==='e'?'direito':'esquerdo'} ${fmt(num(pe[k]))} centímetros`).join(', ')}"><g transform="translate(${PX},0)" class="corpo">${CORPO}</g>${fitas}${txt}</svg>${prev?`<figcaption class="small mut">Ao lado de cada medida, a diferença desde a avaliação anterior: <b class="perdeu">verde</b> quando diminuiu, <b class="ganhou">vermelho</b> quando aumentou.</figcaption>`:''}</figure>`;
 }
-const CORPO=`<ellipse cx="100" cy="36" rx="19" ry="24"/><rect x="91" y="54" width="18" height="20" rx="6"/><path d="M60,78 Q100,66 140,78 L147,98 Q143,150 133,188 Q130,208 137,240 L63,240 Q70,208 67,188 Q57,150 53,98 Z"/><path d="M57,80 Q45,84 43,102 L35,170 Q29,205 27,252 L39,254 Q44,210 50,176 L63,118 Z"/><path d="M143,80 Q155,84 157,102 L165,170 Q171,205 173,252 L161,254 Q156,210 150,176 L137,118 Z"/><path d="M64,232 L101,232 L98,300 Q96,345 94,398 L79,398 Q76,345 74,300 Q65,268 64,232 Z"/><path d="M136,232 L99,232 L102,300 Q104,345 106,398 L121,398 Q124,345 126,300 Q135,268 136,232 Z"/><ellipse cx="86" cy="404" rx="11" ry="6"/><ellipse cx="114" cy="404" rx="11" ry="6"/>`;
+const CORPO=`<path d="M136.0,72.0 C137.7,68.7 143.2,76.0 146.0,80.0 C148.8,84.0 151.5,89.7 153.0,96.0 C154.5,102.3 154.7,110.7 155.0,118.0 C155.3,125.3 155.0,133.3 155.0,140.0 C155.0,146.7 154.5,151.3 155.0,158.0 C155.5,164.7 157.2,172.3 158.0,180.0 C158.8,187.7 159.5,196.3 160.0,204.0 C160.5,211.7 160.5,219.7 161.0,226.0 C161.5,232.3 162.7,236.7 163.0,242.0 C163.3,247.3 163.8,254.0 163.0,258.0 C162.2,262.0 159.7,265.7 158.0,266.0 C156.3,266.3 154.0,263.7 153.0,260.0 C152.0,256.3 152.5,249.3 152.0,244.0 C151.5,238.7 150.7,234.3 150.0,228.0 C149.3,221.7 148.8,213.7 148.0,206.0 C147.2,198.3 145.8,189.0 145.0,182.0 C144.2,175.0 143.5,171.0 143.0,164.0 C142.5,157.0 142.5,147.7 142.0,140.0 C141.5,132.3 141.0,124.7 140.0,118.0 C139.0,111.3 136.7,107.7 136.0,100.0 C135.3,92.3 134.3,75.3 136.0,72.0 Z"/><path d="M64.0,72.0 C62.3,68.7 56.8,76.0 54.0,80.0 C51.2,84.0 48.5,89.7 47.0,96.0 C45.5,102.3 45.3,110.7 45.0,118.0 C44.7,125.3 45.0,133.3 45.0,140.0 C45.0,146.7 45.5,151.3 45.0,158.0 C44.5,164.7 42.8,172.3 42.0,180.0 C41.2,187.7 40.5,196.3 40.0,204.0 C39.5,211.7 39.5,219.7 39.0,226.0 C38.5,232.3 37.3,236.7 37.0,242.0 C36.7,247.3 36.2,254.0 37.0,258.0 C37.8,262.0 40.3,265.7 42.0,266.0 C43.7,266.3 46.0,263.7 47.0,260.0 C48.0,256.3 47.5,249.3 48.0,244.0 C48.5,238.7 49.3,234.3 50.0,228.0 C50.7,221.7 51.2,213.7 52.0,206.0 C52.8,198.3 54.2,189.0 55.0,182.0 C55.8,175.0 56.5,171.0 57.0,164.0 C57.5,157.0 57.5,147.7 58.0,140.0 C58.5,132.3 59.0,124.7 60.0,118.0 C61.0,111.3 63.3,107.7 64.0,100.0 C64.7,92.3 65.7,75.3 64.0,72.0 Z"/><path d="M109.0,48.0 C112.2,50.0 108.5,57.0 110.0,60.0 C111.5,63.0 114.5,64.3 118.0,66.0 C121.5,67.7 127.2,68.3 131.0,70.0 C134.8,71.7 138.5,73.0 141.0,76.0 C143.5,79.0 145.3,83.3 146.0,88.0 C146.7,92.7 146.2,99.0 145.0,104.0 C143.8,109.0 140.5,112.7 139.0,118.0 C137.5,123.3 137.2,130.0 136.0,136.0 C134.8,142.0 133.3,148.3 132.0,154.0 C130.7,159.7 128.5,164.7 128.0,170.0 C127.5,175.3 128.2,180.3 129.0,186.0 C129.8,191.7 131.7,198.0 133.0,204.0 C134.3,210.0 136.0,216.0 137.0,222.0 C138.0,228.0 139.0,233.3 139.0,240.0 C139.0,246.7 138.0,253.7 137.0,262.0 C136.0,270.3 134.7,280.7 133.0,290.0 C131.3,299.3 128.5,311.3 127.0,318.0 C125.5,324.7 124.2,325.5 124.0,330.0 C123.8,334.5 125.5,339.7 126.0,345.0 C126.5,350.3 127.5,355.5 127.0,362.0 C126.5,368.5 124.8,377.3 123.0,384.0 C121.2,390.7 117.3,397.7 116.0,402.0 C114.7,406.3 113.8,407.5 115.0,410.0 C116.2,412.5 122.3,415.2 123.0,417.0 C123.7,418.8 121.5,420.5 119.0,421.0 C116.5,421.5 110.2,421.8 108.0,420.0 C105.8,418.2 106.2,413.7 106.0,410.0 C105.8,406.3 106.8,403.0 107.0,398.0 C107.2,393.0 107.0,386.3 107.0,380.0 C107.0,373.7 106.7,366.3 107.0,360.0 C107.3,353.7 108.7,347.0 109.0,342.0 C109.3,337.0 109.2,335.0 109.0,330.0 C108.8,325.0 108.5,319.0 108.0,312.0 C107.5,305.0 106.7,295.7 106.0,288.0 C105.3,280.3 104.8,272.0 104.0,266.0 C103.2,260.0 101.8,254.3 101.0,252.0 C100.2,249.7 99.8,249.7 99.0,252.0 C98.2,254.3 96.8,260.0 96.0,266.0 C95.2,272.0 94.7,280.3 94.0,288.0 C93.3,295.7 92.5,305.0 92.0,312.0 C91.5,319.0 91.2,325.0 91.0,330.0 C90.8,335.0 90.7,337.0 91.0,342.0 C91.3,347.0 92.7,353.7 93.0,360.0 C93.3,366.3 93.0,373.7 93.0,380.0 C93.0,386.3 92.8,393.0 93.0,398.0 C93.2,403.0 94.2,406.3 94.0,410.0 C93.8,413.7 94.2,418.2 92.0,420.0 C89.8,421.8 83.5,421.5 81.0,421.0 C78.5,420.5 76.3,418.8 77.0,417.0 C77.7,415.2 83.8,412.5 85.0,410.0 C86.2,407.5 85.3,406.3 84.0,402.0 C82.7,397.7 78.8,390.7 77.0,384.0 C75.2,377.3 73.5,368.5 73.0,362.0 C72.5,355.5 73.5,350.3 74.0,345.0 C74.5,339.7 76.2,334.5 76.0,330.0 C75.8,325.5 74.5,324.7 73.0,318.0 C71.5,311.3 68.7,299.3 67.0,290.0 C65.3,280.7 64.0,270.3 63.0,262.0 C62.0,253.7 61.0,246.7 61.0,240.0 C61.0,233.3 62.0,228.0 63.0,222.0 C64.0,216.0 65.7,210.0 67.0,204.0 C68.3,198.0 70.2,191.7 71.0,186.0 C71.8,180.3 72.5,175.3 72.0,170.0 C71.5,164.7 69.3,159.7 68.0,154.0 C66.7,148.3 65.2,142.0 64.0,136.0 C62.8,130.0 62.5,123.3 61.0,118.0 C59.5,112.7 56.2,109.0 55.0,104.0 C53.8,99.0 53.3,92.7 54.0,88.0 C54.7,83.3 56.5,79.0 59.0,76.0 C61.5,73.0 65.2,71.7 69.0,70.0 C72.8,68.3 78.5,67.7 82.0,66.0 C85.5,64.3 88.5,63.0 90.0,60.0 C91.5,57.0 87.8,50.0 91.0,48.0 C94.2,46.0 105.8,46.0 109.0,48.0 Z"/><ellipse cx="100" cy="28" rx="15" ry="19"/>`;
 function mapaSVG(){
   const corpo=`<g id="corpo" class="corpo" style="fill:var(--sil)">${CORPO}</g>`;
   const marcas=PTS.map(([f,t,x,y,rx])=>t==='per'?`<ellipse class="pt per" data-f="${f}" cx="${x}" cy="${y}" rx="${rx}" ry="${Math.max(3,rx*.22)}"><title>${esc(SITIO[f][0])}</title></ellipse>`
@@ -810,15 +870,14 @@ function viewCompare(sid){
 }
 
 function viewPre(){
-  if(DB.pres.some(p=>p.studentId===ME.studentId)){toast('Você já enviou suas respostas. Seu professor vai revisá-las com você.');location.hash='';return}
-  const s=stu(ME.studentId),base=evalsOf(s.id).at(-1)?.anam||{};
-  const inp=(k,l,v,t)=>`<div><label for="pa_${k}">${l}</label><input id="pa_${k}" data-g="anam" data-k="${k}" ${t==='num'?'inputmode="decimal"':''} value="${esc(v??'')}"></div>`;
-  app.innerHTML=`<div style="max-width:760px;margin:0 auto"><a class="btn ghost" href="#" style="margin:-8px 0 8px -12px">${ic('arrow--left')}Voltar</a><h1>Antes da sua avaliação</h1><p class="mut" style="margin:-4px 0 24px">Responda com calma. Seu professor recebe as respostas e revisa com você no dia. Leva uns 5 minutos.</p>
-  <form id="pf"><fieldset><legend>Sobre você e seus hábitos</legend><div class="fgrid">${ANAM.map(([k,l,t,o])=>t==='sel'?`<div><label for="pa_${k}">${l}</label><select id="pa_${k}" data-g="anam" data-k="${k}">${o.map(x=>`<option ${base[k]===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`:inp(k,l,base[k],t)).join('')}</div></fieldset>
-  <fieldset class="parq"><legend>Questionário de prontidão (PAR-Q)</legend>${PARQ.map((q,i)=>`<label>${i+1}. ${q}<select data-g="parq" data-k="q${i}" required><option value="">Escolha</option><option>Não</option><option>Sim</option></select></label>`).join('')}<p class="small mut" style="display:flex;gap:8px;margin-top:12px">${ic('information')}Se responder "Sim" a alguma pergunta, seu professor vai orientar sobre a liberação médica.</p></fieldset>
-  <div class="err" id="pe"></div><div class="acoesform"><a class="btn" href="#">Cancelar</a><button class="btn pri">Enviar ao professor${ic('arrow--right')}</button></div></form></div>`;
-  $('#pf').onsubmit=ev=>{ev.preventDefault();const p={studentId:s.id,anam:{},parq:{}};app.querySelectorAll('#pf [data-g]').forEach(i=>{if(i.value.trim())p[i.dataset.g][i.dataset.k]=i.value.trim()});
-    act(async()=>{await API.savePre(p);await reload();toast('Respostas enviadas ao seu professor.');location.hash='';go()},$('#pe'))};
+  const s=stu(ME.studentId),pend=DB.pres.find(p=>p.studentId===ME.studentId),base=pend?.anam||evalsOf(s.id).at(-1)?.anam||{},bq=pend?.parq||{};
+  app.innerHTML=`<div style="max-width:760px;margin:0 auto"><a class="btn ghost" href="#" style="margin:-8px 0 8px -12px">${ic('arrow--left')}Voltar</a><h1>Minha saúde e hábitos</h1><p class="mut" style="margin:-4px 0 24px">${pend?'Você já enviou estas respostas. Pode corrigir ou atualizar quando quiser; seu professor vê a versão mais recente.':'Responda com calma. Seu professor recebe as respostas e revisa com você. Leva uns 5 minutos.'}</p>
+  <form id="pf"><fieldset><legend>Sobre você e seus hábitos</legend><div class="fgrid">${ANAM.map(x=>anamCampo('pa',x,base[x[0]])).join('')}</div></fieldset>
+  <fieldset class="parq"><legend>Questionário de prontidão (PAR-Q)</legend>${PARQ.map((q,i)=>`<label>${i+1}. ${q}<select data-g="parq" data-k="q${i}" required><option value="">Escolha</option><option ${bq['q'+i]==='Não'?'selected':''}>Não</option><option ${bq['q'+i]==='Sim'?'selected':''}>Sim</option></select></label>`).join('')}<p class="small mut" style="display:flex;gap:8px;margin-top:12px">${ic('information')}Se responder "Sim" a alguma pergunta, seu professor vai orientar sobre a liberação médica.</p></fieldset>
+  <div class="err" id="pe"></div><div class="acoesform"><a class="btn" href="#">Cancelar</a><button class="btn pri">${pend?'Atualizar respostas':'Enviar ao professor'}${ic('arrow--right')}</button></div></form></div>`;
+  $('#pf').onsubmit=ev=>{ev.preventDefault();const p={studentId:s.id,anam:{},parq:{}};app.querySelectorAll('#pf [data-g]').forEach(i=>{if(i.value.trim())p[i.dataset.g][i.dataset.k]=i.value.trim()});lerMulti($('#pf'),p.anam);
+    const er=conferirMedidas($('#pf'));if(er.length){$('#pe').innerHTML=er.map(esc).join('<br>');return}
+    act(async()=>{await API.updatePre(p);await reload();toast('Respostas enviadas ao seu professor.');location.hash='';go()},$('#pe'))};
 }
 
 function orgDialog(){
@@ -866,7 +925,7 @@ function viewForm(sid,eid){
    <div><label for="f_date">Data</label><input id="f_date" type="date" required value="${esc(base.date)}"></div>
    ${inp('top','evaluator','Avaliador',base.evaluator,'txt')}${inp('top','weight','Peso (kg)',base.weight)}${inp('top','height','Altura (cm)',base.height)}
    <div class="full"><span class="lbl">Protocolo de dobras para o % de gordura</span><div class="segp" role="radiogroup"><label><input type="radio" name="prot" value="jp7" ${base.protocol!=='jp3'?'checked':''}>Pollock 7 dobras</label><label><input type="radio" name="prot" value="jp3" ${base.protocol==='jp3'?'checked':''}>Pollock 3 dobras</label></div></div></div></fieldset>
-  <fieldset><legend>Anamnese</legend><div class="fgrid">${ANAM.map(([k,l,t,o])=>t==='sel'?`<div><label for="anam_${k}">${l}</label><select id="anam_${k}" data-g="anam" data-k="${k}">${o.map(x=>`<option ${base.anam?.[k]===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`:inp('anam',k,l,base.anam?.[k],t)).join('')}</div></fieldset>
+  <fieldset><legend>Anamnese</legend><div class="fgrid">${ANAM.map(x=>anamCampo('anam',x,base.anam?.[x[0]])).join('')}</div></fieldset>
   <fieldset class="parq"><legend>Prontidão para atividade física (PAR-Q)</legend>${PARQ.map((q,i)=>`<label>${i+1}. ${q}<select data-g="parq" data-k="q${i}"><option value="">–</option><option ${base.parq?.['q'+i]==='Não'?'selected':''}>Não</option><option ${base.parq?.['q'+i]==='Sim'?'selected':''}>Sim</option></select></label>`).join('')}<p class="small mut" style="display:flex;gap:8px;margin-top:12px">${ic('information')}Qualquer “Sim” pede liberação médica antes de aumentar a intensidade.</p></fieldset>
   <fieldset><legend>Dobras cutâneas (mm)</legend><p class="small mut" style="margin-top:0">Três medidas por ponto, lado direito; o app usa a média. Os pontos em negrito entram no protocolo escolhido. Supraespinal e panturrilha medial servem ao somatotipo; tricipital, coxa e panturrilha medial também à massa muscular.</p><div class="fgrid" id="gdob">${FOLDS.map(([k,l])=>dob(k,l)).join('')}</div></fieldset>
   <fieldset><legend>Diâmetros ósseos (cm)</legend><p class="small mut" style="margin-top:0">Sem os dois diâmetros, o somatotipo não é calculado. O restante da avaliação não depende deles.</p><div class="fgrid">${inp('diam','um','Biepicondilar do úmero',base.diam?.um)}${inp('diam','fe','Bicondilar do fêmur',base.diam?.fe)}</div></fieldset>
@@ -878,7 +937,7 @@ function viewForm(sid,eid){
   app.querySelectorAll('input[name=prot]').forEach(r=>r.addEventListener('change',marcaProt));marcaProt();
   const read=()=>{const e={id:old?.id||null,studentId:sid,date:$('#f_date').value,notes:$('#f_notes').value,protocol:app.querySelector('input[name=prot]:checked').value,anam:{},parq:{},folds:{},foldsRaw:{},diam:{},perim:{},imported:old?.imported,preId:pre?.id||null};
     app.querySelectorAll('[data-g]').forEach(i=>{const g=i.dataset.g,k=i.dataset.k,v=i.value.trim();if(g==='top')e[k]=k==='evaluator'?v:num(v);else if(['diam','perim'].includes(g)){if(num(v)!=null)e[g][k]=num(v)}else if(v)e[g][k]=v});
-    FOLDS.forEach(([k])=>{const v=[...app.querySelectorAll(`[data-f3="${k}"]`)].map(i=>num(i.value)).filter(x=>x!=null);if(v.length){e.folds[k]=Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)/100;if(v.length>1)e.foldsRaw[k]=v}
+    lerMulti(app,e.anam);FOLDS.forEach(([k])=>{const v=[...app.querySelectorAll(`[data-f3="${k}"]`)].map(i=>num(i.value)).filter(x=>x!=null);if(v.length){e.folds[k]=Math.round(v.reduce((a,b)=>a+b,0)/v.length*100)/100;if(v.length>1)e.foldsRaw[k]=v}
       const m=$('#med_'+k);if(m)m.textContent=v.length>1?`média ${fmt(e.folds[k])} mm`:''});
     return e};
   const live=()=>{const e=read(),r=e.date?calc(e,s):{},n=FOLDS.slice(0,7).filter(([k])=>e.folds[k]!=null).length;
@@ -924,7 +983,7 @@ function viewReport(eid){
    <section class="so-completo">${S('Comparação')}<div class="scroll"><table><thead><tr><th>Medida</th><th class="n">Atual</th><th class="n">Anterior</th><th class="n">Primeira</th></tr></thead><tbody>
     ${row('Peso (kg)',w,num(prev?.weight),num(first.weight))}${row('IMC',r.bmi,rp?.bmi,rf.bmi)}${row('Gordura (%)',r.fatPct,rp?.fatPct,rf.fatPct)}${row('Massa livre de gordura (kg)',r.leanMass,rp?.leanMass,rf.leanMass)}${row('Massa gorda (kg)',r.fatMass,rp?.fatMass,rf.fatMass)}${r.prot==='jp3'?row('Soma de 3 dobras (mm)',r.sum3,rp?.sum3,rf.sum3):row('Soma de 7 dobras (mm)',r.sum7,rp?.sum7,rf.sum7)}${row('Massa muscular estimada (kg)',r.mme,rp?.mme,rf.mme)}${row('Cintura/quadril',r.rcq,rp?.rcq,rf.rcq,2)}
     ${PER.map(([k,l])=>row(l+' (cm)',num(e.perim?.[k]),num(prev?.perim?.[k]),num(first.perim?.[k]))).join('')}</tbody></table></div></section>
-   <section class="so-completo">${S('Anamnese e prontidão')}<dl>${ANAM.filter(([k])=>an[k]).map(([k,l])=>`<dt>${l}</dt><dd>${esc(an[k])}</dd>`).join('')||'<dt>Anamnese</dt><dd>Sem registro</dd>'}
+   <section class="so-completo">${S('Anamnese e prontidão')}<dl>${ANAM.filter(([k])=>an[k]&&(!Array.isArray(an[k])||an[k].length)).map(([k,l])=>`<dt>${l}</dt><dd>${esc(valAnam(an[k]))}</dd>`).join('')||'<dt>Anamnese</dt><dd>Sem registro</dd>'}
     <dt>PAR-Q</dt><dd>${pq.length?`<b>${pq.length} resposta(s) “Sim”.</b> ${pq.map(([k])=>esc(PARQ[+k.slice(1)])).join(' ')} Recomenda-se liberação médica.`:Object.keys(e.parq||{}).length?'Sem respostas positivas':'Não aplicado'}</dd></dl></section>
    <section class="pe"><p>Método: densidade corporal por ${PROT[r.prot]}${r.fatSrc==='imp'?' (valor importado de outro sistema)':''}, % de gordura por Siri${r.mme!=null?', massa muscular esquelética por Lee e colaboradores (2000)':''} e somatotipo antropométrico de Heath-Carter. Estimativas por dobras erram cerca de 3 a 5 pontos percentuais de gordura; compare avaliações feitas pelo mesmo avaliador, com o mesmo adipômetro e em condições semelhantes. Faixas de referência: Gallagher e colaboradores (2000) para gordura corporal; OMS e SISVAN para IMC; OMS para cintura e relação cintura-quadril; Ashwell e Hsieh (2005) para relação cintura-estatura.</p><p>SETia · saúde que aponta para o futuro<br>Ícones: IBM Carbon (Apache 2.0)</p></section>
   </article>`;
@@ -954,6 +1013,177 @@ function viewReport(eid){
     location.href=`mailto:${encodeURIComponent(s.email||'')}?subject=${encodeURIComponent('Relatório de avaliação física · '+fd(e.date))}&body=${encodeURIComponent(msg+(ok?'\n\nO PDF foi baixado no seu aparelho: anexe a este e-mail.':''))}`}).finally(()=>ocupado(b,false))};
 }
 
+
+/* ======== SAÚDE, DIÁRIO, PDFs, FOTOS E AGENDA ======== */
+const anamCampo=(pref,[k,l,t,o],v)=>t==='sel'?`<div><label for="${pref}_${k}">${l}</label><select id="${pref}_${k}" data-g="anam" data-k="${k}">${o.map(x=>`<option ${v===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`
+  :t==='multi'?`<div class="full"><span class="lbl">${l}</span><div class="chips" data-multi="${k}" role="group" aria-label="${esc(l)}">${o.map(x=>`<label class="chip"><input type="checkbox" value="${esc(x)}" ${Array.isArray(v)&&v.includes(x)?'checked':''}>${esc(x)}</label>`).join('')}</div></div>`
+  :`<div><label for="${pref}_${k}">${l}</label><input id="${pref}_${k}" data-g="anam" data-k="${k}" ${t==='num'?'inputmode="decimal"':''} value="${esc(v??'')}"></div>`;
+const lerMulti=(root,obj)=>root.querySelectorAll('[data-multi]').forEach(d=>{const v=[...d.querySelectorAll('input:checked')].map(i=>i.value);if(v.length)obj[d.dataset.multi]=v;else delete obj[d.dataset.multi]});
+const valAnam=v=>Array.isArray(v)?v.join(', '):v;
+
+const DIAS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'],DIASL=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const SONO={bom:'Bom',regular:'Regular',ruim:'Ruim'},CANS={baixo:'Baixo',moderado:'Moderado',alto:'Alto'},TREINO={nao:'Não treinou',leve:'Leve',moderado:'Moderado',intenso:'Intenso'};
+const LOCAIS={ombro:'Ombro',cotovelo:'Cotovelo',punho:'Punho',coluna_cervical:'Pescoço',coluna_lombar:'Lombar',quadril:'Quadril',joelho:'Joelho',tornozelo:'Tornozelo',outro:'Outro'};
+const POS={frente:'Frente',costas:'Costas',lado_d:'Lado direito',lado_e:'Lado esquerdo',outra:'Outra'};
+const addDias=(iso,n)=>{const [y,m,d]=iso.split('-').map(Number),t=new Date(y,m-1,d+n);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
+const dow=iso=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).getDay()};
+const hm=h=>String(h||'').slice(0,5).replace(':00','h').replace(':','h');
+function ocorrencias(aulas,ini,dias){const out=[];for(let i=0;i<dias;i++){const d=addDias(ini,i),w=dow(d);aulas.forEach(a=>{if(a.ativa!==false&&a.dias.includes(w)&&d>=a.inicio&&(!a.fim||d<=a.fim))out.push({a,d})})}return out.sort((x,y)=>(x.d+x.a.hora).localeCompare(y.d+y.a.hora))}
+const diaLongo=iso=>`${DIASL[dow(iso)]}, ${fd(iso).slice(0,5)}`;
+
+async function comprimirFoto(file,max=1600,q=.82){
+  const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ko(new Error('Não foi possível abrir esta imagem.'));i.src=URL.createObjectURL(file)});
+  const r=Math.min(1,max/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*r);c.height=Math.round(img.naturalHeight*r);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);
+  return await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));
+}
+
+/* --- leitura de PDF (pdf.js carregado só quando precisa) --- */
+let PDFJS=null;
+function carregarPdfJs(){if(PDFJS)return PDFJS;PDFJS=(async()=>{
+  const base='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/';
+  await new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src=base+'pdf.min.js';sc.integrity='sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e';sc.crossOrigin='anonymous';sc.onload=ok;sc.onerror=()=>ko(new Error('Não foi possível carregar o leitor de PDF. Verifique a internet.'));document.head.append(sc)});
+  const txt=await (await fetch(base+'pdf.worker.min.js',{integrity:'sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2',mode:'cors'})).text();
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(new Blob([txt],{type:'text/javascript'}));
+  return window.pdfjsLib})().catch(e=>{PDFJS=null;throw e});return PDFJS}
+async function lerPdf(buf){if(typeof lerAvaliacaoPdf!=='function')throw new Error('O leitor de PDF ainda não está disponível nesta versão.');const lib=await carregarPdfJs(),doc=await lib.getDocument({data:buf}).promise,pages=[];
+  for(let i=1;i<=doc.numPages;i++){const p=await doc.getPage(i);pages.push((await p.getTextContent()).items)}
+  return lerAvaliacaoPdf(linhasDoPdf(pages))}
+
+function importarDialog(sid,envio,res){
+  const s=stu(sid),ex=new Set(evalsOf(sid).map(e=>e.date)),A=(res.avaliacoes||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+  const altBase=A.slice().reverse().find(a=>a.height)?.height||evalsOf(sid).at(-1)?.height||'';
+  const d=document.createElement('div');d.className='dlg';
+  d.innerHTML=`<div class="card" role="dialog" aria-modal="true" style="max-width:760px;width:100%;max-height:92vh;overflow:auto"><h2>Conferir dados do PDF</h2>
+   <p class="small mut">${esc(envio.nome)} · ${res.formato==='galileu'?'formato Galileu reconhecido':'formato não reconhecido: confira tudo com atenção'}. Marque as avaliações que quer importar. O % de gordura entra como valor importado.</p>
+   ${res.avisos?.length?`<ul class="alerts">${res.avisos.map(a=>`<li>${ic('warning--alt',20)}<span>${esc(a)}</span></li>`).join('')}</ul>`:''}
+   ${A.length?`<div class="scroll"><table class="stack"><thead><tr><th></th><th>Data</th><th class="n">Peso</th><th class="n">Altura</th><th class="n">% gordura</th><th class="n">Perímetros</th><th class="n">Dobras</th></tr></thead><tbody>
+   ${A.map((a,i)=>`<tr><td><input type="checkbox" data-i="${i}" ${ex.has(a.date)?'':'checked'} aria-label="Importar avaliação de ${fd(a.date)}" style="width:22px;height:22px;min-height:0"></td><td>${fd(a.date)}${ex.has(a.date)?' <span class="tag warn">já existe</span>':''}</td><td class="n">${fmt(a.weight)} kg</td><td class="n">${a.height?fmt(a.height)+' cm':'–'}</td><td class="n">${a.fatPct!=null?fmt(a.fatPct)+'%':'–'}</td><td class="n">${Object.keys(a.perim||{}).length}</td><td class="n">${Object.keys(a.folds||{}).length}</td></tr>`).join('')}
+   </tbody></table></div>`:'<p>Nenhuma avaliação foi encontrada neste PDF. Abra o arquivo e digite os dados numa nova avaliação.</p>'}
+   ${A.some(a=>!a.height)?`<div style="max-width:220px;margin-top:12px"><label for="ialt">Altura para as avaliações sem altura (cm)</label><input id="ialt" inputmode="decimal" value="${esc(altBase)}"></div>`:''}
+   <div class="err" id="ie"></div><div class="row" style="margin-top:20px"><button class="btn" id="ic">Cancelar</button>${A.length?`<button class="btn pri" id="ii">Importar${ic('checkmark')}</button>`:''}</div></div>`;
+  document.body.append(d);d.querySelector('#ic').onclick=()=>d.remove();
+  const b=d.querySelector('#ii');if(b)b.onclick=()=>act(async()=>{const sel=[...d.querySelectorAll('[data-i]:checked')].map(x=>A[+x.dataset.i]);if(!sel.length)throw new Error('Marque pelo menos uma avaliação.');
+    const alt=num(d.querySelector('#ialt')?.value);b.disabled=true;
+    for(const a of sel){const h=a.height||alt;if(!h||h<100||h>230)throw new Error('Informe a altura em centímetros.');
+      await API.saveEval({studentId:sid,date:a.date,evaluator:'Importado de PDF',weight:a.weight,height:h,protocol:'jp7',anam:{},parq:{},folds:a.folds||{},foldsRaw:{},diam:a.diam||{},perim:a.perim||{},imported:a.fatPct!=null?{fatPct:a.fatPct}:null,notes:`Importado do PDF ${envio.nome}.`})}
+    await API.pdfStatus(envio.id,'importado');await reload();d.remove();toast(`${sel.length} avaliação(ões) importada(s).`);go()},d.querySelector('#ie')).finally(()=>{b.disabled=false});
+}
+
+/* --- blocos da ficha do aluno --- */
+function blocosAluno(sid,adm){
+  return `<div class="grid2" style="margin-top:16px" id="extras">
+   <div class="card" id="bx-diario"><h3>${ic('chart--line')} Diário entre avaliações</h3><p class="mut small">Carregando…</p></div>
+   <div class="card" id="bx-aulas"><h3>${ic('document')} ${adm?'Aulas deste aluno':'Próximas aulas'}</h3><p class="mut small">Carregando…</p></div>
+   <div class="card" id="bx-fotos"><h3>${ic('user--avatar')} Fotos</h3><p class="mut small">Carregando…</p></div>
+   <div class="card" id="bx-pdfs"><h3>${ic('report')} Avaliações anteriores em PDF</h3><p class="mut small">Carregando…</p></div></div>`;
+}
+async function ligarBlocos(sid,adm){
+  const s=stu(sid);if(!s||!$('#extras'))return;
+  const falha=(id,e)=>{const b=$(id);if(b)b.insertAdjacentHTML('beforeend',`<p class="err">${esc(traduz(e.message||String(e)))}</p>`),b.querySelector('.mut.small')?.remove()};
+  blocoDiario(sid,adm).catch(e=>falha('#bx-diario',e));blocoAulas(sid,adm).catch(e=>falha('#bx-aulas',e));
+  blocoFotos(sid,adm).catch(e=>falha('#bx-fotos',e));blocoPdfs(sid,adm).catch(e=>falha('#bx-pdfs',e));
+}
+async function blocoDiario(sid,adm){
+  const L=await API.diario(sid),b=$('#bx-diario');if(!b)return;const hoje=today(),h=L.find(x=>x.data===hoje)||{};
+  const tab=L.length?`<div class="scroll"><table class="stack"><thead><tr><th>Data</th><th class="n">Peso</th><th>Sono</th><th class="n">Dor</th><th>Cansaço</th><th>Treino</th></tr></thead><tbody>${L.slice(0,adm?30:10).map(x=>`<tr><td>${fd(x.data)}</td><td class="n">${x.peso!=null?fmt(+x.peso)+' kg':'–'}</td><td>${SONO[x.sono]||'–'}</td><td class="n">${x.dor!=null?x.dor+'/10':'–'}${x.dor_local?.length?`<br><small class="mut">${x.dor_local.map(k=>LOCAIS[k]||k).join(', ')}</small>`:''}</td><td>${CANS[x.cansaco]||'–'}</td><td>${TREINO[x.treino]||'–'}</td></tr>`).join('')}</tbody></table></div>`:`<p class="mut small">${adm?'O aluno ainda não registrou nada no diário.':'Nenhum registro ainda.'}</p>`;
+  if(adm){b.innerHTML=`<h3>${ic('chart--line')} Diário entre avaliações</h3><p class="small mut">Registrado pelo aluno no app.</p>${tab}`;return}
+  const seg=(nome,op,v)=>`<div class="seg" role="radiogroup" aria-label="${nome}">${Object.entries(op).map(([k,t])=>`<label><input type="radio" name="d_${nome}" value="${k}" ${v===k?'checked':''}>${t}</label>`).join('')}</div>`;
+  b.innerHTML=`<h3>${ic('chart--line')} Meu diário</h3><p class="small mut">Registre como você está entre uma avaliação e outra. Seu professor acompanha.</p>
+   <form id="df" class="fgrid"><div><label for="d_peso">Peso hoje (kg)</label><input id="d_peso" inputmode="decimal" value="${h.peso!=null?esc(fmt(+h.peso)):''}"></div><div><label for="d_dor">Dor (0 a 10)</label><input id="d_dor" type="range" min="0" max="10" step="1" value="${h.dor??0}"><output id="d_dorv" class="small">${h.dor??0}</output></div>
+   <div class="full"><span class="lbl">Sono</span>${seg('sono',SONO,h.sono)}</div><div class="full"><span class="lbl">Cansaço</span>${seg('cansaco',CANS,h.cansaco)}</div><div class="full"><span class="lbl">Treino de hoje</span>${seg('treino',TREINO,h.treino)}</div>
+   <div class="full"><span class="lbl">Onde dói (se doer)</span><div class="chips">${Object.entries(LOCAIS).map(([k,t])=>`<label class="chip"><input type="checkbox" value="${k}" ${h.dor_local?.includes(k)?'checked':''}>${t}</label>`).join('')}</div></div>
+   <div class="full"><div class="err" id="dfe"></div><button class="btn pri">Salvar o dia${ic('checkmark')}</button></div></form><h3 style="margin-top:20px">Últimos registros</h3>${tab}`;
+  $('#d_dor').oninput=e=>$('#d_dorv').textContent=e.target.value;
+  $('#df').onsubmit=ev=>{ev.preventDefault();const p=num($('#d_peso').value);if(p!=null&&(p<25||p>300)){$('#dfe').textContent='Confira o peso em kg.';return}
+    const r=n=>b.querySelector(`input[name="d_${n}"]:checked`)?.value||null,dor=+$('#d_dor').value;
+    act(async()=>{await API.salvarDiario(sid,{data:hoje,peso:p,sono:r('sono'),cansaco:r('cansaco'),treino:r('treino'),dor,dor_local:dor>0?[...b.querySelectorAll('.chips input:checked')].map(i=>i.value):null});toast('Diário salvo.');blocoDiario(sid,adm)},$('#dfe'))};
+}
+async function blocoAulas(sid,adm){
+  const b=$('#bx-aulas');if(!b)return;
+  if(adm){const A=(await API.aulas()).filter(a=>a.alunos.includes(sid));
+    b.innerHTML=`<h3>${ic('document')} Aulas deste aluno</h3>${A.length?`<ul class="lista">${A.map(a=>`<li><b>${esc(a.titulo)}</b> · ${a.dias.map(d=>DIAS[d]).join(', ')} às ${hm(a.hora)}${a.local?` · ${esc(a.local)}`:''}</li>`).join('')}</ul>`:'<p class="mut small">Este aluno não está em nenhuma aula.</p>'}<a class="btn sm ghost" href="#agenda">Abrir a agenda${ic('arrow--right')}</a>`;return}
+  const M=await API.minhasAulas(),oc=ocorrencias(M.aulas,today(),14);
+  const resp=(a,d)=>M.presencas.find(p=>p.aula_id===a.id&&p.data===d)?.resposta;
+  const avisos=M.avisos.filter(v=>!v.data||v.data>=today()).slice(0,5);
+  b.innerHTML=`<h3>${ic('document')} Próximas aulas</h3>
+   ${avisos.length?`<ul class="alerts">${avisos.map(v=>`<li>${ic('information',20)}<span><b>${esc(M.aulas.find(a=>a.id===v.aula_id)?.titulo||'Aula')}${v.data?` · ${diaLongo(v.data)}`:''}:</b> ${esc(v.texto)}</span></li>`).join('')}</ul>`:''}
+   ${oc.length?`<ul class="aulas">${oc.map(({a,d})=>{const r=resp(a,d);return `<li><div><b>${diaLongo(d)} · ${hm(a.hora)}</b><br><span class="small mut">${esc(a.titulo)}${a.local?` · ${esc(a.local)}`:''}</span></div><div class="row" role="group" aria-label="Presença em ${diaLongo(d)}"><button class="btn sm ${r==='vou'?'pri':'ghost'}" data-p="vou" data-a="${a.id}" data-d="${d}" aria-pressed="${r==='vou'}">${ic('checkmark')}Vou</button><button class="btn sm ${r==='nao_vou'?'dan':'ghost'}" data-p="nao_vou" data-a="${a.id}" data-d="${d}" aria-pressed="${r==='nao_vou'}">${ic('close')}Não vou</button></div></li>`}).join('')}</ul>`:'<p class="mut small">Nenhuma aula marcada para as próximas duas semanas.</p>'}`;
+  b.querySelectorAll('[data-p]').forEach(x=>x.onclick=()=>act(async()=>{await API.presenca(x.dataset.a,sid,x.dataset.d,x.dataset.p);blocoAulas(sid,adm)}));
+}
+async function blocoFotos(sid,adm){
+  const b=$('#bx-fotos');if(!b)return;const ok=!!DB.fotosOk[sid];
+  if(!ok){b.innerHTML=`<h3>${ic('user--avatar')} Fotos</h3>${adm?`<p class="small">O aluno ainda não autorizou fotos. Ele pode autorizar pelo app, ou você registra a autorização assinada em papel.</p><button class="btn sm" id="fpap">Registrar autorização em papel</button>`:`<p class="small">Fotos ajudam a ver mudanças que a balança não mostra. Só você e seus professores veem. Você pode retirar a autorização quando quiser.</p><button class="btn sm pri" id="faut">Autorizar fotos${ic('checkmark')}</button>`}`;
+    const pa=$('#fpap');if(pa)pa.onclick=()=>confirmDlg('Confirma que o aluno (ou o responsável legal) assinou em papel a autorização de fotos e que o original está arquivado?',()=>act(async()=>{await API.autorizarFotos(sid,'papel');await reload();go()}));
+    const au=$('#faut');if(au)au.onclick=()=>act(async()=>{await API.autorizarFotos(sid,'eletronico');await reload();go()});return}
+  const F=await API.fotos(sid);const grupos={};F.forEach(f=>(grupos[f.data]=grupos[f.data]||[]).push(f));
+  b.innerHTML=`<h3>${ic('user--avatar')} Fotos</h3>${adm?`<form id="ff" class="fgrid"><div><label for="fpos">Posição</label><select id="fpos">${Object.entries(POS).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select></div><div><label for="fdat">Data</label><input id="fdat" type="date" value="${today()}" max="${today()}"></div><div class="full"><label class="btn sm" for="farq" style="cursor:pointer">${ic('add')}Tirar ou escolher foto</label><input id="farq" type="file" accept="image/*" capture="environment" hidden><div class="err" id="ffe"></div></div></form>`:''}
+   ${F.length?Object.keys(grupos).sort().reverse().map(dt=>`<p class="lbl" style="margin:16px 0 6px">${fd(dt)}</p><div class="galeria">${grupos[dt].map(f=>`<figure><button class="thumb" data-v="${esc(f.id)}" aria-label="Ver foto ${POS[f.posicao]||''} de ${fd(dt)}"><img src="${esc(f.url||'')}" alt="" loading="lazy"></button><figcaption>${POS[f.posicao]||''}${adm?` <button class="btn sm ghost" data-xf="${esc(f.id)}" aria-label="Excluir foto">${ic('trash-can')}</button>`:''}</figcaption></figure>`).join('')}</div>`).join(''):'<p class="mut small">Nenhuma foto ainda.</p>'}
+   <p class="small mut" style="margin-top:12px">As fotos ficam guardadas em área privada e não entram no PDF do relatório.</p>`;
+  b.querySelectorAll('[data-v]').forEach(x=>x.onclick=()=>{const f=F.find(y=>y.id===x.dataset.v),d=document.createElement('div');d.className='dlg';d.innerHTML=`<div class="card" role="dialog" aria-modal="true" style="max-width:720px;width:100%"><img src="${esc(f.url)}" alt="Foto ${POS[f.posicao]||''} de ${fd(f.data)}" style="width:100%;height:auto;display:block"><div class="row" style="margin-top:12px"><span class="mut small">${POS[f.posicao]||''} · ${fd(f.data)}</span><button class="btn" id="fx">Fechar</button></div></div>`;document.body.append(d);d.querySelector('#fx').onclick=()=>d.remove();d.onclick=e=>{if(e.target===d)d.remove()}});
+  b.querySelectorAll('[data-xf]').forEach(x=>x.onclick=()=>confirmDlg('Excluir esta foto? Não há como desfazer.',()=>act(async()=>{await API.excluirFoto(F.find(y=>y.id===x.dataset.xf));blocoFotos(sid,adm)})));
+  const arq=$('#farq');if(arq)arq.onchange=()=>{const f=arq.files[0];if(!f)return;act(async()=>{if(!/^image\//.test(f.type))throw new Error('Escolha um arquivo de imagem.');$('#ffe').textContent='Enviando…';const bl=await comprimirFoto(f);await API.enviarFoto(sid,bl,$('#fpos').value,$('#fdat').value||today());toast('Foto salva.');blocoFotos(sid,adm)},$('#ffe'))};
+}
+async function blocoPdfs(sid,adm){
+  const b=$('#bx-pdfs');if(!b)return;const L=await API.pdfs(sid),ok=!!DB.consents[sid];
+  const st={pendente:['warn','Aguardando o professor'],importado:['ok','Importado'],descartado:['','Descartado']};
+  b.innerHTML=`<h3>${ic('report')} Avaliações anteriores em PDF</h3><p class="small mut">${adm?'PDFs de avaliações feitas em outros sistemas. O app lê os números e você confere antes de importar.':'Tem relatórios de avaliações feitas antes? Envie o PDF e seu professor coloca os dados na sua ficha.'}</p>
+   ${ok?`<label class="btn sm" for="parq" style="cursor:pointer">${ic('add')}Enviar PDF</label><input id="parq" type="file" accept="application/pdf" hidden><div class="err" id="pfe"></div>`:'<p class="small">É preciso o termo de consentimento para enviar arquivos.</p>'}
+   ${L.length?`<ul class="lista">${L.map(p=>`<li><div><b>${esc(p.nome)}</b><br><span class="small mut">${fd(p.enviado.slice(0,10))} · </span><span class="tag ${st[p.status][0]}">${st[p.status][1]}</span></div>${adm?`<div class="row"><button class="btn sm ghost" data-ab="${esc(p.id)}">${ic('document')}Abrir</button>${p.status==='pendente'?`<button class="btn sm pri" data-im="${esc(p.id)}">${ic('checkmark')}Ler e importar</button><button class="btn sm ghost" data-ds="${esc(p.id)}">${ic('close')}Descartar</button>`:''}</div>`:''}</li>`).join('')}</ul>`:''}`;
+  const pa=$('#parq');if(pa)pa.onchange=()=>{const f=pa.files[0];if(!f)return;act(async()=>{if(f.type!=='application/pdf'&&!/\.pdf$/i.test(f.name))throw new Error('Escolha um arquivo PDF.');if(f.size>10485760)throw new Error('O PDF passa de 10 MB.');$('#pfe').textContent='Enviando…';await API.enviarPdf(sid,f);toast(adm?'PDF enviado.':'PDF enviado ao seu professor.');blocoPdfs(sid,adm)},$('#pfe'))};
+  b.querySelectorAll('[data-ab]').forEach(x=>x.onclick=()=>act(async()=>{const w=window.open('','_blank');const u=await API.urlPdf(L.find(p=>p.id===x.dataset.ab));if(w)w.location=u;else location.href=u}));
+  b.querySelectorAll('[data-ds]').forEach(x=>x.onclick=()=>confirmDlg('Descartar este PDF? Ele continua guardado, mas sai da lista de pendentes.',()=>act(async()=>{await API.pdfStatus(x.dataset.ds,'descartado');blocoPdfs(sid,adm)})));
+  b.querySelectorAll('[data-im]').forEach(x=>x.onclick=()=>act(async()=>{const p=L.find(y=>y.id===x.dataset.im);x.disabled=true;x.lastChild.textContent='Lendo…';
+    try{const buf=await API.baixarPdf(p),res=await lerPdf(buf);importarDialog(sid,p,res)}finally{x.disabled=false;x.lastChild.textContent='Ler e importar'}}));
+}
+
+/* --- agenda do professor --- */
+async function viewAgenda(){
+  app.innerHTML=`<div class="layout">${sidebar('agenda')}<section><p class="mut">Carregando…</p></section></div>`;bindSide();
+  let A,P,V;try{[A,P,V]=await Promise.all([API.aulas(),API.presencasProf(today(),addDias(today(),13)),API.avisos()])}catch(e){app.querySelector('section').innerHTML=`<p class="err">${esc(traduz(e.message))}</p>`;return}
+  const oc=ocorrencias(A,today(),7),nomeA=id=>stu(id)?.name||'Aluno';
+  const st=(a,d,al)=>{const r=P.find(p=>p.aula_id===a.id&&p.data===d&&p.aluno_id===al)?.resposta;return r==='vou'?'<span class="tag ok">vai</span>':r==='nao_vou'?'<span class="tag err">não vai</span>':'<span class="tag">sem resposta</span>'};
+  app.querySelector('section').outerHTML=`<section><div class="cabaluno"><div><p class="small mut" style="margin:0">${esc(DB.org.name||ME.orgName||'')}</p><h1 style="margin:0">Agenda</h1></div><button class="btn pri" id="na">Nova aula${ic('add')}</button></div>
+   <h2>Próximos 7 dias</h2>${oc.length?oc.map(({a,d})=>`<div class="card aulacard"><div class="row" style="justify-content:space-between;align-items:flex-start"><div><b>${diaLongo(d)} · ${hm(a.hora)}</b> <span class="mut">(${a.duracao} min)</span><br><span>${esc(a.titulo)}${a.local?` · ${esc(a.local)}`:''}</span></div><button class="btn sm" data-av="${a.id}" data-d="${d}">${ic('email')}Avisar alunos</button></div>
+     ${a.alunos.length?`<ul class="lista">${a.alunos.map(al=>`<li><span>${esc(nomeA(al))}</span>${st(a,d,al)}</li>`).join('')}</ul>`:'<p class="small mut">Sem alunos nesta aula.</p>'}
+     ${V.filter(v=>v.aula_id===a.id&&v.data===d).map(v=>`<p class="small"><b>Aviso enviado:</b> ${esc(v.texto)}</p>`).join('')}</div>`).join(''):'<p class="card mut">Nenhuma aula nos próximos 7 dias.</p>'}
+   <h2 style="margin-top:28px">Aulas cadastradas</h2>${A.length?`<div class="card" style="padding:0"><div class="scroll"><table class="stack"><thead><tr><th>Aula</th><th>Dias e horário</th><th>Alunos</th><th></th></tr></thead><tbody>${A.map(a=>`<tr><td><b>${esc(a.titulo)}</b>${a.local?`<br><small class="mut">${esc(a.local)}</small>`:''}${a.ativa===false?' <span class="tag">pausada</span>':''}</td><td>${a.dias.map(d=>DIAS[d]).join(', ')} às ${hm(a.hora)}</td><td>${a.alunos.map(nomeA).map(esc).join(', ')||'–'}</td><td><div class="row"><button class="btn sm ghost" data-ed="${a.id}" aria-label="Editar">${ic('edit')}</button><button class="btn sm dan" data-xa="${a.id}" aria-label="Excluir">${ic('trash-can')}</button></div></td></tr>`).join('')}</tbody></table></div></div>`:'<p class="card mut">Nenhuma aula cadastrada. Crie a primeira em Nova aula.</p>'}
+   <p class="small mut" style="margin-top:12px">Os alunos veem as próximas aulas e os avisos no app e respondem se vão. Em Avisar alunos, você também manda a mensagem pelo WhatsApp de cada um.</p></section>`;
+  $('#na').onclick=()=>aulaDialog(null);
+  app.querySelectorAll('[data-ed]').forEach(x=>x.onclick=()=>aulaDialog(A.find(a=>a.id===x.dataset.ed)));
+  app.querySelectorAll('[data-xa]').forEach(x=>x.onclick=()=>confirmDlg('Excluir esta aula, os avisos e as respostas de presença?',()=>act(async()=>{await API.excluirAula(x.dataset.xa);viewAgenda()})));
+  app.querySelectorAll('[data-av]').forEach(x=>x.onclick=()=>avisoDialog(A.find(a=>a.id===x.dataset.av),x.dataset.d));
+}
+function aulaDialog(a){
+  const d=document.createElement('div');d.className='dlg';const dias=a?.dias||[];
+  d.innerHTML=`<form class="card" role="dialog" aria-modal="true" style="max-width:560px;width:100%;max-height:92vh;overflow:auto"><h2>${a?'Editar aula':'Nova aula'}</h2><div class="fgrid">
+   <div class="full"><label for="at">Nome da aula</label><input id="at" required minlength="2" maxlength="80" value="${esc(a?.titulo||'')}" placeholder="Ex.: Funcional da manhã"></div>
+   <div class="full"><span class="lbl">Dias da semana</span><div class="chips">${DIAS.map((t,i)=>`<label class="chip"><input type="checkbox" value="${i}" ${dias.includes(i)?'checked':''}>${t}</label>`).join('')}</div></div>
+   <div><label for="ah">Horário</label><input id="ah" type="time" required value="${esc(String(a?.hora||'07:00').slice(0,5))}"></div>
+   <div><label for="ad">Duração (min)</label><input id="ad" type="number" min="15" max="240" step="5" value="${a?.duracao||60}"></div>
+   <div class="full"><label for="al">Local (opcional)</label><input id="al" maxlength="120" value="${esc(a?.local||'')}"></div>
+   <div><label for="ai">Começa em</label><input id="ai" type="date" value="${esc(a?.inicio||today())}"></div><div><label for="af">Termina em (opcional)</label><input id="af" type="date" value="${esc(a?.fim||'')}"></div>
+   <div class="full"><span class="lbl">Alunos</span><div class="chips">${DB.students.map(s=>`<label class="chip"><input type="checkbox" data-al="${esc(s.id)}" ${a?.alunos.includes(s.id)?'checked':''}>${esc(s.name)}</label>`).join('')||'<span class="mut small">Cadastre alunos primeiro.</span>'}</div></div>
+   ${a?`<label class="full row small" style="gap:8px"><input type="checkbox" id="aat" ${a.ativa===false?'':'checked'} style="width:20px;height:20px;min-height:0">Aula ativa</label>`:''}</div>
+   <div class="err" id="aer"></div><div class="row" style="margin-top:20px"><button type="button" class="btn" id="ac">Cancelar</button><button class="btn pri">Salvar${ic('checkmark')}</button></div></form>`;
+  document.body.append(d);d.querySelector('#ac').onclick=()=>d.remove();
+  d.querySelector('form').onsubmit=ev=>{ev.preventDefault();const g=i=>d.querySelector(i).value.trim();
+    const ds=[...d.querySelectorAll('.chips input[value]:checked')].filter(i=>!i.dataset.al).map(i=>+i.value);if(!ds.length){d.querySelector('#aer').textContent='Escolha pelo menos um dia da semana.';return}
+    if(g('#af')&&g('#af')<g('#ai')){d.querySelector('#aer').textContent='A data de término é anterior ao início.';return}
+    act(async()=>{await API.salvarAula({id:a?.id,titulo:g('#at'),dias:ds,hora:g('#ah'),duracao:+g('#ad')||60,local:g('#al')||null,inicio:g('#ai')||today(),fim:g('#af')||null,ativa:a?!!d.querySelector('#aat')?.checked:true,alunos:[...d.querySelectorAll('[data-al]:checked')].map(i=>i.dataset.al)});d.remove();viewAgenda()},d.querySelector('#aer'))};
+}
+function avisoDialog(a,data){
+  const d=document.createElement('div');d.className='dlg';const txt=`Lembrete: ${a.titulo} ${diaLongo(data)} às ${hm(a.hora)}${a.local?`, ${a.local}`:''}.`;
+  d.innerHTML=`<div class="card" role="dialog" aria-modal="true" style="max-width:560px;width:100%;max-height:92vh;overflow:auto"><h2>Avisar alunos</h2><p class="small mut">${esc(a.titulo)} · ${diaLongo(data)} às ${hm(a.hora)}</p>
+   <label for="avt">Mensagem</label><textarea id="avt" maxlength="500" rows="3">${esc(txt)}</textarea>
+   <div class="err" id="ave"></div><div class="row" style="margin-top:12px"><button class="btn" id="avc">Fechar</button><button class="btn pri" id="avs">Publicar no app${ic('checkmark')}</button></div>
+   <div id="avw" hidden><h3 style="margin-top:20px">Enviar pelo WhatsApp</h3><p class="small mut">Toque em cada aluno: o WhatsApp abre com a mensagem pronta.</p><ul class="lista">${a.alunos.map(id=>{const s=stu(id);return s?`<li><span>${esc(s.name)}</span>${s.phone?`<a class="btn sm" data-w target="_blank" rel="noopener" href="#">${ic('phone')}WhatsApp</a>`:'<span class="small mut">sem telefone</span>'}</li>`:''}).join('')}</ul></div></div>`;
+  document.body.append(d);d.querySelector('#avc').onclick=()=>{d.remove();viewAgenda()};
+  const ligar=()=>{const t=d.querySelector('#avt').value.trim();d.querySelectorAll('[data-w]').forEach((x,i)=>{const s=stu(a.alunos.filter(id=>stu(id)?.phone)[i]);if(s)x.href=`https://wa.me/${fone(s.phone)}?text=${encodeURIComponent(`Olá, ${s.name.split(' ')[0]}! ${t} Confirme sua presença pelo app: ${linkApp()}`)}`})};
+  d.querySelector('#avs').onclick=()=>act(async()=>{const t=d.querySelector('#avt').value.trim();if(!t)throw new Error('Escreva a mensagem.');await API.publicarAviso(a.id,data,t);d.querySelector('#avs').disabled=true;d.querySelector('#avs').textContent='Publicado no app';d.querySelector('#avw').hidden=false;ligar()},d.querySelector('#ave'));
+}
+
+/*PDFPARSER*/
 function go(){
   renderWho();ro.disconnect();charts.length=0;
   if(MODE==='erro'){app.innerHTML='<div class="login card"><h1>Sem conexão</h1><p>Não foi possível carregar a biblioteca do banco de dados. Verifique a internet e recarregue a página.</p></div>';return}
@@ -965,6 +1195,7 @@ function go(){
   const h=location.hash.slice(1);
   if(ME.role==='aluno'){if(h.startsWith('rel-'))return viewReport(h.slice(4));if(h==='pre')return viewPre();return viewStudent(ME.studentId)}
   if(h==='painel'||!h)return viewPainel();
+  if(h==='agenda')return viewAgenda();
   if(h.startsWith('comparar-'))return viewCompare(h.slice(9));
   if(h.startsWith('rel-'))return viewReport(h.slice(4));
   if(h.startsWith('nova-'))return viewForm(h.slice(5));
