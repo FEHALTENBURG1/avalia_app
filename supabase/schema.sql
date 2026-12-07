@@ -390,6 +390,15 @@ create policy pre_incluir on public.pre_avaliacoes for insert with check (
 -- log: só o dono lê o da própria organização; ninguém escreve direto
 create policy log_ler on public.log_acesso for select using (sou_dono(org_id));
 
+-- Permissões das tabelas. Projetos novos do Supabase não dão acesso automático
+-- às tabelas criadas por SQL; o RLS acima decide quais linhas cada um vê.
+grant usage on schema public to authenticated, anon;
+revoke all on all tables in schema public from anon;
+grant select, insert, update, delete on public.membros, public.avaliacoes, public.notas_avaliacao to authenticated;
+grant select, insert, update on public.alunos to authenticated;
+grant select, insert on public.consentimentos, public.pre_avaliacoes to authenticated;
+grant select on public.log_acesso to authenticated;
+
 -- Permissões das funções
 do $$ declare f text; begin
   for f in select p.oid::regprocedure::text from pg_proc p join pg_namespace n on n.oid = p.pronamespace

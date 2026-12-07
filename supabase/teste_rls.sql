@@ -7,7 +7,7 @@ create function auth.uid() returns uuid language sql stable as $$ select nullif(
 grant usage on schema auth to authenticated; grant execute on function auth.uid() to authenticated, anon;
 
 -- 2) rode supabase/schema.sql, depois:
-grant usage on schema public to authenticated; grant all on all tables in schema public to authenticated; grant all on all sequences in schema public to authenticated; revoke update on public.consentimentos from authenticated;
+-- (as permissões das tabelas já vêm no schema.sql, como num projeto novo do Supabase)
 -- 3) roteiro de ataques (use um banco novo para cada roteiro)
 \set ON_ERROR_STOP 0
 \pset footer off
@@ -130,7 +130,8 @@ set role authenticated; select set_config('request.jwt.claim.sub','00000000-0000
 select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false);
 select criar_organizacao('Estudio','Robson') is not null;
 \echo N1 dono salva logo e tenta mudar plano/limite
-update organizacoes set logo='data:image/png;base64,AAAA', plano='academia', limite_alunos=9999 returning plano, limite_alunos, logo is not null;
+update organizacoes set logo='data:image/png;base64,AAAA' returning logo is not null;
+update organizacoes set plano='academia', limite_alunos=9999;
 \echo N2 logo invalida
 update organizacoes set logo='javascript:alert(1)';
 insert into alunos(org_id,professor_id,nome,sexo,nascimento,email,telefone,metas,reaval_dias) select org_id,id,'Aluno A','M','1969-01-01','a@x.com','(61) 99999-9999','{"fat":22}',90 from membros where user_id=auth.uid() returning telefone, reaval_dias;
