@@ -55,6 +55,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .drawn polyline{stroke-dasharray:1;animation:draw .9s var(--ease) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+input.inval{outline:2px solid var(--err);outline-offset:-2px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -269,20 +270,20 @@ function calc(e,s){
   const A=r.age,M=s.sex==='M';
   if(r.prot==='jp3'&&r.sum3!=null){const S=r.sum3;r.db=M?1.10938-0.0008267*S+0.0000016*S*S-0.0002574*A:1.0994921-0.0009929*S+0.0000023*S*S-0.0001392*A}
   else if(r.prot==='jp7'&&r.sum7!=null){const S=r.sum7;r.db=M?1.112-0.00043499*S+0.00000055*S*S-0.00028826*A:1.097-0.00046971*S+0.00000056*S*S-0.00012828*A}
-  if(r.db){r.fatPct=(4.95/r.db-4.50)*100;r.fatSrc='calc'}
+  if(r.db){const fp=(4.95/r.db-4.50)*100;if(fp>=2&&fp<=70){r.fatPct=fp;r.fatSrc='calc'}else{r.fatInval=fp;delete r.db}}
   else if(e.imported&&e.imported.fatPct!=null){r.fatPct=e.imported.fatPct;r.fatSrc='imp'}
   if(r.fatPct!=null&&w){r.fatMass=w*r.fatPct/100;r.leanMass=w-r.fatMass}
-  const ci=num(p.cintura),qu=num(p.quadril);if(ci&&qu)r.rcq=ci/qu;if(ci&&h)r.rce=ci/h;
+  const ci=num(p.cintura),qu=num(p.quadril);if(ci&&qu&&ci/qu>=0.5&&ci/qu<=1.6)r.rcq=ci/qu;if(ci&&h&&ci/h>=0.25&&ci/h<=1.2)r.rce=ci/h;
   const tr=num(f.tr),se=num(f.se),sp=num(f.sp),pm=num(f.pm),cx=num(f.cx),um=num(dm.um),fe=num(dm.fe),ar=num(p.bracoDC),arR=num(p.bracoDR),ca=num(p.pantD),th=num(p.coxaM);
   if([tr,cx,pm,arR,th,ca,h].every(v=>v!=null)){const cag=arR-Math.PI*tr/10,ctg=th-Math.PI*cx/10,ccg=ca-Math.PI*pm/10;
-    r.mme=(h/100)*(0.00744*cag*cag+0.00088*ctg*ctg+0.00441*ccg*ccg)+2.4*(M?1:0)-0.048*A+7.8}
+    const mm=(h/100)*(0.00744*cag*cag+0.00088*ctg*ctg+0.00441*ccg*ccg)+2.4*(M?1:0)-0.048*A+7.8;if(cag>0&&ctg>0&&ccg>0&&mm>0&&(!w||mm<w*0.75))r.mme=mm}
   if([tr,se,sp,pm,um,fe,ar,ca,w,h].every(v=>v!=null)){
     const X=(tr+se+sp)*(170.18/h);
     const endo=Math.max(0.1,-0.7182+0.1451*X-0.00068*X*X+0.0000014*X**3);
     const meso=Math.max(0.1,0.858*um+0.601*fe+0.188*(ar-tr/10)+0.161*(ca-pm/10)-0.131*h+4.5);
     const hwr=h/Math.cbrt(w);
     const ecto=hwr>=40.75?0.732*hwr-28.58:hwr>38.25?0.463*hwr-17.63:0.1;
-    r.som={endo,meso,ecto,x:ecto-endo,y:2*meso-(endo+ecto),src:'calc'};
+    if([endo,meso,ecto].every(v=>Number.isFinite(v)&&v<=16))r.som={endo,meso,ecto,x:ecto-endo,y:2*meso-(endo+ecto),src:'calc'};
   }else if(e.imported&&e.imported.somXY){r.som={x:e.imported.somXY[0],y:e.imported.somXY[1],src:'imp'}}
   const raw=e.foldsRaw||{};r.varPt={};Object.entries(raw).forEach(([k,v])=>{if(v&&v.length>1){const m=v.reduce((a,b)=>a+b,0)/v.length;if(m)r.varPt[k]=(Math.max(...v)-Math.min(...v))/m*100}});
   const vs=Object.values(r.varPt);if(vs.length)r.etm=Math.max(...vs);
@@ -321,7 +322,7 @@ let DB={students:[],evals:[],members:[],consents:{},org:{},pres:[]},ME=null,RECO
 const mapS=r=>({id:r.id,name:r.nome,sex:r.sexo,dob:r.nascimento,mat:r.matricula||'',email:r.email||'',profId:r.professor_id,orgId:r.org_id,phone:r.telefone||'',goals:r.metas||{},reval:r.reaval_dias||90});
 const mapE=r=>({id:r.id,studentId:r.aluno_id,date:r.data,evaluator:r.avaliador_nome,weight:+r.peso,height:+r.altura,anam:r.anamnese||{},parq:r.parq||{},folds:r.dobras||{},diam:r.diametros||{},perim:r.perimetros||{},imported:r.importado,protocol:r.protocolo||'jp7',foldsRaw:r.dobras_medidas||{},notes:''});
 const ERROS=[[/Invalid login/i,'E-mail ou senha incorretos.'],[/Email not confirmed/i,'Confirme seu e-mail pelo link que enviamos antes de entrar.'],[/row-level security|sem permiss/i,'Sem permissão para esta ação. Se for uma avaliação, confira se o aluno deu o consentimento.'],[/duplicate key|already registered/i,'Já existe um cadastro com este e-mail.'],[/limite de alunos/i,'O limite de alunos do seu plano foi atingido.'],[/Password should be/i,'A senha precisa ter pelo menos 6 caracteres.'],[/Failed to fetch|NetworkError/i,'Sem conexão com o servidor. Verifique a internet e tente de novo.']];
-ERROS.unshift([/acesso liberado pela SETia/i,'O acesso de professores é liberado pela SETia. Envie um pedido de acesso.'],[/pedido em análise/i,'Você já tem um pedido em análise.'],[/confirme o e-mail antes/i,'Confirme seu e-mail pelo link que enviamos antes de pedir acesso.'],[/pedido não encontrado/i,'Este pedido já foi decidido. Atualize a página.'],[/limite de alunos inválido/i,'Informe um limite de alunos entre 1 e 5000.']);
+ERROS.unshift([/medida fora da faixa: (.*)/i,'Medida impossível, não salva. Confira os valores digitados.'],[/acesso liberado pela SETia/i,'O acesso de professores é liberado pela SETia. Envie um pedido de acesso.'],[/pedido em análise/i,'Você já tem um pedido em análise.'],[/confirme o e-mail antes/i,'Confirme seu e-mail pelo link que enviamos antes de pedir acesso.'],[/pedido não encontrado/i,'Este pedido já foi decidido. Atualize a página.'],[/limite de alunos inválido/i,'Informe um limite de alunos entre 1 e 5000.']);
 const traduz=m=>{for(const [r,t] of ERROS)if(r.test(m))return t;return m};
 
 function demoAPI(){
@@ -446,6 +447,7 @@ function alertsFor(e,s,prev){
   const r=calc(e,s),out=[];
   if(r.bmi>=30)out.push('IMC ≥ 30: a precisão das dobras cai em pessoas com mais gordura (dobras grandes, compressão variável do adipômetro). Interpretar o % de gordura com cautela e acompanhar também cintura e perimetria.');
   const mx=s.sex==='F'?55:61;if(r.fatSrc==='calc'&&(r.age<18||r.age>mx))out.push(`Idade ${r.age} anos fora da faixa em que a equação de Jackson e Pollock foi validada (18 a ${mx} anos).`);
+  if(r.fatInval!=null)out.push(`O % de gordura calculado (${fmt(r.fatInval)}%) é impossível e não foi mostrado: confira as dobras digitadas.`);
   if(r.fatSrc==='calc'&&(r.fatPct<3||r.fatPct>60))out.push('% de gordura fora da faixa plausível (3 a 60%): confira as dobras digitadas.');
   if(r.fatSrc==='imp')out.push('% de gordura importado do sistema anterior: as 7 dobras desta avaliação não estão registradas, então o valor não pode ser conferido.');
   if(r.som&&r.som.src==='imp')out.push('Somatotipo importado (só coordenadas); faltam as medidas para recalcular.');
@@ -817,6 +819,15 @@ async function gerarPDF(nome){await carregarPDF();const el=$('#mag');el.classLis
   try{return await window.html2pdf().set({margin:[6,6,6,6],filename:nome,image:{type:'jpeg',quality:.95},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},pagebreak:{mode:['css','legacy'],avoid:['section','.ref','tr']}}).from(el).outputPdf('blob')}finally{el.classList.remove('pdf')}}
 function baixar(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 
+const LIM={folds:[1,80,'mm'],diam:{um:[4,10],fe:[6,14]},perim:{ombro:[70,180],torax:[50,180],cintura:[40,200],abdomen:[40,210],quadril:[50,200],bracoDR:[15,70],bracoDC:[15,70],antebD:[15,50],bracoER:[15,70],bracoEC:[15,70],antebE:[15,50],coxaD:[30,110],coxaM:[25,100],pantD:[20,70],coxaE:[30,110],pantE:[20,70]},anam:{tabCig:[0,100],tabTempo:[0,90],tabParou:[0,90],refeicoes:[1,12],sessoes:[0,14]}};
+function conferirMedidas(root){
+  const erros=[],nome=i=>(root.querySelector(`label[for="${i.id}"]`)?.textContent||i.getAttribute('aria-label')||'').replace(/,.*$/,'').trim();
+  root.querySelectorAll('input').forEach(i=>{let f=null,u='';
+    if(i.dataset.f3){f=LIM.folds;u='mm'}else if(i.dataset.g==='perim'){f=LIM.perim[i.dataset.k];u='cm'}else if(i.dataset.g==='diam'){f=LIM.diam[i.dataset.k];u='cm'}else if(i.dataset.g==='anam'){f=LIM.anam[i.dataset.k]}
+    const v=num(i.value),ruim=!!f&&i.value.trim()!==''&&(v==null||v<f[0]||v>f[1]);i.classList.toggle('inval',ruim);i.setAttribute('aria-invalid',ruim?'true':'false');
+    if(ruim)erros.push(`${nome(i)}: ${i.value.trim()}${u?' '+u:''} (esperado de ${f[0]} a ${f[1]}${u?' '+u:''})`)});
+  return [...new Set(erros)];
+}
 function viewForm(sid,eid){
   viewForm.salvo=null;
   if(!stu(sid)){app.innerHTML='<p>Aluno não encontrado.</p>';return}
@@ -850,8 +861,10 @@ function viewForm(sid,eid){
   const live=()=>{const e=read(),r=e.date?calc(e,s):{},n=FOLDS.slice(0,7).filter(([k])=>e.folds[k]!=null).length;
     $('#live').innerHTML=`<h3>Resultado em tempo real</h3><dl><dt>IMC</dt><dd>${fmt(r.bmi)}</dd><dt>Protocolo</dt><dd>${r.prot==='jp3'?'Pollock 3':'Pollock 7'}</dd><dt>Soma das dobras</dt><dd>${r.prot==='jp3'?(r.sum3!=null?fmt(r.sum3)+' mm':'faltam dobras'):(r.sum7!=null?fmt(r.sum7)+' mm':n+' de 7')}</dd><dt>Gordura corporal</dt><dd>${r.fatPct!=null?fmt(r.fatPct)+'%':'–'}</dd><dt>Massa livre de gordura</dt><dd>${r.leanMass!=null?fmt(r.leanMass)+' kg':'–'}</dd><dt>Massa muscular estimada</dt><dd>${r.mme!=null?fmt(r.mme)+' kg':'–'}</dd><dt>Maior diferença entre as 3 medidas</dt><dd>${r.etm!=null?fmt(r.etm)+'%':'–'}</dd><dt>Cintura/quadril</dt><dd>${fmt(r.rcq,2)}</dd><dt>Somatotipo</dt><dd>${r.som?.src==='calc'?fmt(r.som.endo)+' · '+fmt(r.som.meso)+' · '+fmt(r.som.ecto):'–'}</dd></dl>`};
   $('#ef').addEventListener('input',live);live();
+  $('#ef').addEventListener('change',()=>conferirMedidas($('#ef')));
   $('#ef').onsubmit=ev=>{ev.preventDefault();const e=read();if(!e.date||!e.weight||!e.height){$('#fe').textContent='Preencha data, peso e altura.';return}
     if(e.weight<25||e.weight>300||e.height<100||e.height>230){$('#fe').textContent='Peso ou altura fora da faixa esperada. Confira as unidades (kg e cm).';return}
+     const er=conferirMedidas($('#ef'));if(er.length){$('#fe').innerHTML=`<b>Confira ${er.length===1?'esta medida':'estas medidas'} antes de salvar:</b><br>${er.slice(0,8).map(esc).join('<br>')}${er.length>8?`<br>e mais ${er.length-8}.`:''}`;app.querySelector('.inval')?.focus();return}
     const btn=$('#ef button.pri');btn.disabled=true;if(!e.id&&viewForm.salvo)e.id=viewForm.salvo;act(async()=>{const id=await API.saveEval(e);viewForm.salvo=id;if(e.preId)await API.usePre(e.preId);await reload();location.hash='rel-'+id},$('#fe')).finally(()=>{btn.disabled=false})};
 }
 

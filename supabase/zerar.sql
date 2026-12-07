@@ -19,7 +19,7 @@ do $$ declare f record; begin
       'registrar_acesso','revogar_consentimento','marcar_pre_usada',
       'excluir_aluno_definitivo','auditar','proteger_aluno','proteger_membro',
       'carimbar_consentimento','carimbar_avaliacao','proteger_org','carimbar_pre',
-      'checar_limite','sou_admin','solicitar_estudio','aprovar_solicitacao','recusar_solicitacao','admin_estudios','admin_alterar_estudio')
+      'checar_limite','sou_admin','solicitar_estudio','aprovar_solicitacao','recusar_solicitacao','admin_estudios','admin_alterar_estudio','validar_avaliacao')
   loop
     execute 'drop function ' || f.assinatura || ' cascade';
   end loop;
