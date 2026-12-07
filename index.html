@@ -55,6 +55,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .drawn polyline{stroke-dasharray:1;animation:draw .9s var(--ease) both}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+figure.corpoper{margin:8px 0 0;max-width:620px}figure.corpoper svg{width:100%;height:auto;display:block}.corpoper .corpo{fill:var(--sil)}.corpoper .pm{fill:none;stroke:var(--lean);stroke-width:1.6}.corpoper .lider{stroke:var(--strong);stroke-width:.8;fill:none}.corpoper .pv{font:600 12px 'IBM Plex Sans',sans-serif;fill:var(--ink)}.corpoper .pn{font:11px 'IBM Plex Sans',sans-serif;fill:var(--mut)}.corpoper .pd{font-weight:400;fill:var(--mut2)}
 input.inval{outline:2px solid var(--err);outline-offset:-2px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -272,6 +273,7 @@ function calc(e,s){
   else if(r.prot==='jp7'&&r.sum7!=null){const S=r.sum7;r.db=M?1.112-0.00043499*S+0.00000055*S*S-0.00028826*A:1.097-0.00046971*S+0.00000056*S*S-0.00012828*A}
   if(r.db){const fp=(4.95/r.db-4.50)*100;if(fp>=2&&fp<=70){r.fatPct=fp;r.fatSrc='calc'}else{r.fatInval=fp;delete r.db}}
   else if(e.imported&&e.imported.fatPct!=null){r.fatPct=e.imported.fatPct;r.fatSrc='imp'}
+  if(r.fatPct==null&&r.fatInval==null){const need=r.prot==='jp3'?(M?['pe','ab','cx']:['tr','si','cx']):FOLDS7;r.fatFalta=need.filter(k=>num(f[k])==null)}
   if(r.fatPct!=null&&w){r.fatMass=w*r.fatPct/100;r.leanMass=w-r.fatMass}
   const ci=num(p.cintura),qu=num(p.quadril);if(ci&&qu&&ci/qu>=0.5&&ci/qu<=1.6)r.rcq=ci/qu;if(ci&&h&&ci/h>=0.25&&ci/h<=1.2)r.rce=ci/h;
   const tr=num(f.tr),se=num(f.se),sp=num(f.sp),pm=num(f.pm),cx=num(f.cx),um=num(dm.um),fe=num(dm.fe),ar=num(p.bracoDC),arR=num(p.bracoDR),ca=num(p.pantD),th=num(p.coxaM);
@@ -294,6 +296,8 @@ const proxima=s=>{const ev=evalsOf(s.id),u=ev.at(-1);if(!u)return null;const d=n
 const situacao=s=>{const p=proxima(s);if(!p)return {c:'warn',t:'Sem avaliação',o:-1e9};if(p.dias<0)return {c:'err',t:`Atrasada há ${-p.dias} dia${p.dias===-1?'':'s'}`,o:p.dias};if(p.dias<=15)return {c:'warn',t:p.dias===0?'Vence hoje':`Vence em ${p.dias} dia${p.dias===1?'':'s'}`,o:p.dias};return {c:'ok',t:'Em dia',o:p.dias}};
 const fone=t=>{const d=String(t||'').replace(/\D/g,'');return d?(d.length<=11?'55'+d:d):''};
 const linkApp=()=>location.href.split('#')[0];
+const nomeDobra=k=>((FOLDS.find(f=>f[0]===k)||[,k])[1]).replace(/ \(.*\)$/,'').toLowerCase();
+const porqueSemGordura=r=>r.fatInval!=null?'valor impossível: confira as dobras':r.fatFalta&&r.fatFalta.length?`faltam ${r.fatFalta.length===1?'a dobra':'as dobras'} ${r.fatFalta.map(nomeDobra).join(', ')}`:'';
 window.__calc=calc;/*CALC_END*/
 
 /* ======== DADOS ======== */
@@ -448,6 +452,7 @@ function alertsFor(e,s,prev){
   if(r.bmi>=30)out.push('IMC ≥ 30: a precisão das dobras cai em pessoas com mais gordura (dobras grandes, compressão variável do adipômetro). Interpretar o % de gordura com cautela e acompanhar também cintura e perimetria.');
   const mx=s.sex==='F'?55:61;if(r.fatSrc==='calc'&&(r.age<18||r.age>mx))out.push(`Idade ${r.age} anos fora da faixa em que a equação de Jackson e Pollock foi validada (18 a ${mx} anos).`);
   if(r.fatInval!=null)out.push(`O % de gordura calculado (${fmt(r.fatInval)}%) é impossível e não foi mostrado: confira as dobras digitadas.`);
+  if(r.fatFalta&&r.fatFalta.length&&!e.imported)out.push(`% de gordura não calculado: ${porqueSemGordura(r)} do protocolo ${r.prot==='jp3'?'Pollock 3':'Pollock 7'}. Meça os pontos que faltam ou troque o protocolo nesta avaliação.`);
   if(r.fatSrc==='calc'&&(r.fatPct<3||r.fatPct>60))out.push('% de gordura fora da faixa plausível (3 a 60%): confira as dobras digitadas.');
   if(r.fatSrc==='imp')out.push('% de gordura importado do sistema anterior: as 7 dobras desta avaliação não estão registradas, então o valor não pode ser conferido.');
   if(r.som&&r.som.src==='imp')out.push('Somatotipo importado (só coordenadas); faltam as medidas para recalcular.');
@@ -638,7 +643,7 @@ function viewStudent(sid){
    ${ev.length?`<div class="kpis">
      <div class="kpi"><span>Peso</span><b>${N(ev[L].weight,1,' kg')}</b>${delta(ev[L].weight,ev[L-1]?.weight)}</div>
      <div class="kpi"><span>IMC</span><b>${N(last.bmi)}</b>${delta(last.bmi,prev?.bmi)}</div>
-     <div class="kpi"><span>Gordura corporal</span><b>${N(last.fatPct,1,'%')}</b>${delta(last.fatPct,prev?.fatPct)}</div>
+     <div class="kpi"><span>Gordura corporal</span><b>${N(last.fatPct,1,'%')}</b>${last.fatPct==null&&porqueSemGordura(last)?`<small class="mut">Não calculada: ${esc(porqueSemGordura(last))}.</small>`:delta(last.fatPct,prev?.fatPct)}</div>
      <div class="kpi"><span>Massa livre de gordura</span><b>${N(last.leanMass,1,' kg')}</b>${delta(last.leanMass,prev?.leanMass,1,true)}</div>
      <div class="kpi"><span>Cintura/quadril</span><b>${N(last.rcq,2)}</b>${delta(last.rcq,prev?.rcq,2)}</div>${last.mme!=null?`<div class="kpi"><span>Massa muscular estimada</span><b>${N(last.mme,1,' kg')}</b>${delta(last.mme,prev?.mme,1,true)}</div>`:''}</div>
    ${metasHTML(s,ev,rs)}
@@ -678,10 +683,10 @@ function studentDialog(s){
   <div class="full"><label for="se2">E-mail do aluno (para ele entrar no app)</label><input id="se2" type="email" value="${esc(s?.email)}" style="${inpS}"></div>
   <div><label for="sf">WhatsApp do aluno</label><input id="sf" type="tel" inputmode="tel" placeholder="(61) 99999-9999" value="${esc(s?.phone)}"></div>
   <div><label for="sr">Reavaliar a cada</label><select id="sr"><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option><option value="120">120 dias</option><option value="180">180 dias</option></select></div>
-  <p class="full lbl" style="margin-bottom:0">Metas (opcional)</p>
-  <div><label for="gf">Gordura corporal (%)</label><input id="gf" inputmode="decimal" value="${esc(s?.goals?.fat)}"></div>
-  <div><label for="gw">Peso (kg)</label><input id="gw" inputmode="decimal" value="${esc(s?.goals?.weight)}"></div>
-  <div><label for="gc">Cintura (cm)</label><input id="gc" inputmode="decimal" value="${esc(s?.goals?.waist)}"></div>
+  <p class="full lbl" style="margin-bottom:0">Metas que o aluno quer alcançar (opcional)</p><p class="full small mut" style="margin:0">Preencha só o que foi combinado com o aluno. As metas aparecem na ficha e no relatório, com o quanto falta para cada uma.</p>
+  <div><label for="gf">Meta de gordura corporal (%)</label><input id="gf" inputmode="decimal" value="${esc(s?.goals?.fat)}"></div>
+  <div><label for="gw">Meta de peso (kg)</label><input id="gw" inputmode="decimal" value="${esc(s?.goals?.weight)}"></div>
+  <div><label for="gc">Meta de cintura (cm)</label><input id="gc" inputmode="decimal" value="${esc(s?.goals?.waist)}"></div>
   ${ok?'<p class="full small mut">Termo de consentimento registrado.</p>':`<label class="full row small" style="gap:8px;align-items:flex-start"><input type="checkbox" id="sk" style="width:22px;height:22px;min-height:0"> O aluno (ou, se for menor de 18 anos, o pai, a mãe ou o responsável legal) assinou o termo de consentimento em papel, e o original está arquivado.</label><p class="full small mut">Sem termo, o aluno pode aceitar ao entrar no app. Sem nenhum dos dois, não dá para salvar avaliações.</p>`}</div>
   <div class="err" id="se"></div><div class="row" style="margin-top:24px"><button type="button" class="btn" id="sc">Cancelar</button><button class="btn pri">Salvar${ic('checkmark')}</button></div></form>`;
   document.body.append(d);d.querySelector('#sx').value=s?.sex||'M';d.querySelector('#sr').value=String(s?.reval||90);d.querySelector('#sc').onclick=()=>d.remove();
@@ -739,8 +744,26 @@ const PTS=[['perim_ombro','per',100,86,47],['perim_torax','per',100,116,41],['pe
  ['perim_coxaD','per',83,254,17],['perim_coxaM','per',84,284,14],['perim_coxaE','per',117,254,17],['perim_pantD','per',85,345,10],['perim_pantE','per',115,345,10],
  ['folds_pe','dob',78,104],['folds_ax','dob',59,140],['folds_ab','dob',91,199],['folds_sp','dob',77,214],['folds_si','dob',66,226],['folds_cx','dob',84,288],['folds_pm','dob',95,338],['diam_fe','dia',84,318],
  ['folds_tr','dob',376,140],['folds_se','dob',344,128],['diam_um','dia',383,180]];
+function corpoPerimetria(e,prev){
+  const pe=e.perim||{},pp=prev?.perim||{},PX=130;
+  const pos=Object.fromEntries(PTS.filter(x=>x[1]==='per').map(([f,,x,y,rx])=>[f.slice(6),{x:x+PX,y,rx}]));
+  const lado={ombro:'e',cintura:'e',quadril:'e',bracoDR:'e',bracoDC:'e',antebD:'e',coxaD:'e',coxaM:'e',pantD:'e',torax:'d',abdomen:'d',bracoER:'d',bracoEC:'d',antebE:'d',coxaE:'d',pantE:'d'};
+  const nome={ombro:'Ombro',torax:'Tórax',cintura:'Cintura',abdomen:'Abdômen',quadril:'Quadril',bracoDR:'Braço D relaxado',bracoDC:'Braço D contraído',antebD:'Antebraço D',bracoER:'Braço E relaxado',bracoEC:'Braço E contraído',antebE:'Antebraço E',coxaD:'Coxa proximal D',coxaM:'Coxa média D',pantD:'Panturrilha D',coxaE:'Coxa proximal E',pantE:'Panturrilha E'};
+  const itens=Object.keys(nome).filter(k=>num(pe[k])!=null&&pos[k]);if(!itens.length)return '';
+  let out='',marcas='';
+  for(const L of ['e','d']){
+    const col=itens.filter(k=>lado[k]===L).sort((a,b)=>pos[a].y-pos[b].y);let ultimo=-99;
+    col.forEach(k=>{const p=pos[k];let y=Math.max(p.y,ultimo+30);ultimo=y;
+      const v=num(pe[k]),a=num(pp[k]),d=a!=null?v-a:null,ax=L==='e'?p.x-p.rx:p.x+p.rx,tx=L==='e'?118:342,an=L==='e'?'end':'start';
+      out+=`<path d="M${ax},${p.y} L${L==='e'?tx+6:tx-6},${y}" class="lider"/><text x="${tx}" y="${y-3}" text-anchor="${an}" class="pv">${fmt(v)} cm${d!=null&&Math.abs(d)>=0.1?`<tspan class="pd"> ${d>0?'+':'−'}${fmt(Math.abs(d))}</tspan>`:''}</text><text x="${tx}" y="${y+11}" text-anchor="${an}" class="pn">${esc(nome[k])}</text>`;
+      if(!marcas.includes(`cx="${p.x}" cy="${p.y}"`))marcas+=`<ellipse class="pm" cx="${p.x}" cy="${p.y}" rx="${p.rx}" ry="${Math.max(3,p.rx*.22)}"/>`});
+  }
+  const alt=Math.max(430,...itens.map(k=>pos[k].y+60));
+  return `<figure class="corpoper"><svg viewBox="0 0 460 ${alt}" role="img" aria-label="Perímetros desenhados no corpo: ${itens.map(k=>`${nome[k]} ${fmt(num(pe[k]))} centímetros`).join(', ')}"><g transform="translate(${PX},0)" class="corpo">${CORPO}</g>${marcas}${out}</svg>${prev?`<figcaption class="small mut">Ao lado de cada medida, a diferença em relação à avaliação anterior.</figcaption>`:''}</figure>`;
+}
+const CORPO=`<ellipse cx="100" cy="36" rx="19" ry="24"/><rect x="91" y="54" width="18" height="20" rx="6"/><path d="M60,78 Q100,66 140,78 L147,98 Q143,150 133,188 Q130,208 137,240 L63,240 Q70,208 67,188 Q57,150 53,98 Z"/><path d="M57,80 Q45,84 43,102 L35,170 Q29,205 27,252 L39,254 Q44,210 50,176 L63,118 Z"/><path d="M143,80 Q155,84 157,102 L165,170 Q171,205 173,252 L161,254 Q156,210 150,176 L137,118 Z"/><path d="M64,232 L101,232 L98,300 Q96,345 94,398 L79,398 Q76,345 74,300 Q65,268 64,232 Z"/><path d="M136,232 L99,232 L102,300 Q104,345 106,398 L121,398 Q124,345 126,300 Q135,268 136,232 Z"/><ellipse cx="86" cy="404" rx="11" ry="6"/><ellipse cx="114" cy="404" rx="11" ry="6"/>`;
 function mapaSVG(){
-  const corpo=`<g id="corpo" class="corpo" style="fill:var(--sil)"><ellipse cx="100" cy="36" rx="19" ry="24"/><rect x="91" y="54" width="18" height="20" rx="6"/><path d="M60,78 Q100,66 140,78 L147,98 Q143,150 133,188 Q130,208 137,240 L63,240 Q70,208 67,188 Q57,150 53,98 Z"/><path d="M57,80 Q45,84 43,102 L35,170 Q29,205 27,252 L39,254 Q44,210 50,176 L63,118 Z"/><path d="M143,80 Q155,84 157,102 L165,170 Q171,205 173,252 L161,254 Q156,210 150,176 L137,118 Z"/><path d="M64,232 L101,232 L98,300 Q96,345 94,398 L79,398 Q76,345 74,300 Q65,268 64,232 Z"/><path d="M136,232 L99,232 L102,300 Q104,345 106,398 L121,398 Q124,345 126,300 Q135,268 136,232 Z"/><ellipse cx="86" cy="404" rx="11" ry="6"/><ellipse cx="114" cy="404" rx="11" ry="6"/></g>`;
+  const corpo=`<g id="corpo" class="corpo" style="fill:var(--sil)">${CORPO}</g>`;
   const marcas=PTS.map(([f,t,x,y,rx])=>t==='per'?`<ellipse class="pt per" data-f="${f}" cx="${x}" cy="${y}" rx="${rx}" ry="${Math.max(3,rx*.22)}"><title>${esc(SITIO[f][0])}</title></ellipse>`
     :t==='dia'?`<rect class="pt dia" data-f="${f}" x="${x-4.5}" y="${y-4.5}" width="9" height="9" transform="rotate(45 ${x} ${y})"><title>${esc(SITIO[f][0])}</title></rect>`
     :`<circle class="pt dob" data-f="${f}" cx="${x}" cy="${y}" r="4.5"><title>${esc(SITIO[f][0])}</title></circle>`).join('');
@@ -859,7 +882,7 @@ function viewForm(sid,eid){
       const m=$('#med_'+k);if(m)m.textContent=v.length>1?`média ${fmt(e.folds[k])} mm`:''});
     return e};
   const live=()=>{const e=read(),r=e.date?calc(e,s):{},n=FOLDS.slice(0,7).filter(([k])=>e.folds[k]!=null).length;
-    $('#live').innerHTML=`<h3>Resultado em tempo real</h3><dl><dt>IMC</dt><dd>${fmt(r.bmi)}</dd><dt>Protocolo</dt><dd>${r.prot==='jp3'?'Pollock 3':'Pollock 7'}</dd><dt>Soma das dobras</dt><dd>${r.prot==='jp3'?(r.sum3!=null?fmt(r.sum3)+' mm':'faltam dobras'):(r.sum7!=null?fmt(r.sum7)+' mm':n+' de 7')}</dd><dt>Gordura corporal</dt><dd>${r.fatPct!=null?fmt(r.fatPct)+'%':'–'}</dd><dt>Massa livre de gordura</dt><dd>${r.leanMass!=null?fmt(r.leanMass)+' kg':'–'}</dd><dt>Massa muscular estimada</dt><dd>${r.mme!=null?fmt(r.mme)+' kg':'–'}</dd><dt>Maior diferença entre as 3 medidas</dt><dd>${r.etm!=null?fmt(r.etm)+'%':'–'}</dd><dt>Cintura/quadril</dt><dd>${fmt(r.rcq,2)}</dd><dt>Somatotipo</dt><dd>${r.som?.src==='calc'?fmt(r.som.endo)+' · '+fmt(r.som.meso)+' · '+fmt(r.som.ecto):'–'}</dd></dl>`};
+    $('#live').innerHTML=`<h3>Resultado em tempo real</h3><dl><dt>IMC</dt><dd>${fmt(r.bmi)}</dd><dt>Protocolo</dt><dd>${r.prot==='jp3'?'Pollock 3':'Pollock 7'}</dd><dt>Soma das dobras</dt><dd>${r.prot==='jp3'?(r.sum3!=null?fmt(r.sum3)+' mm':'faltam dobras'):(r.sum7!=null?fmt(r.sum7)+' mm':n+' de 7')}</dd><dt>Gordura corporal</dt><dd>${r.fatPct!=null?fmt(r.fatPct)+'%':esc(porqueSemGordura(r)||'–')}</dd><dt>Massa livre de gordura</dt><dd>${r.leanMass!=null?fmt(r.leanMass)+' kg':'–'}</dd><dt>Massa muscular estimada</dt><dd>${r.mme!=null?fmt(r.mme)+' kg':'–'}</dd><dt>Maior diferença entre as 3 medidas</dt><dd>${r.etm!=null?fmt(r.etm)+'%':'–'}</dd><dt>Cintura/quadril</dt><dd>${fmt(r.rcq,2)}</dd><dt>Somatotipo</dt><dd>${r.som?.src==='calc'?fmt(r.som.endo)+' · '+fmt(r.som.meso)+' · '+fmt(r.som.ecto):'–'}</dd></dl>`};
   $('#ef').addEventListener('input',live);live();
   $('#ef').addEventListener('change',()=>conferirMedidas($('#ef')));
   $('#ef').onsubmit=ev=>{ev.preventDefault();const e=read();if(!e.date||!e.weight||!e.height){$('#fe').textContent='Preencha data, peso e altura.';return}
@@ -886,13 +909,14 @@ function viewReport(eid){
   <article class="mag" id="mag">
    <header class="capa"><div><div class="logo">${DB.org.logo?`<img class="cliente" src="${esc(DB.org.logo)}" alt="${esc(DB.org.name||'Logo do estúdio')}">`:$('.top .logo').innerHTML}</div><p class="kick">RELATÓRIO DE AVALIAÇÃO FÍSICA · ${fd(e.date)}</p><h1>${esc(s.name)}</h1>
      <div class="meta"><span>${r.age} anos</span><span>${fmt(num(e.height),1)} cm</span><span>Avaliação ${i+1} de ${ev.length}</span><span>Avaliador: ${esc(e.evaluator)}</span></div></div>
-    <div class="heroi"><b>${r.fatPct!=null?N(r.fatPct,1,'%'):'–'}</b><span>gordura corporal${r.fatSrc==='imp'?' (valor importado)':''}</span>${rp?.fatPct!=null&&r.fatPct!=null?`<i>${r.fatPct-rp.fatPct>0?'+':''}${fmt(r.fatPct-rp.fatPct)} ponto(s) desde ${fd(prev.date)}</i>`:''}</div></header>
+    <div class="heroi"><b>${r.fatPct!=null?N(r.fatPct,1,'%'):'–'}</b><span>gordura corporal${r.fatSrc==='imp'?' (valor importado)':r.fatPct==null?' não calculada nesta avaliação':''}</span>${rp?.fatPct!=null&&r.fatPct!=null?`<i>${r.fatPct-rp.fatPct>0?'+':''}${fmt(r.fatPct-rp.fatPct)} ponto(s) desde ${fd(prev.date)}</i>`:''}</div></header>
    <section>${S('O seu resultado, em palavras simples')}<div class="explica">${T.map(t=>`<p>${esc(t)}</p>`).join('')}</div></section>
    <section>${S('Onde você está')}${R.length?`<div class="refs">${R.map(medidor).join('')}</div>`:'<p class="mut">Medidas insuficientes para comparar com as faixas de referência.</p>'}
     ${pa.imc?`<p class="refsem" style="margin-top:28px">Peso correspondente ao IMC adequado para ${fmt(num(e.height),0)} cm: ${fmt(pa.imc[0],0)} a ${fmt(pa.imc[1],0)} kg.${pa.gord?` Peso que coloca a gordura na faixa saudável, mantendo a massa livre de gordura atual: ${fmt(pa.gord[0],0)} a ${fmt(pa.gord[1],0)} kg.`:''} As duas faixas são referências populacionais, não metas individuais.</p>`:''}</section>
    <section>${S('Composição corporal')}
     ${lp!=null?`<div class="compo" role="img" aria-label="Massa livre de gordura ${fmt(r.leanMass)} kg e massa gorda ${fmt(r.fatMass)} kg"><div class="l" style="width:${lp}%">${fmt(r.leanMass)} kg livre de gordura</div><div class="g" style="width:${100-lp}%">${fmt(r.fatMass)} kg</div></div><div class="compoleg"><span>Massa livre de gordura · ${fmt(lp,0)}%</span><span>Massa gorda · ${fmt(100-lp,0)}%</span></div>`:'<p class="mut">Sem dobras suficientes para estimar a composição.</p>'}
     <div class="kpis"><div class="kpi"><span>Peso</span><b>${N(w,1,' kg')}</b>${delta(w,num(prev?.weight))}</div><div class="kpi"><span>IMC</span><b>${N(r.bmi)}</b>${delta(r.bmi,rp?.bmi)}</div><div class="kpi"><span>Massa livre de gordura</span><b>${N(r.leanMass,1,' kg')}</b>${delta(r.leanMass,rp?.leanMass,1,true)}</div><div class="kpi"><span>Cintura/quadril</span><b>${N(r.rcq,2)}</b>${delta(r.rcq,rp?.rcq,2)}</div>${r.mme!=null?`<div class="kpi"><span>Massa muscular estimada</span><b>${N(r.mme,1,' kg')}</b>${delta(r.mme,rp?.mme,1,true)}</div>`:''}</div></section>
+   ${(()=>{const c=corpoPerimetria(e,prev);return c?`<section>${S('Perimetria')}${c}</section>`:''})()}
    ${(()=>{const m=metasHTML(s,ev.slice(0,i+1),ev.slice(0,i+1).map(x=>calc(x,s)));return m?`<section>${S('Suas metas')}${m.replace('<div class="card" style="margin-bottom:16px"><h3>Metas</h3>','<div>')}</section>`:''})()}
    ${adm&&al.length?`<section class="so-completo so-tela">${S('Pontos de atenção técnica')}<ul class="alerts">${al.map(a=>`<li>${ic('warning--alt',20)}<span>${esc(a)}</span></li>`).join('')}</ul></section>`:''}
    <section class="duas"><div>${S('Evolução')}<div class="leg"><span><i style="background:#161616"></i>Peso</span><span><i style="background:#1c4fd8"></i>Livre de gordura</span><span><i style="background:#9f1853"></i>Gorda</span></div><div class="fig" id="r1"><svg></svg></div></div>
